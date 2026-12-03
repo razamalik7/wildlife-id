@@ -17,7 +17,7 @@ ADD https://github.com/razamalik7/wildlife-id/releases/download/weights-v1/oogwa
 ADD https://github.com/razamalik7/wildlife-id/releases/download/weights-v1/oogway_convnext_final.pth /app/api/oogway_convnext_final.pth
 
 # Runtime code + data only — NOT the training/scraping scripts
-COPY api/main.py api/ai_engine.py api/species_config.json /app/api/
+COPY api/main.py api/ai_engine.py api/geo_atlas.py api/species_config.json api/geo_grid_100.b64.txt /app/api/
 COPY frontend/public/parks.json /app/frontend/public/parks.json
 
 WORKDIR /app/api

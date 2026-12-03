@@ -110,3 +110,46 @@ body {
 .leaflet-popup-tip {
   background: #162A20 !important;
 }
+
+/* ============================================================
+   3D COLLECTOR CARD EXPANSION & FLIP ANIMATIONS (STAGE 2 <-> 3)
+   ============================================================ */
+.card-flip-scene {
+  perspective: 2200px;
+}
+
+.card-flip-inner {
+  position: relative;
+  width: 100%;
+  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+}
+
+.card-flip-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.card-flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.card-flip-face-back {
+  transform: rotateY(180deg);
+}
+
+@keyframes cardModalExpand {
+  0% {
+    opacity: 0;
+    transform: scale(0.9) translateY(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-card-expand {
+  animation: cardModalExpand 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+

@@ -6,6 +6,7 @@ import json
 import time
 from datetime import datetime
 from ai_engine import predict_animal
+from geo_atlas import GEO_ATLAS
 
 # Trigger Hot Reload for Taxonomy ✨
 app = FastAPI()
@@ -265,11 +266,17 @@ except Exception as e:
     ALL_PARKS = []
 
 @app.get("/parks/recent-sightings")
-async def get_recent_sightings(taxon_id: int):
+async def get_recent_sightings(taxon_id: int, month: int = 0):
     """
-    Fetches recent observations (~600) from iNaturalist and aggregates them by park.
-    Solves CORS and Rate Limiting by handling it server-side.
+    Instant offline Park x Species x Month spotability engine backed by
+    na_spatiotemporal_grid.npz + 2,420 protected areas (NPs, USFWS NWRs, State & County Parks).
+    Falls back to live iNaturalist scan only if a taxon is absent from the offline grid.
     """
+    if GEO_ATLAS.ready:
+        offline = GEO_ATLAS.get_parks_for_species(taxon_id=taxon_id, month=month if month else None)
+        if offline.get("parks_found", 0) > 0:
+            return offline
+
     if not ALL_PARKS:
         return {"error": "Parks data not loaded", "results": []}
 
@@ -371,3 +378,21 @@ async def get_recent_sightings(taxon_id: int):
         "total_observations_scanned": len(obs_list),
         "parks_found": len(output)
     }
+
+
+@app.get("/parks/checklist")
+def get_park_checklist(lat: float, lng: float, month: int = 0):
+    """
+    Returns a playable Park / Region Field Checklist of AniDex species at (lat, lng, month),
+    ranked by empirical spotability (Abundant / Common / Uncommon / Rare) + peak season.
+    """
+    return GEO_ATLAS.get_checklist_for_location(lat=lat, lng=lng, month=month if month else None)
+
+
+@app.get("/species/seasonal-range")
+def get_species_seasonal_range(taxon_id: int):
+    """
+    Returns clean Year-Round / Summer (Apr-Sep) / Winter (Oct-Mar) 1°x1° seasonal range cells
+    derived from na_spatiotemporal_grid.npz for crisp field-guide range diagrams on SpeciesMap.
+    """
+    return GEO_ATLAS.get_seasonal_range(taxon_id=taxon_id)

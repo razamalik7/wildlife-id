@@ -23,6 +23,8 @@ jobs:
             Dockerfile \
             api/main.py \
             api/ai_engine.py \
+            api/geo_atlas.py \
+            api/geo_grid_100.b64.txt \
             api/species_config.json \
             api/requirements.txt \
             frontend/public/parks.json \

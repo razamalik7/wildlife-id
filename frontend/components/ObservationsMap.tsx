@@ -6,18 +6,22 @@ import {
     Marker,
     Popup,
     Polygon,
+    Rectangle,
     Tooltip,
     useMap,
+    useMapEvents,
 } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
-import { useEffect } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import L from 'leaflet';
 import Link from 'next/link';
-import { speciesIconUrl } from '@/lib/species';
+import { speciesThumbUrl, speciesIconUrl } from '@/lib/species';
 import {
     ECOSYSTEMS,
     NORTH_AMERICA_BIOME_ZONES,
+    PARK_CATEGORIES,
     ParkRecord,
+    PlaceSearchResult,
     formatLocationStamp,
 } from '@/lib/ecosystems';
 
@@ -25,36 +29,62 @@ interface ObservationsMapProps {
     observations: any[];
     parks: ParkRecord[];
     showEcosystems: boolean;
-    showParks: boolean;
-    selectedPark: ParkRecord | null;
-    flyTarget: { lat: number; lng: number; zoom?: number } | null;
+    selectedPlace: PlaceSearchResult | null;
+    flyTarget: {
+        lat: number;
+        lng: number;
+        zoom?: number;
+        bounds?: [[number, number], [number, number]];
+    } | null;
     onSelectPark: (park: ParkRecord) => void;
 }
 
-function MapFlyController({
+function MapFlyAndViewportController({
     flyTarget,
+    onViewportChange,
 }: {
-    flyTarget: { lat: number; lng: number; zoom?: number } | null;
+    flyTarget: {
+        lat: number;
+        lng: number;
+        zoom?: number;
+        bounds?: [[number, number], [number, number]];
+    } | null;
+    onViewportChange: (bounds: L.LatLngBounds, zoom: number) => void;
 }) {
     const map = useMap();
 
     useEffect(() => {
-        setTimeout(() => map.invalidateSize(), 100);
-    }, [map]);
+        setTimeout(() => {
+            map.invalidateSize();
+            onViewportChange(map.getBounds(), map.getZoom());
+        }, 120);
+    }, [map, onViewportChange]);
 
     useEffect(() => {
-        if (flyTarget) {
+        if (!flyTarget) return;
+        if (flyTarget.bounds) {
+            map.flyToBounds(flyTarget.bounds, {
+                padding: [50, 50],
+                maxZoom: 11,
+                duration: 1.15,
+            });
+        } else {
             map.flyTo([flyTarget.lat, flyTarget.lng], flyTarget.zoom ?? 9, {
-                duration: 1.2,
+                duration: 1.15,
             });
         }
     }, [flyTarget, map]);
+
+    useMapEvents({
+        moveend: () => onViewportChange(map.getBounds(), map.getZoom()),
+        zoomend: () => onViewportChange(map.getBounds(), map.getZoom()),
+    });
 
     return null;
 }
 
 function createAnimalPinIcon(speciesName: string) {
-    const imgUrl = speciesIconUrl(speciesName);
+    const imgUrl = speciesThumbUrl(speciesName) || speciesIconUrl(speciesName);
     return L.divIcon({
         className: 'custom-animal-pin',
         html: `
@@ -96,11 +126,20 @@ function createAnimalPinIcon(speciesName: string) {
     });
 }
 
+const PARK_META_BY_TYPE = Object.fromEntries(
+    PARK_CATEGORIES.map((c) => [c.type, c])
+);
+
 function createParkPatchIcon(
     park: ParkRecord,
     isSelected: boolean,
     hasSighting: boolean
 ) {
+    const meta = PARK_META_BY_TYPE[park.type || 'National Park'] || {
+        emoji: '🌲',
+        color: '#F4DE9B',
+    };
+
     if (isSelected) {
         const shortLabel = park.name.replace(' NP', '');
         return L.divIcon({
@@ -123,17 +162,17 @@ function createParkPatchIcon(
                     white-space: nowrap;
                     transform: translate(-50%, -50%);
                 ">
-                    <span>🏞️</span>
+                    <span>${meta.emoji}</span>
                     <span>${shortLabel}</span>
                 </div>
             `,
-            iconSize: [140, 30],
-            iconAnchor: [70, 15],
+            iconSize: [150, 30],
+            iconAnchor: [75, 15],
         });
     }
 
-    const bg = hasSighting ? '#162A20' : '#F4DE9B';
-    const border = hasSighting ? '#F4DE9B' : '#162A20';
+    const bg = hasSighting ? '#162A20' : meta.color;
+    const border = hasSighting ? '#F4DE9B' : '#FBF8F1';
 
     return L.divIcon({
         className: 'custom-park-patch-dot',
@@ -151,7 +190,7 @@ function createParkPatchIcon(
                 justify-content: center;
                 font-size: 11px;
             ">
-                🌲
+                ${meta.emoji}
             </div>
         `,
         iconSize: [24, 24],
@@ -159,12 +198,47 @@ function createParkPatchIcon(
     });
 }
 
+function createPlacePinIcon(place: PlaceSearchResult) {
+    const emoji =
+        place.kind === 'state'
+            ? '🗺️'
+            : place.kind === 'county'
+            ? '🧭'
+            : '📍';
+    return L.divIcon({
+        className: 'custom-place-pin',
+        html: `
+            <div style="
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                padding: 4px 10px;
+                background: #162A20;
+                color: #F4DE9B;
+                border: 2px solid #F4DE9B;
+                outline: 2px solid #162A20;
+                border-radius: 999px;
+                box-shadow: 3px 3px 0px #162A20;
+                font-family: monospace;
+                font-size: 11px;
+                font-weight: 800;
+                white-space: nowrap;
+                transform: translate(-50%, -50%);
+            ">
+                <span>${emoji}</span>
+                <span>${place.name}</span>
+            </div>
+        `,
+        iconSize: [140, 28],
+        iconAnchor: [70, 14],
+    });
+}
+
 export default function ObservationsMap({
     observations,
     parks,
     showEcosystems,
-    showParks,
-    selectedPark,
+    selectedPlace,
     flyTarget,
     onSelectPark,
 }: ObservationsMapProps) {
@@ -173,11 +247,8 @@ export default function ObservationsMap({
             ? [observations[0].lat, observations[0].lng]
             : [39.8283, -98.5795];
 
-    const visibleParks = parks.filter((p) => {
-        if (selectedPark && p.id === selectedPark.id) return true;
-        if (p.name.endsWith('NP')) return true;
-        return false;
-    });
+    const selectedPark =
+        selectedPlace?.kind === 'park' ? selectedPlace.parkRecord ?? null : null;
 
     return (
         <MapContainer
@@ -186,17 +257,18 @@ export default function ObservationsMap({
             style={{ height: '100%', width: '100%' }}
             className="z-0"
         >
-            <MapFlyController flyTarget={flyTarget} />
+            <MapFlyAndViewportController
+                flyTarget={flyTarget}
+                onViewportChange={() => {}}
+            />
 
-            {/* Esri World Topographic Atlas — Zero API Key Watermark, True National Park Terrain Contours */}
+            {/* Esri World Topographic Atlas */}
             <TileLayer
                 attribution="Tiles &copy; Esri &mdash; Esri, USGS, NPS"
                 url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}"
             />
 
-            {/* ============================================================
-                OPTIONAL NORTH AMERICAN ECOSYSTEM OVERLAY (STEP D)
-               ============================================================ */}
+            {/* High-Res North American Ecosystem Overlay */}
             {showEcosystems &&
                 NORTH_AMERICA_BIOME_ZONES.map((zone, idx) => {
                     const eco = ECOSYSTEMS[zone.id];
@@ -204,12 +276,14 @@ export default function ObservationsMap({
                         <Polygon
                             key={`${zone.id}-${idx}`}
                             positions={zone.positions}
+                            smoothFactor={1.5}
                             pathOptions={{
                                 color: eco.borderColor,
                                 fillColor: eco.color,
-                                fillOpacity: 0.28,
-                                weight: 2.5,
-                                dashArray: '6 4',
+                                fillOpacity: 0.25,
+                                weight: 2,
+                                lineJoin: 'round',
+                                dashArray: '5 4',
                             }}
                         >
                             <Tooltip sticky>
@@ -221,38 +295,41 @@ export default function ObservationsMap({
                     );
                 })}
 
-            {/* ============================================================
-                M2 STITCHED NATIONAL PARK PATCH MEDALLIONS
-               ============================================================ */}
-            {showParks &&
-                visibleParks.map((park) => {
-                    const isSel = selectedPark?.id === park.id;
-                    const hasSighting = observations.some(
-                        (o) =>
-                            Math.abs((o.lat || 0) - park.lat) < 0.45 &&
-                            Math.abs((o.lng || 0) - park.lng) < 0.45
-                    );
-                    return (
-                        <Marker
-                            key={`park-${park.id}`}
-                            position={[park.lat, park.lng]}
-                            icon={createParkPatchIcon(park, isSel, hasSighting)}
-                            eventHandlers={{
-                                click: () => onSelectPark(park),
+            {/* Selected State / County / City Highlight Box & Pin */}
+            {selectedPlace && selectedPlace.kind !== 'park' && (
+                <>
+                    {selectedPlace.bounds && (
+                        <Rectangle
+                            bounds={selectedPlace.bounds}
+                            pathOptions={{
+                                color: '#C84B31',
+                                fillColor: '#E8B84B',
+                                fillOpacity: 0.14,
+                                weight: 2.5,
+                                dashArray: '8 5',
                             }}
-                        >
-                            <Tooltip direction="top" offset={[0, -10]}>
-                                <span className="font-mono-tech text-xs font-extrabold text-[#162A20]">
-                                    🏞️ {park.name} ({park.state}) — Click to inspect
-                                </span>
-                            </Tooltip>
-                        </Marker>
-                    );
-                })}
+                        />
+                    )}
+                    <Marker
+                        position={[selectedPlace.lat, selectedPlace.lng]}
+                        icon={createPlacePinIcon(selectedPlace)}
+                    />
+                </>
+            )}
 
-            {/* ============================================================
-                USER OBSERVATION CUTOUT ANIMAL PINS + POLAROID POPUPS
-               ============================================================ */}
+            {/* Active Searched Park Patch Medallion Only */}
+            {selectedPark && (
+                <Marker
+                    key={`park-${selectedPark.id}`}
+                    position={[selectedPark.lat, selectedPark.lng]}
+                    icon={createParkPatchIcon(selectedPark, true, false)}
+                    eventHandlers={{
+                        click: () => onSelectPark(selectedPark),
+                    }}
+                />
+            )}
+
+            {/* User Observation Cutout Animal Pins + Polaroid Popups */}
             {observations
                 .filter((obs) => obs.lat && obs.lng)
                 .map((obs, idx) => {
@@ -276,7 +353,7 @@ export default function ObservationsMap({
                                         ) : (
                                             <div className="w-full h-full bg-[#F7F3E8] flex items-center justify-center p-2">
                                                 <img
-                                                    src={speciesIconUrl(speciesName)}
+                                                    src={speciesThumbUrl(speciesName)}
                                                     alt={speciesName}
                                                     className="h-20 w-20 object-contain"
                                                 />

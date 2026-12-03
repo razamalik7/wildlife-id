@@ -2,16 +2,22 @@
 
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { useApp } from '@/lib/AppContext';
-import Link from 'next/link';
+import { useApp, SpeciesInfo } from '@/lib/AppContext';
 import AppHeader from '@/components/AppHeader';
 import SpotInkBackdrop from '@/components/SpotInkBackdrop';
-import { Search, Compass, Sparkles, X } from 'lucide-react';
-import { speciesIconUrl } from '@/lib/species';
+import SpeciesCollectorCard from '@/components/SpeciesCollectorCard';
+import { Search, Compass, Sparkles, X, MapPin } from 'lucide-react';
+import {
+    speciesIconUrl,
+    speciesThumbUrl,
+    speciesSilhouetteUrl,
+} from '@/lib/species';
 import {
     ECOSYSTEM_LIST,
     EcosystemId,
     getSpeciesEcosystem,
+    findStateCodeByNameOrCode,
+    speciesMatchesPlace,
 } from '@/lib/ecosystems';
 
 const CLASSES = [
@@ -32,17 +38,54 @@ function AnidexContent() {
     const [filter, setFilter] = useState<'Total' | 'Native' | 'Invasive'>('Total');
     const [ecosystemFilter, setEcosystemFilter] = useState<EcosystemId | 'All'>('All');
     const [classFilter, setClassFilter] = useState<string>('All');
-    const [parkFilter, setParkFilter] = useState<string>('');
+    const [placeFilter, setPlaceFilter] = useState<{
+        label: string;
+        stateCode?: string;
+    } | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
+
+    // Stage 2 / Stage 3 In-Place Expanding + 3D Flipping Card Modal State
+    const [expandedSpecies, setExpandedSpecies] = useState<{
+        species: SpeciesInfo;
+        plateNum: string;
+        initialTab: 'map' | 'where' | 'taxonomy';
+    } | null>(null);
 
     useEffect(() => {
         const parkParam = searchParams.get('park');
+        const stateParam = searchParams.get('state');
+        const regionParam = searchParams.get('region');
         const ecoParam = searchParams.get('ecosystem') as EcosystemId | null;
-        if (parkParam) setParkFilter(parkParam);
+
+        if (parkParam) {
+            setPlaceFilter({ label: parkParam, stateCode: stateParam || undefined });
+        } else if (regionParam) {
+            const matchedState = findStateCodeByNameOrCode(stateParam || regionParam);
+            setPlaceFilter({
+                label: regionParam,
+                stateCode: matchedState?.code || stateParam || undefined,
+            });
+        } else if (stateParam) {
+            const matchedState = findStateCodeByNameOrCode(stateParam);
+            setPlaceFilter({
+                label: matchedState ? `${matchedState.name} (${matchedState.code})` : stateParam,
+                stateCode: matchedState?.code || stateParam,
+            });
+        }
+
         if (ecoParam && ECOSYSTEM_LIST.some((e) => e.id === ecoParam)) {
             setEcosystemFilter(ecoParam);
         }
     }, [searchParams]);
+
+    // Close modal on Escape key
+    useEffect(() => {
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setExpandedSpecies(null);
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, []);
 
     const sortedAll = [...allSpecies].sort((a, b) => a.name.localeCompare(b.name));
 
@@ -59,20 +102,20 @@ function AnidexContent() {
                 (s) => getSpeciesEcosystem(s).id === ecosystemFilter
             );
         }
-        if (parkFilter) {
-            const q = parkFilter.replace(' NP', '').toLowerCase();
+        if (placeFilter) {
             list = list.filter((s) =>
-                (s.hotspots || []).some((h) => h.toLowerCase().includes(q))
+                speciesMatchesPlace(s, placeFilter.label, placeFilter.stateCode)
             );
         }
         if (searchQuery.trim()) {
-            const q = searchQuery.toLowerCase();
-            list = list.filter(
-                (s) =>
-                    s.name.toLowerCase().includes(q) ||
-                    (s.scientific_name || '').toLowerCase().includes(q) ||
-                    (s.hotspots || []).some((h) => h.toLowerCase().includes(q))
-            );
+            const q = searchQuery.trim().toLowerCase();
+            const stateMatch = findStateCodeByNameOrCode(q);
+            list = list.filter((s) => {
+                if (s.name.toLowerCase().includes(q)) return true;
+                if ((s.scientific_name || '').toLowerCase().includes(q)) return true;
+                if (speciesMatchesPlace(s, q, stateMatch?.code)) return true;
+                return false;
+            });
         }
         return list;
     };
@@ -109,16 +152,16 @@ function AnidexContent() {
                             </h2>
                         </div>
 
-                        {/* Search Input + Total/Native/Invasive Segmented Pills */}
+                        {/* Search Input (Species, Park, State, County, City) + Total/Native/Invasive */}
                         <div className="flex flex-wrap items-center gap-2.5">
-                            <div className="relative flex-1 sm:w-64 min-w-[200px]">
+                            <div className="relative flex-1 sm:w-72 min-w-[220px]">
                                 <Search
                                     size={15}
                                     className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5A655E]"
                                 />
                                 <input
                                     type="text"
-                                    placeholder="Search species or park..."
+                                    placeholder="Search species, park, state, city..."
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
                                     className="w-full pl-9 pr-8 py-2 bg-[#F7F3E8] border-2 border-[#162A20] rounded-full text-xs font-bold text-[#162A20] placeholder:text-[#5A655E] focus:outline-none focus:bg-white"
@@ -126,7 +169,7 @@ function AnidexContent() {
                                 {searchQuery && (
                                     <button
                                         onClick={() => setSearchQuery('')}
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5A655E] hover:text-[#162A20]"
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5A655E] hover:text-[#162A20] cursor-pointer"
                                     >
                                         <X size={14} />
                                     </button>
@@ -182,9 +225,8 @@ function AnidexContent() {
                         </div>
                     )}
 
-                    {/* Ecosystem Filter Row (Step D) + Class Filter Row */}
+                    {/* Ecosystem Filter Row + Class Filter Row + Active Place Chip */}
                     <div className="pt-2 border-t border-[#162A20]/15 flex flex-col gap-2.5">
-                        {/* Ecosystem Pills */}
                         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
                             <span className="font-mono-tech text-[10px] font-extrabold uppercase tracking-wider text-[#5A655E] mr-1 shrink-0">
                                 Biome:
@@ -219,7 +261,6 @@ function AnidexContent() {
                             })}
                         </div>
 
-                        {/* Taxonomic Class Pills + Active Park Filter Chip */}
                         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
                             <span className="font-mono-tech text-[10px] font-extrabold uppercase tracking-wider text-[#5A655E] mr-1 shrink-0">
                                 Class:
@@ -243,15 +284,16 @@ function AnidexContent() {
                                 );
                             })}
 
-                            {parkFilter && (
+                            {placeFilter && (
                                 <button
                                     onClick={() => {
-                                        setParkFilter('');
+                                        setPlaceFilter(null);
                                         router.replace('/anidex');
                                     }}
                                     className="ml-auto px-3 py-1 rounded-full bg-[#234733] text-[#F4DE9B] border-2 border-[#162A20] text-xs font-extrabold flex items-center gap-1.5 shrink-0 cursor-pointer"
                                 >
-                                    <span>🏞️ Park: {parkFilter}</span>
+                                    <MapPin size={12} />
+                                    <span>Region: {placeFilter.label}</span>
                                     <X size={12} />
                                 </button>
                             )}
@@ -260,7 +302,7 @@ function AnidexContent() {
                 </div>
 
                 {/* ============================================================
-                    STAGE 1: UNIFORM COLLECTOR DECK GRID (A3 UNLOCKED + C1 LOCKED)
+                    STAGE 1: UNIFORM COLLECTOR DECK GRID (CLICK -> EXPAND & 3D FLIP)
                    ============================================================ */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-4 gap-y-7 pt-3">
                     {filteredList.map((species) => {
@@ -279,16 +321,30 @@ function AnidexContent() {
                                 : `${eco.name} Habitat`;
 
                         if (unlocked) {
-                            /* ------------------------------------------------------------
-                               A3 SPOT-INK COLLECTOR CARD (UNLOCKED)
-                               ------------------------------------------------------------ */
                             return (
-                                <Link
+                                <div
                                     key={species.name}
-                                    href={`/anidex/${encodeURIComponent(species.name)}`}
-                                    className="group relative bg-[#FBF8F1] rounded-2xl border-2 border-[#162A20] tactile-shadow hover:-translate-y-1 transition-all flex flex-col pt-2 overflow-visible cursor-pointer"
+                                    onClick={() =>
+                                        setExpandedSpecies({
+                                            species,
+                                            plateNum,
+                                            initialTab: 'map',
+                                        })
+                                    }
+                                    role="button"
+                                    tabIndex={0}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === ' ') {
+                                            e.preventDefault();
+                                            setExpandedSpecies({
+                                                species,
+                                                plateNum,
+                                                initialTab: 'map',
+                                            });
+                                        }
+                                    }}
+                                    className="group relative bg-[#FBF8F1] rounded-2xl border-2 border-[#162A20] tactile-shadow hover:-translate-y-1 transition-all flex flex-col pt-2 overflow-visible cursor-pointer text-left"
                                 >
-                                    {/* Top Collector Registration Strip */}
                                     <div className="px-3 pb-1.5 flex items-center justify-between text-[10px] font-mono-tech font-extrabold">
                                         <span className="text-[#162A20]">#{plateNum}</span>
                                         <div className="flex items-center gap-1">
@@ -303,7 +359,6 @@ function AnidexContent() {
                                         </div>
                                     </div>
 
-                                    {/* Spot-Ink Geometric Habitat Window + Top Breakout Animal Art */}
                                     <div className="relative mx-2.5 h-32 rounded-xl border-2 border-[#162A20] overflow-visible">
                                         <div className="w-full h-full rounded-[10px] overflow-hidden">
                                             <SpotInkBackdrop
@@ -312,15 +367,18 @@ function AnidexContent() {
                                             />
                                         </div>
 
-                                        {/* Animal Illustration Breaking Out of the Top Frame */}
                                         <div className="absolute inset-x-0 -top-4 bottom-1 flex items-center justify-center pointer-events-none z-10">
                                             <img
-                                                src={speciesIconUrl(species.name)}
+                                                src={speciesThumbUrl(species.name)}
                                                 alt={species.name}
+                                                loading="lazy"
+                                                decoding="async"
                                                 className="h-34 w-auto max-w-[88%] object-contain cutout-animal-art group-hover:scale-108 transition-transform duration-300"
                                                 onError={(e) => {
                                                     const img = e.target as HTMLImageElement;
-                                                    if (!img.src.endsWith('/icons/default.png')) {
+                                                    if (!img.src.includes('/icons/web/')) {
+                                                        img.src = speciesIconUrl(species.name);
+                                                    } else if (!img.src.endsWith('/icons/default.png')) {
                                                         img.src = '/icons/default.png';
                                                     }
                                                 }}
@@ -328,7 +386,6 @@ function AnidexContent() {
                                         </div>
                                     </div>
 
-                                    {/* Clean Species Title & Ecosystem Footer (No Park Clutter on Front) */}
                                     <div className="p-3 pt-2.5 flex-1 flex flex-col justify-between">
                                         <div>
                                             <h3 className="font-extrabold text-sm text-[#162A20] leading-tight line-clamp-1 group-hover:text-[#C84B31] transition-colors">
@@ -346,24 +403,39 @@ function AnidexContent() {
                                                 {eco.icon} {eco.shortName}
                                             </span>
                                             <span className="text-[#C84B31] group-hover:translate-x-0.5 transition-transform">
-                                                Flip / Info →
+                                                Expand / Flip →
                                             </span>
                                         </div>
                                     </div>
-                                </Link>
+                                </div>
                             );
                         }
 
-                        /* ------------------------------------------------------------
-                           C1 WOODCUT GHOST PLATE (LOCKED — FULL NAME + WHERE TO SPOT)
-                           ------------------------------------------------------------ */
+                        /* C1 WOODCUT GHOST PLATE (LOCKED) */
                         return (
-                            <Link
+                            <div
                                 key={species.name}
-                                href={`/anidex/${encodeURIComponent(species.name)}?tab=where`}
-                                className="group relative parchment-dots rounded-2xl border-2 border-dashed border-[#162A20]/70 hover:border-[#162A20] hover:bg-[#F7F3E8] hover:-translate-y-1 transition-all flex flex-col pt-2 overflow-hidden cursor-pointer"
+                                onClick={() =>
+                                    setExpandedSpecies({
+                                        species,
+                                        plateNum,
+                                        initialTab: 'where',
+                                    })
+                                }
+                                role="button"
+                                tabIndex={0}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter' || e.key === ' ') {
+                                        e.preventDefault();
+                                        setExpandedSpecies({
+                                            species,
+                                            plateNum,
+                                            initialTab: 'where',
+                                        });
+                                    }
+                                }}
+                                className="group relative parchment-dots rounded-2xl border-2 border-dashed border-[#162A20]/70 hover:border-[#162A20] hover:bg-[#F7F3E8] hover:-translate-y-1 transition-all flex flex-col pt-2 overflow-hidden cursor-pointer text-left"
                             >
-                                {/* Top Un-Inked Plate Header */}
                                 <div className="px-3 pb-1.5 flex items-center justify-between text-[10px] font-mono-tech font-bold text-[#5A655E]">
                                     <span>#{plateNum}</span>
                                     <span className="px-1.5 py-0.5 rounded bg-[#EAE3D2] border border-[#162A20]/40 text-[9px] uppercase tracking-wider text-[#162A20]">
@@ -371,15 +443,19 @@ function AnidexContent() {
                                     </span>
                                 </div>
 
-                                {/* 2-Tone Woodcut Silhouette Window */}
                                 <div className="relative mx-2.5 h-32 rounded-xl border border-dashed border-[#162A20]/40 bg-[#EAE3D2]/60 flex items-center justify-center p-2 overflow-hidden">
                                     <img
-                                        src={speciesIconUrl(species.name)}
+                                        src={speciesSilhouetteUrl(species.name)}
                                         alt={species.name}
-                                        className="h-26 w-auto max-w-[82%] object-contain woodcut-ghost-art group-hover:scale-105 transition-transform"
+                                        loading="lazy"
+                                        decoding="async"
+                                        className="h-26 w-auto max-w-[82%] object-contain group-hover:scale-105 transition-transform"
                                         onError={(e) => {
                                             const img = e.target as HTMLImageElement;
-                                            if (!img.src.endsWith('/icons/default.png')) {
+                                            if (!img.src.includes('/icons/web/')) {
+                                                img.src = speciesIconUrl(species.name);
+                                                img.classList.add('woodcut-ghost-art');
+                                            } else if (!img.src.endsWith('/icons/default.png')) {
                                                 img.src = '/icons/default.png';
                                             }
                                         }}
@@ -389,7 +465,6 @@ function AnidexContent() {
                                     </span>
                                 </div>
 
-                                {/* Full Species Name + Actionable "Where to Spot" Bar */}
                                 <div className="p-3 pt-2.5 flex-1 flex flex-col justify-between">
                                     <div>
                                         <h3 className="font-extrabold text-sm text-[#162A20]/85 leading-tight line-clamp-1">
@@ -407,7 +482,7 @@ function AnidexContent() {
                                         <span className="truncate">Spot: {primaryHotspot}</span>
                                     </div>
                                 </div>
-                            </Link>
+                            </div>
                         );
                     })}
                 </div>
@@ -423,8 +498,9 @@ function AnidexContent() {
                                 setFilter('Total');
                                 setEcosystemFilter('All');
                                 setClassFilter('All');
-                                setParkFilter('');
+                                setPlaceFilter(null);
                                 setSearchQuery('');
+                                router.replace('/anidex');
                             }}
                             className="mt-4 tactile-btn px-4 py-2 rounded-full bg-[#F4DE9B] text-[#162A20] text-xs font-extrabold uppercase tracking-wider cursor-pointer"
                         >
@@ -433,6 +509,29 @@ function AnidexContent() {
                     </div>
                 )}
             </div>
+
+            {/* ============================================================
+                IN-PLACE EXPANDING & 3D-FLIPPING COLLECTOR CARD MODAL (STAGE 2 <-> 3)
+               ============================================================ */}
+            {expandedSpecies && (
+                <div
+                    className="fixed inset-0 z-[1500] bg-[#162A20]/75 backdrop-blur-xs overflow-y-auto p-3 sm:p-6 flex items-start justify-center"
+                    onClick={() => setExpandedSpecies(null)}
+                >
+                    <div
+                        className="w-full max-w-5xl my-auto py-4 animate-card-expand"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <SpeciesCollectorCard
+                            speciesInfo={expandedSpecies.species}
+                            plateNum={expandedSpecies.plateNum}
+                            initialTab={expandedSpecies.initialTab}
+                            onClose={() => setExpandedSpecies(null)}
+                            isModal={true}
+                        />
+                    </div>
+                </div>
+            )}
         </main>
     );
 }

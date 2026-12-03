@@ -30,3 +30,12 @@ create policy "Enable read access for all"
 on public.prediction_logs
 for select
 using (true);
+
+-- ============================================================
+-- Future-proofing `observations` for CV Override & Peer Verification
+-- ============================================================
+alter table if exists public.observations
+  add column if not exists cv_top1_taxon_id integer,
+  add column if not exists cv_top1_score float,
+  add column if not exists user_overrode_cv boolean default false;
+

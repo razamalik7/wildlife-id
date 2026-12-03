@@ -7,9 +7,15 @@
       "order": "Artiodactyla",
       "family": "Bovidae",
       "taxon_id": 208700,
-      "species": "Bos bison"
+      "species": "Bos bison",
+      "kingdom": "Animalia",
+      "phylum": "Chordata",
+      "genus": "Bison"
     },
-    "category": "Native"
+    "category": "Native",
+    "iucn": "NT",
+    "description": "The American bison (Bison bison; pl.: bison), commonly known as the American buffalo, or simply buffalo (not to be confused with true buffalo), is a species of bison that is endemic to North America.",
+    "grid_idx": 1485
   },
   {
     "name": "American Black Bear",
@@ -33,7 +39,8 @@
       "species": "Ursus americanus",
       "common_name": "American Black Bear",
       "taxon_id": 41638
-    }
+    },
+    "grid_idx": 997
   },
   {
     "name": "Grizzly Bear",
@@ -54,10 +61,11 @@
       "order": "Carnivora",
       "family": "Ursidae",
       "genus": "Ursus",
-      "species": "Ursus arctos horribilis",
+      "species": "Ursus arctos",
       "common_name": "Grizzly Bear",
-      "taxon_id": 125461
-    }
+      "taxon_id": 41641
+    },
+    "grid_idx": 998
   },
   {
     "name": "Moose",
@@ -77,11 +85,12 @@
       "class": "Mammalia",
       "order": "Artiodactyla",
       "family": "Cervidae",
-      "genus": null,
+      "genus": "Alces",
       "species": "Alces alces",
       "common_name": "True Moose",
       "taxon_id": 522193
-    }
+    },
+    "grid_idx": 1574
   },
   {
     "name": "White-tailed Deer",
@@ -103,7 +112,8 @@
       "species": "Odocoileus virginianus",
       "common_name": "White-tailed Deer",
       "taxon_id": 42223
-    }
+    },
+    "grid_idx": 1043
   },
   {
     "name": "Mountain Lion",
@@ -125,7 +135,8 @@
       "species": "Puma concolor",
       "common_name": "Mountain Lion",
       "taxon_id": 42007
-    }
+    },
+    "grid_idx": 1027
   },
   {
     "name": "Coyote",
@@ -149,7 +160,8 @@
       "species": "Canis latrans",
       "common_name": "Coyote",
       "taxon_id": 42051
-    }
+    },
+    "grid_idx": 1029
   },
   {
     "name": "Bobcat",
@@ -173,7 +185,8 @@
       "species": "Lynx rufus",
       "common_name": "Bobcat",
       "taxon_id": 41976
-    }
+    },
+    "grid_idx": 1025
   },
   {
     "name": "Gray Wolf",
@@ -197,7 +210,8 @@
       "species": "Canis lupus",
       "common_name": "Gray Wolf",
       "taxon_id": 42048
-    }
+    },
+    "grid_idx": 1028
   },
   {
     "name": "Raccoon",
@@ -221,7 +235,8 @@
       "species": "Procyon lotor",
       "common_name": "Common Raccoon",
       "taxon_id": 41663
-    }
+    },
+    "grid_idx": 1000
   },
   {
     "name": "North American Beaver",
@@ -243,7 +258,8 @@
       "species": "Castor canadensis",
       "common_name": "American Beaver",
       "taxon_id": 43794
-    }
+    },
+    "grid_idx": 1072
   },
   {
     "name": "Striped Skunk",
@@ -263,11 +279,12 @@
       "class": "Mammalia",
       "order": "Carnivora",
       "family": "Mephitidae",
-      "genus": null,
+      "genus": "Mephitis",
       "species": "Mephitis mephitis",
       "common_name": "Striped and Hooded Skunks",
       "taxon_id": 41880
-    }
+    },
+    "grid_idx": 1021
   },
   {
     "name": "Virginia Opossum",
@@ -291,7 +308,8 @@
       "species": "Didelphis virginiana",
       "common_name": "Virginia Opossum",
       "taxon_id": 42652
-    }
+    },
+    "grid_idx": 1054
   },
   {
     "name": "Eastern Gray Squirrel",
@@ -313,7 +331,8 @@
       "species": "Sciurus carolinensis",
       "common_name": "Eastern Gray Squirrel",
       "taxon_id": 46017
-    }
+    },
+    "grid_idx": 1115
   },
   {
     "name": "Red Fox",
@@ -333,11 +352,12 @@
       "class": "Mammalia",
       "order": "Carnivora",
       "family": "Canidae",
-      "genus": null,
+      "genus": "Vulpes",
       "species": "Vulpes vulpes",
       "common_name": "Typical Foxes",
       "taxon_id": 42069
-    }
+    },
+    "grid_idx": 1032
   },
   {
     "name": "Bald Eagle",
@@ -361,7 +381,8 @@
       "species": "Haliaeetus leucocephalus",
       "common_name": "Bald Eagle",
       "taxon_id": 5305
-    }
+    },
+    "grid_idx": 225
   },
   {
     "name": "Red-tailed Hawk",
@@ -383,7 +404,8 @@
       "species": "Buteo jamaicensis",
       "common_name": "Red-tailed Hawk",
       "taxon_id": 5212
-    }
+    },
+    "grid_idx": 219
   },
   {
     "name": "Great Blue Heron",
@@ -405,7 +427,8 @@
       "species": "Ardea herodias",
       "common_name": "Great Blue Heron",
       "taxon_id": 4956
-    }
+    },
+    "grid_idx": 204
   },
   {
     "name": "Wild Turkey",
@@ -429,7 +452,8 @@
       "species": "Meleagris gallopavo",
       "common_name": "Wild Turkey",
       "taxon_id": 906
-    }
+    },
+    "grid_idx": 16
   },
   {
     "name": "Canada Goose",
@@ -451,7 +475,8 @@
       "species": "Branta canadensis",
       "common_name": "Canada Goose",
       "taxon_id": 7089
-    }
+    },
+    "grid_idx": 280
   },
   {
     "name": "American Alligator",
@@ -475,7 +500,8 @@
       "species": "Alligator mississippiensis",
       "common_name": "American Alligator",
       "taxon_id": 26159
-    }
+    },
+    "grid_idx": 617
   },
   {
     "name": "Common Box Turtle",
@@ -497,7 +523,8 @@
       "species": "Terrapene carolina",
       "common_name": "Common Box Turtle",
       "taxon_id": 39814
-    }
+    },
+    "grid_idx": 935
   },
   {
     "name": "American Crocodile",
@@ -521,7 +548,8 @@
       "species": "Crocodylus acutus",
       "common_name": "American Crocodile",
       "taxon_id": 26085
-    }
+    },
+    "grid_idx": 616
   },
   {
     "name": "Burmese Python",
@@ -545,7 +573,8 @@
       "species": "Python bivittatus",
       "common_name": "Burmese Python",
       "taxon_id": 238252
-    }
+    },
+    "grid_idx": 1509
   },
   {
     "name": "Green Iguana",
@@ -568,7 +597,8 @@
       "genus": "Iguana",
       "species": "Iguana iguana",
       "taxon_id": 35342
-    }
+    },
+    "grid_idx": 864
   },
   {
     "name": "Argentine Black and White Tegu",
@@ -590,7 +620,8 @@
       "species": "Salvator merianae",
       "common_name": "Argentine Black-and-white Tegu",
       "taxon_id": 318758
-    }
+    },
+    "grid_idx": 1513
   },
   {
     "name": "Cane Toad",
@@ -612,7 +643,8 @@
       "species": "Rhinella marina",
       "common_name": "Cane Toad",
       "taxon_id": 553515
-    }
+    },
+    "grid_idx": 1584
   },
   {
     "name": "European Starling",
@@ -634,7 +666,8 @@
       "species": "Sturnus vulgaris",
       "common_name": "European Starling",
       "taxon_id": 14850
-    }
+    },
+    "grid_idx": 470
   },
   {
     "name": "House Sparrow",
@@ -656,7 +689,8 @@
       "species": "Passer domesticus",
       "common_name": "House Sparrow",
       "taxon_id": 13858
-    }
+    },
+    "grid_idx": 458
   },
   {
     "name": "Rock Pigeon",
@@ -678,7 +712,8 @@
       "species": "Columba livia",
       "common_name": "Rock Pigeon",
       "taxon_id": 3017
-    }
+    },
+    "grid_idx": 48
   },
   {
     "name": "Monk Parakeet",
@@ -700,7 +735,8 @@
       "species": "Myiopsitta monachus",
       "common_name": "Monk Parakeet",
       "taxon_id": 19349
-    }
+    },
+    "grid_idx": 562
   },
   {
     "name": "Wild Boar",
@@ -724,7 +760,8 @@
       "species": "Sus scrofa",
       "common_name": "Wild Boar",
       "taxon_id": 42134
-    }
+    },
+    "grid_idx": 1037
   },
   {
     "name": "Nutria",
@@ -743,12 +780,13 @@
       "phylum": "Chordata",
       "class": "Mammalia",
       "order": "Rodentia",
-      "family": "Echimyidae",
+      "family": "Myocastoridae",
       "genus": "Myocastor",
       "species": "Myocastor coypus",
       "common_name": "Coypu",
       "taxon_id": 43997
-    }
+    },
+    "grid_idx": 1076
   },
   {
     "name": "Elk",
@@ -772,7 +810,8 @@
       "species": "Cervus canadensis",
       "common_name": "Wapiti",
       "taxon_id": 204114
-    }
+    },
+    "grid_idx": 1480
   },
   {
     "name": "Pronghorn",
@@ -794,7 +833,8 @@
       "species": "Antilocapra americana",
       "common_name": "Pronghorn",
       "taxon_id": 42429
-    }
+    },
+    "grid_idx": 1053
   },
   {
     "name": "Northern Cardinal",
@@ -812,11 +852,12 @@
       "class": "Aves",
       "order": "Passeriformes",
       "family": "Cardinalidae",
-      "genus": null,
+      "genus": "Cardinalis",
       "species": "Cardinalis cardinalis",
       "common_name": "Typical Cardinals",
       "taxon_id": 9083
-    }
+    },
+    "grid_idx": 327
   },
   {
     "name": "American Bullfrog",
@@ -838,7 +879,8 @@
       "species": "Lithobates catesbeianus",
       "common_name": "American Bullfrog",
       "taxon_id": 65979
-    }
+    },
+    "grid_idx": 1217
   },
   {
     "name": "Gila Monster",
@@ -862,7 +904,8 @@
       "species": "Heloderma suspectum",
       "common_name": "Gila Monster",
       "taxon_id": 35003
-    }
+    },
+    "grid_idx": 861
   },
   {
     "name": "Nine-banded Armadillo",
@@ -884,7 +927,8 @@
       "species": "Dasypus mexicanus",
       "common_name": "Southern Long-nosed Armadillo",
       "taxon_id": 1647419
-    }
+    },
+    "grid_idx": 1751
   },
   {
     "name": "Bighorn Sheep",
@@ -908,7 +952,8 @@
       "species": "Ovis canadensis",
       "common_name": "Bighorn Sheep",
       "taxon_id": 42391
-    }
+    },
+    "grid_idx": 1047
   },
   {
     "name": "North American River Otter",
@@ -930,7 +975,8 @@
       "species": "Lontra canadensis",
       "common_name": "North American River Otter",
       "taxon_id": 41777
-    }
+    },
+    "grid_idx": 1012
   },
   {
     "name": "Polar Bear",
@@ -954,7 +1000,8 @@
       "species": "Ursus maritimus",
       "common_name": "Polar Bear",
       "taxon_id": 41644
-    }
+    },
+    "grid_idx": 999
   },
   {
     "name": "Arctic Fox",
@@ -978,7 +1025,8 @@
       "species": "Vulpes lagopus",
       "common_name": "Arctic Fox",
       "taxon_id": 233598
-    }
+    },
+    "grid_idx": 1505
   },
   {
     "name": "Caribou",
@@ -1000,7 +1048,8 @@
       "species": "Rangifer tarandus",
       "common_name": "Caribou",
       "taxon_id": 42199
-    }
+    },
+    "grid_idx": 1040
   },
   {
     "name": "Thinhorn Sheep",
@@ -1022,7 +1071,8 @@
       "species": "Ovis dalli",
       "common_name": "Thinhorn Sheep",
       "taxon_id": 42390
-    }
+    },
+    "grid_idx": 1046
   },
   {
     "name": "Muskox",
@@ -1044,7 +1094,8 @@
       "species": "Ovibos moschatus",
       "common_name": "Muskox",
       "taxon_id": 42412
-    }
+    },
+    "grid_idx": 1048
   },
   {
     "name": "Wolverine",
@@ -1066,7 +1117,8 @@
       "species": "Gulo gulo",
       "common_name": "Wolverine",
       "taxon_id": 41852
-    }
+    },
+    "grid_idx": 1017
   },
   {
     "name": "Spotted Salamander",
@@ -1088,7 +1140,8 @@
       "species": "Ambystoma maculatum",
       "common_name": "Spotted Salamander",
       "taxon_id": 26790
-    }
+    },
+    "grid_idx": 639
   },
   {
     "name": "Eastern Newt",
@@ -1110,7 +1163,8 @@
       "species": "Notophthalmus viridescens",
       "common_name": "Eastern Newt",
       "taxon_id": 27805
-    }
+    },
+    "grid_idx": 746
   },
   {
     "name": "Eastern Hellbender",
@@ -1132,7 +1186,8 @@
       "species": "Cryptobranchus alleganiensis",
       "common_name": "Hellbender",
       "taxon_id": 26804
-    }
+    },
+    "grid_idx": 642
   },
   {
     "name": "Snowy Owl",
@@ -1156,7 +1211,8 @@
       "species": "Bubo scandiacus",
       "common_name": "Snowy Owl",
       "taxon_id": 144594
-    }
+    },
+    "grid_idx": 1387
   },
   {
     "name": "Peregrine Falcon",
@@ -1180,7 +1236,8 @@
       "species": "Falco peregrinus",
       "common_name": "Peregrine Falcon",
       "taxon_id": 4647
-    }
+    },
+    "grid_idx": 177
   },
   {
     "name": "Barn Owl",
@@ -1202,7 +1259,8 @@
       "species": "Tyto furcata",
       "common_name": "Western Barn Owl",
       "taxon_id": 1578502
-    }
+    },
+    "grid_idx": 1739
   },
   {
     "name": "Ring-necked Pheasant",
@@ -1224,7 +1282,8 @@
       "species": "Phasianus colchicus",
       "common_name": "Ring-necked Pheasant",
       "taxon_id": 981
-    }
+    },
+    "grid_idx": 20
   },
   {
     "name": "Mute Swan",
@@ -1246,7 +1305,8 @@
       "species": "Cygnus olor",
       "common_name": "Mute Swan",
       "taxon_id": 6921
-    }
+    },
+    "grid_idx": 252
   },
   {
     "name": "Brown Anole",
@@ -1263,12 +1323,13 @@
       "phylum": "Chordata",
       "class": "Reptilia",
       "order": "Squamata",
-      "family": "Anolidae",
+      "family": "Dactyloidae",
       "genus": "Anolis",
       "species": "Anolis sagrei",
       "common_name": "Brown Anole",
       "taxon_id": 116461
-    }
+    },
+    "grid_idx": 1338
   },
   {
     "name": "Nile Monitor",
@@ -1290,7 +1351,8 @@
       "species": "Varanus niloticus",
       "common_name": "Nile Monitor",
       "taxon_id": 71085
-    }
+    },
+    "grid_idx": 1242
   },
   {
     "name": "Axis Deer",
@@ -1308,11 +1370,12 @@
       "class": "Mammalia",
       "order": "Artiodactyla",
       "family": "Cervidae",
-      "genus": null,
+      "genus": "Axis",
       "species": "Axis axis",
       "common_name": "Axis Deer",
       "taxon_id": 42166
-    }
+    },
+    "grid_idx": 1039
   },
   {
     "name": "Blue Jay",
@@ -1334,7 +1397,8 @@
       "species": "Cyanocitta cristata",
       "common_name": "Blue Jay",
       "taxon_id": 8229
-    }
+    },
+    "grid_idx": 316
   },
   {
     "name": "Harbor Seal",
@@ -1356,7 +1420,8 @@
       "species": "Phoca vitulina",
       "common_name": "Harbor Seal",
       "taxon_id": 41708
-    }
+    },
+    "grid_idx": 1004
   },
   {
     "name": "California Sea Lion",
@@ -1378,7 +1443,8 @@
       "species": "Zalophus californianus",
       "common_name": "California Sea Lion",
       "taxon_id": 41740
-    }
+    },
+    "grid_idx": 1007
   },
   {
     "name": "Walrus",
@@ -1400,7 +1466,8 @@
       "species": "Odobenus rosmarus",
       "common_name": "Walrus",
       "taxon_id": 41766
-    }
+    },
+    "grid_idx": 1011
   },
   {
     "name": "Northern Elephant Seal",
@@ -1422,7 +1489,8 @@
       "species": "Mirounga angustirostris",
       "common_name": "Northern Elephant Seal",
       "taxon_id": 41728
-    }
+    },
+    "grid_idx": 1005
   },
   {
     "name": "Great Horned Owl",
@@ -1446,7 +1514,8 @@
       "species": "Bubo virginianus",
       "common_name": "Great Horned Owl",
       "taxon_id": 20044
-    }
+    },
+    "grid_idx": 576
   },
   {
     "name": "Veiled Chameleon",
@@ -1468,7 +1537,8 @@
       "species": "Chamaeleo calyptratus",
       "common_name": "Veiled Chameleon",
       "taxon_id": 32873
-    }
+    },
+    "grid_idx": 839
   },
   {
     "name": "Tokay Gecko",
@@ -1490,7 +1560,8 @@
       "species": "Gekko gecko",
       "common_name": "Tokay Gecko",
       "taxon_id": 34615
-    }
+    },
+    "grid_idx": 859
   },
   {
     "name": "Eastern Chipmunk",
@@ -1512,7 +1583,8 @@
       "species": "Tamias striatus",
       "common_name": "Eastern Chipmunk",
       "taxon_id": 46217
-    }
+    },
+    "grid_idx": 1129
   },
   {
     "name": "Osprey",
@@ -1534,7 +1606,8 @@
       "species": "Pandion haliaetus",
       "common_name": "Osprey",
       "taxon_id": 116999
-    }
+    },
+    "grid_idx": 1342
   },
   {
     "name": "Brown Pelican",
@@ -1556,7 +1629,8 @@
       "species": "Pelecanus occidentalis",
       "common_name": "Brown Pelican",
       "taxon_id": 4328
-    }
+    },
+    "grid_idx": 118
   },
   {
     "name": "Western Diamondback Rattlesnake",
@@ -1578,7 +1652,8 @@
       "species": "Crotalus atrox",
       "common_name": "Western Diamond-backed Rattlesnake",
       "taxon_id": 30764
-    }
+    },
+    "grid_idx": 828
   },
   {
     "name": "Common Garter Snake",
@@ -1600,7 +1675,8 @@
       "species": "Thamnophis sirtalis",
       "common_name": "Common Garter Snake",
       "taxon_id": 28362
-    }
+    },
+    "grid_idx": 759
   },
   {
     "name": "Eastern Copperhead",
@@ -1622,7 +1698,8 @@
       "species": "Agkistrodon contortrix",
       "common_name": "Eastern Copperhead",
       "taxon_id": 912622
-    }
+    },
+    "grid_idx": 1644
   },
   {
     "name": "Domestic Cat",
@@ -1644,7 +1721,8 @@
       "species": "Felis catus",
       "common_name": "Domestic Cat",
       "taxon_id": 118552
-    }
+    },
+    "grid_idx": 1349
   },
   {
     "name": "Domestic Dog",
@@ -1666,7 +1744,8 @@
       "species": "Canis familiaris",
       "common_name": "Domestic Dog",
       "taxon_id": 47144
-    }
+    },
+    "grid_idx": 1150
   },
   {
     "name": "Common Snapping Turtle",
@@ -1688,7 +1767,8 @@
       "species": "Chelydra serpentina",
       "common_name": "Common Snapping Turtle",
       "taxon_id": 39682
-    }
+    },
+    "grid_idx": 922
   },
   {
     "name": "Painted Turtle",
@@ -1710,7 +1790,8 @@
       "species": "Chrysemys picta",
       "common_name": "Painted Turtle",
       "taxon_id": 39771
-    }
+    },
+    "grid_idx": 931
   },
   {
     "name": "Eastern Cottontail",
@@ -1732,7 +1813,8 @@
       "species": "Sylvilagus floridanus",
       "common_name": "Eastern Cottontail",
       "taxon_id": 43111
-    }
+    },
+    "grid_idx": 1058
   },
   {
     "name": "American Mink",
@@ -1750,11 +1832,12 @@
       "class": "Mammalia",
       "order": "Carnivora",
       "family": "Mustelidae",
-      "genus": "Neogale",
+      "genus": "Mustela",
       "species": "Neogale vison",
       "common_name": "American Mink",
       "taxon_id": 1264432
-    }
+    },
+    "grid_idx": 1667
   },
   {
     "name": "Black-tailed Prairie Dog",
@@ -1776,7 +1859,8 @@
       "species": "Cynomys ludovicianus",
       "common_name": "Black-tailed Prairie Dog",
       "taxon_id": 46179
-    }
+    },
+    "grid_idx": 1127
   },
   {
     "name": "North American Porcupine",
@@ -1798,7 +1882,8 @@
       "species": "Erethizon dorsatum",
       "common_name": "North American Porcupine",
       "taxon_id": 44026
-    }
+    },
+    "grid_idx": 1077
   },
   {
     "name": "Jaguar",
@@ -1820,7 +1905,8 @@
       "species": "Panthera onca",
       "common_name": "Jaguar",
       "taxon_id": 41970
-    }
+    },
+    "grid_idx": 1023
   },
   {
     "name": "Eastern Fox Squirrel",
@@ -1842,7 +1928,8 @@
       "species": "Sciurus niger",
       "common_name": "Eastern Fox Squirrel",
       "taxon_id": 46020
-    }
+    },
+    "grid_idx": 1118
   },
   {
     "name": "American Red Squirrel",
@@ -1864,7 +1951,8 @@
       "species": "Tamiasciurus hudsonicus",
       "common_name": "American Red Squirrel",
       "taxon_id": 46260
-    }
+    },
+    "grid_idx": 1135
   },
   {
     "name": "Groundhog",
@@ -1886,7 +1974,8 @@
       "species": "Marmota monax",
       "common_name": "Groundhog",
       "taxon_id": 46095
-    }
+    },
+    "grid_idx": 1124
   },
   {
     "name": "Yellow-bellied Marmot",
@@ -1908,7 +1997,8 @@
       "species": "Marmota flaviventris",
       "common_name": "Yellow-bellied Marmot",
       "taxon_id": 46086
-    }
+    },
+    "grid_idx": 1121
   },
   {
     "name": "Desert Tortoise",
@@ -1930,7 +2020,8 @@
       "species": "Gopherus agassizii",
       "common_name": "Mojave Desert Tortoise",
       "taxon_id": 40086
-    }
+    },
+    "grid_idx": 959
   },
   {
     "name": "Rhesus Macaque",
@@ -1952,7 +2043,8 @@
       "species": "Macaca mulatta",
       "common_name": "Rhesus Macaque",
       "taxon_id": 43460
-    }
+    },
+    "grid_idx": 1070
   },
   {
     "name": "American Badger",
@@ -1974,7 +2066,8 @@
       "species": "Taxidea taxus",
       "common_name": "American Badger",
       "taxon_id": 41789
-    }
+    },
+    "grid_idx": 1013
   },
   {
     "name": "American Marten",
@@ -1996,7 +2089,8 @@
       "species": "Martes americana",
       "common_name": "American Marten",
       "taxon_id": 41798
-    }
+    },
+    "grid_idx": 1014
   },
   {
     "name": "Ocelot",
@@ -2018,7 +2112,8 @@
       "species": "Leopardus pardalis",
       "common_name": "Ocelot",
       "taxon_id": 41997
-    }
+    },
+    "grid_idx": 1026
   },
   {
     "name": "Gemsbok",
@@ -2040,7 +2135,8 @@
       "species": "Oryx gazella",
       "common_name": "Gemsbok",
       "taxon_id": 42308
-    }
+    },
+    "grid_idx": 1044
   },
   {
     "name": "Gray Fox",
@@ -2062,7 +2158,8 @@
       "species": "Urocyon cinereoargenteus",
       "common_name": "Gray Fox",
       "taxon_id": 42076
-    }
+    },
+    "grid_idx": 1034
   },
   {
     "name": "Black-footed Ferret",
@@ -2084,7 +2181,8 @@
       "species": "Mustela nigripes",
       "common_name": "Black-footed Ferret",
       "taxon_id": 41809
-    }
+    },
+    "grid_idx": 1016
   },
   {
     "name": "Sea Otter",
@@ -2108,7 +2206,8 @@
       "species": "Enhydra lutris",
       "common_name": "Sea Otter",
       "taxon_id": 41860
-    }
+    },
+    "grid_idx": 1018
   },
   {
     "name": "American Flamingo",
@@ -2130,7 +2229,8 @@
       "species": "Phoenicopterus ruber",
       "common_name": "American Flamingo",
       "taxon_id": 4257
-    }
+    },
+    "grid_idx": 113
   },
   {
     "name": "Green Anole",
@@ -2147,12 +2247,13 @@
       "phylum": "Chordata",
       "class": "Reptilia",
       "order": "Squamata",
-      "family": "Anolidae",
+      "family": "Dactyloidae",
       "genus": "Anolis",
       "species": "Anolis carolinensis",
       "common_name": "Green Anole",
       "taxon_id": 36514
-    }
+    },
+    "grid_idx": 902
   },
   {
     "name": "Whooping Crane",
@@ -2176,7 +2277,8 @@
       "species": "Grus americana",
       "common_name": "Whooping Crane",
       "taxon_id": 34
-    }
+    },
+    "grid_idx": 1
   },
   {
     "name": "Mountain Goat",
@@ -2200,7 +2302,8 @@
       "species": "Oreamnos americanus",
       "common_name": "Mountain Goat",
       "taxon_id": 42414
-    }
+    },
+    "grid_idx": 1049
   },
   {
     "name": "Snowshoe Hare",
@@ -2222,7 +2325,8 @@
       "species": "Lepus americanus",
       "common_name": "Snowshoe Hare",
       "taxon_id": 43132
-    }
+    },
+    "grid_idx": 1064
   },
   {
     "name": "Mallard",
@@ -2244,6 +2348,7 @@
       "species": "Anas platyrhynchos",
       "common_name": "Mallard",
       "taxon_id": 6930
-    }
+    },
+    "grid_idx": 254
   }
 ]

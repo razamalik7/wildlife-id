@@ -9,7 +9,6 @@ import {
     Filter,
     Search,
     Layers,
-    MapPin,
     BookOpen,
     X,
     ExternalLink,
@@ -18,12 +17,20 @@ import {
 import AppHeader from '@/components/AppHeader';
 import { supabase } from '@/lib/supabase';
 import { useApp } from '@/lib/AppContext';
-import { speciesIconUrl } from '@/lib/species';
+import {
+    speciesThumbUrl,
+    speciesSilhouetteUrl,
+} from '@/lib/species';
 import {
     ECOSYSTEM_LIST,
+    NORTH_AMERICA_REGIONS,
+    PARK_CATEGORIES,
     ParkRecord,
+    PlaceSearchResult,
     haversineKm,
     findNearestPark,
+    findStateCodeByNameOrCode,
+    speciesMatchesPlace,
 } from '@/lib/ecosystems';
 
 const ObservationsMap = dynamic(() => import('@/components/ObservationsMap'), {
@@ -61,18 +68,33 @@ function MapPageContent() {
 
     // Map Overlays & Filters
     const [showEcosystems, setShowEcosystems] = useState(false);
-    const [showParks, setShowParks] = useState(true);
     const [filterClass, setFilterClass] = useState('All');
     const [filterStatus, setFilterStatus] = useState('All');
     const [isFilterOpen, setIsFilterOpen] = useState(false);
 
-    // Park Search & Selected Park Spotlight Drawer
-    const [parkQuery, setParkQuery] = useState('');
-    const [selectedPark, setSelectedPark] = useState<ParkRecord | null>(null);
+    // Unified Search (Parks + States + Counties + Cities)
+    const [placeQuery, setPlaceQuery] = useState('');
+    const [nominatimResults, setNominatimResults] = useState<PlaceSearchResult[]>([]);
+    const [searchingGeo, setSearchingGeo] = useState(false);
+    const [selectedPlace, setSelectedPlace] = useState<PlaceSearchResult | null>(null);
+    const [checklist, setChecklist] = useState<
+        Array<{
+            name: string;
+            scientific_name: string;
+            category: string;
+            class: string;
+            count: number;
+            spotability: string;
+            peakMonths: string;
+        }>
+    >([]);
+    const [checklistLoading, setChecklistLoading] = useState(false);
+    const [checklistFilter, setChecklistFilter] = useState<'all' | 'uninked' | 'inked'>('all');
     const [flyTarget, setFlyTarget] = useState<{
         lat: number;
         lng: number;
         zoom?: number;
+        bounds?: [[number, number], [number, number]];
     } | null>(null);
 
     // Load 248 Parks from /parks.json
@@ -88,16 +110,109 @@ function MapPageContent() {
                             p.name.toLowerCase() === parkParam.toLowerCase() ||
                             p.name
                                 .toLowerCase()
-                                .includes(parkParam.replace('National Park', 'NP').toLowerCase())
+                                .includes(
+                                    parkParam
+                                        .replace('National Park', 'NP')
+                                        .toLowerCase()
+                                )
                     );
                     if (found) {
-                        setSelectedPark(found);
+                        const place: PlaceSearchResult = {
+                            id: `park-${found.id}`,
+                            kind: 'park',
+                            name: found.name,
+                            subtitle: `${found.state}, ${found.country}`,
+                            stateCode: found.state,
+                            lat: found.lat,
+                            lng: found.lng,
+                            parkRecord: found,
+                        };
+                        setSelectedPlace(place);
                         setFlyTarget({ lat: found.lat, lng: found.lng, zoom: 9 });
                     }
                 }
             })
             .catch((e) => console.error('Failed to load parks.json:', e));
     }, [searchParams]);
+
+    // Debounced OpenStreetMap Nominatim lookup for Counties & Cities
+    useEffect(() => {
+        const q = placeQuery.trim();
+        if (q.length < 3) {
+            setNominatimResults([]);
+            setSearchingGeo(false);
+            return;
+        }
+
+        let cancelled = false;
+        setSearchingGeo(true);
+        const timer = setTimeout(async () => {
+            try {
+                const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&countrycodes=us,ca&q=${encodeURIComponent(
+                    q
+                )}`;
+                const res = await fetch(url, {
+                    headers: { Accept: 'application/json' },
+                });
+                const data = await res.json();
+                if (cancelled) return;
+
+                const mapped: PlaceSearchResult[] = (data || [])
+                    .map((item: any) => {
+                        const addr = item.address || {};
+                        const stateName = addr.state || '';
+                        const matchedRegion = findStateCodeByNameOrCode(stateName);
+                        const rawType = (item.addresstype || item.type || '').toLowerCase();
+                        const kind: 'state' | 'county' | 'city' =
+                            rawType === 'state' || rawType === 'province'
+                                ? 'state'
+                                : rawType === 'county' ||
+                                  (item.name || '').toLowerCase().includes('county')
+                                ? 'county'
+                                : 'city';
+
+                        let bounds: [[number, number], [number, number]] | undefined;
+                        if (item.boundingbox && item.boundingbox.length === 4) {
+                            const [south, north, west, east] = item.boundingbox.map(Number);
+                            bounds = [
+                                [south, west],
+                                [north, east],
+                            ];
+                        }
+
+                        return {
+                            id: `geo-${item.place_id}`,
+                            kind,
+                            name: item.name || item.display_name.split(',')[0],
+                            subtitle: [
+                                addr.county && kind === 'city' ? addr.county : null,
+                                matchedRegion?.code || stateName,
+                                (addr.country_code || '').toUpperCase(),
+                            ]
+                                .filter(Boolean)
+                                .join(' · '),
+                            stateCode: matchedRegion?.code,
+                            lat: Number(item.lat),
+                            lng: Number(item.lon),
+                            bounds,
+                        };
+                    })
+                    // Filter out duplicates of instant state results
+                    .filter((item: PlaceSearchResult) => item.kind !== 'state');
+
+                setNominatimResults(mapped);
+            } catch {
+                if (!cancelled) setNominatimResults([]);
+            } finally {
+                if (!cancelled) setSearchingGeo(false);
+            }
+        }, 320);
+
+        return () => {
+            cancelled = true;
+            clearTimeout(timer);
+        };
+    }, [placeQuery]);
 
     // Load User Observations (LocalStorage + Supabase)
     useEffect(() => {
@@ -184,44 +299,163 @@ function MapPageContent() {
         return ids;
     }, [filteredObservations, parks]);
 
-    // Matching parks for search bar
-    const searchResults = useMemo(() => {
-        const q = parkQuery.trim().toLowerCase();
+    // Combine instant Park matches + instant State/Province matches + Nominatim County/City matches
+    const combinedResults = useMemo(() => {
+        const q = placeQuery.trim().toLowerCase();
         if (!q) return [];
-        return parks
+
+        const stateMatches: PlaceSearchResult[] = NORTH_AMERICA_REGIONS.filter(
+            (r) =>
+                r.name.toLowerCase().includes(q) ||
+                r.code.toLowerCase() === q
+        )
+            .slice(0, 4)
+            .map((r) => ({
+                id: `state-${r.code}`,
+                kind: 'state',
+                name: r.name,
+                subtitle: `${r.code} · ${r.country === 'US' ? 'US State' : 'Canadian Province'}`,
+                stateCode: r.code,
+                lat: r.lat,
+                lng: r.lng,
+                bounds: r.bounds,
+            }));
+
+        const parkMatches: PlaceSearchResult[] = parks
             .filter(
                 (p) =>
                     p.name.toLowerCase().includes(q) ||
                     p.state.toLowerCase() === q ||
                     `${p.name} ${p.state}`.toLowerCase().includes(q)
             )
-            .slice(0, 8);
-    }, [parkQuery, parks]);
+            .slice(0, 5)
+            .map((p) => ({
+                id: `park-${p.id}`,
+                kind: 'park',
+                name: p.name,
+                subtitle: `${p.state} · ${p.country}`,
+                stateCode: p.state,
+                lat: p.lat,
+                lng: p.lng,
+                parkRecord: p,
+            }));
 
-    const handleSelectPark = (park: ParkRecord) => {
-        setSelectedPark(park);
-        setFlyTarget({ lat: park.lat, lng: park.lng, zoom: 9 });
-        setParkQuery('');
+        return [...parkMatches, ...stateMatches, ...nominatimResults];
+    }, [placeQuery, parks, nominatimResults]);
+
+    const handleSelectPlace = (place: PlaceSearchResult) => {
+        setSelectedPlace(place);
+        setFlyTarget({
+            lat: place.lat,
+            lng: place.lng,
+            zoom: place.kind === 'park' ? 9 : place.kind === 'city' ? 10 : 7,
+            bounds: place.bounds,
+        });
+        setPlaceQuery('');
     };
 
-    // Species & User Observations associated with the currently selected park
-    const selectedParkObs = useMemo(() => {
-        if (!selectedPark) return [];
-        return filteredObservations.filter(
-            (o) =>
-                o.lat &&
-                o.lng &&
-                haversineKm(o.lat, o.lng, selectedPark.lat, selectedPark.lng) <= 50
-        );
-    }, [selectedPark, filteredObservations]);
+    const handleSelectPark = (park: ParkRecord) => {
+        handleSelectPlace({
+            id: `park-${park.id}`,
+            kind: 'park',
+            name: park.name,
+            subtitle: `${park.state} · ${park.country}`,
+            stateCode: park.state,
+            lat: park.lat,
+            lng: park.lng,
+            parkRecord: park,
+        });
+    };
 
-    const selectedParkKnownSpecies = useMemo(() => {
-        if (!selectedPark) return [];
-        const baseName = selectedPark.name.replace(' NP', '').toLowerCase();
+    // Observations inside selected place (by bounding box if available, otherwise 55km radius)
+    const selectedPlaceObs = useMemo(() => {
+        if (!selectedPlace) return [];
+        return filteredObservations.filter((o) => {
+            if (!o.lat || !o.lng) return false;
+            if (selectedPlace.bounds) {
+                const [[s, w], [n, e]] = selectedPlace.bounds;
+                return o.lat >= s && o.lat <= n && o.lng >= w && o.lng <= e;
+            }
+            return (
+                haversineKm(o.lat, o.lng, selectedPlace.lat, selectedPlace.lng) <= 55
+            );
+        });
+    }, [selectedPlace, filteredObservations]);
+
+    // Fetch live Park / Region Field Checklist from /parks/checklist whenever selectedPlace changes
+    useEffect(() => {
+        if (!selectedPlace) {
+            setChecklist([]);
+            return;
+        }
+        let cancelled = false;
+        setChecklistLoading(true);
+        const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
+        const curMonth = new Date().getMonth() + 1;
+        fetch(
+            `${API_BASE}/parks/checklist?lat=${selectedPlace.lat}&lng=${selectedPlace.lng}&month=${curMonth}`
+        )
+            .then((r) => r.json())
+            .then((data) => {
+                if (!cancelled) {
+                    setChecklist(data.species || []);
+                    setChecklistLoading(false);
+                }
+            })
+            .catch(() => {
+                if (!cancelled) {
+                    setChecklist([]);
+                    setChecklistLoading(false);
+                }
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [selectedPlace]);
+
+    // Known species in selected park / state / county / city (fallback if backend offline)
+    const selectedPlaceKnownSpecies = useMemo(() => {
+        if (!selectedPlace) return [];
         return allSpecies.filter((s) =>
-            (s.hotspots || []).some((h) => h.toLowerCase().includes(baseName))
+            speciesMatchesPlace(s, selectedPlace.name, selectedPlace.stateCode)
         );
-    }, [selectedPark, allSpecies]);
+    }, [selectedPlace, allSpecies]);
+
+    const filteredChecklist = useMemo(() => {
+        return checklist.filter((sp) => {
+            const unl = isUnlocked(sp.name);
+            if (checklistFilter === 'inked') return unl;
+            if (checklistFilter === 'uninked') return !unl;
+            return true;
+        });
+    }, [checklist, checklistFilter, isUnlocked]);
+
+    const placeBadgeLabel = (kind: PlaceSearchResult['kind']) => {
+        switch (kind) {
+            case 'park':
+                return '🏞️ PARK';
+            case 'state':
+                return '🗺️ STATE';
+            case 'county':
+                return '🧭 COUNTY';
+            case 'city':
+                return '📍 CITY';
+        }
+    };
+
+    const anidexLinkHref = selectedPlace
+        ? selectedPlace.kind === 'park'
+            ? `/anidex?park=${encodeURIComponent(selectedPlace.name)}${
+                  selectedPlace.stateCode
+                      ? `&state=${encodeURIComponent(selectedPlace.stateCode)}`
+                      : ''
+              }`
+            : `/anidex?region=${encodeURIComponent(selectedPlace.name)}${
+                  selectedPlace.stateCode
+                      ? `&state=${encodeURIComponent(selectedPlace.stateCode)}`
+                      : ''
+              }`
+        : '/anidex';
 
     return (
         <div className="w-full h-screen bg-[#EAE3D2] flex flex-col overflow-hidden">
@@ -229,23 +463,29 @@ function MapPageContent() {
 
             <div className="relative flex-1 w-full overflow-hidden">
                 {/* ============================================================
-                    TOP CONTROL BAR: PARK SEARCH + ECOSYSTEM OVERLAY + FILTERS
+                    TOP CONTROL BAR: PARK/STATE/COUNTY/CITY SEARCH + OVERLAYS
                    ============================================================ */}
                 <div className="absolute top-3.5 left-14 right-3.5 z-[1000] flex flex-wrap items-start justify-between gap-2.5 pointer-events-none">
-                    {/* Left: National & State Park Search Box */}
-                    <div className="relative w-full sm:w-80 pointer-events-auto">
+                    {/* Left: Unified Location Search Box */}
+                    <div className="relative w-full sm:w-96 pointer-events-auto">
                         <div className="flex items-center bg-[#FBF8F1] border-2 border-[#162A20] rounded-full tactile-shadow px-3.5 py-2">
                             <Search size={16} className="text-[#C84B31] shrink-0 mr-2" />
                             <input
                                 type="text"
-                                value={parkQuery}
-                                onChange={(e) => setParkQuery(e.target.value)}
-                                placeholder="Search 248 National & State Parks..."
+                                value={placeQuery}
+                                onChange={(e) => setPlaceQuery(e.target.value)}
+                                placeholder="Search 8,700+ Parks, Refuges, States, Counties, Cities..."
                                 className="w-full bg-transparent text-xs font-extrabold text-[#162A20] placeholder:text-[#5A655E] focus:outline-none"
                             />
-                            {parkQuery && (
+                            {searchingGeo && (
+                                <Loader2
+                                    size={14}
+                                    className="animate-spin text-[#C84B31] mr-1 shrink-0"
+                                />
+                            )}
+                            {placeQuery && (
                                 <button
-                                    onClick={() => setParkQuery('')}
+                                    onClick={() => setPlaceQuery('')}
                                     className="text-[#5A655E] hover:text-[#162A20] ml-1 cursor-pointer"
                                 >
                                     <X size={14} />
@@ -253,30 +493,34 @@ function MapPageContent() {
                             )}
                         </div>
 
-                        {/* Park Autocomplete Dropdown */}
-                        {searchResults.length > 0 && (
-                            <div className="mt-1.5 bg-[#FBF8F1] border-2 border-[#162A20] rounded-2xl tactile-shadow-lg overflow-hidden max-h-72 overflow-y-auto">
-                                {searchResults.map((park) => {
-                                    const isStamped = stampedParkIds.has(park.id);
+                        {/* Autocomplete Dropdown (Parks + States + Counties + Cities) */}
+                        {combinedResults.length > 0 && (
+                            <div className="mt-1.5 bg-[#FBF8F1] border-2 border-[#162A20] rounded-2xl tactile-shadow-lg overflow-hidden max-h-80 overflow-y-auto">
+                                {combinedResults.map((place) => {
+                                    const isStamped =
+                                        place.parkRecord &&
+                                        stampedParkIds.has(place.parkRecord.id);
                                     return (
                                         <button
-                                            key={park.id}
-                                            onClick={() => handleSelectPark(park)}
-                                            className="w-full text-left px-4 py-2.5 hover:bg-[#F4DE9B] border-b border-[#162A20]/15 last:border-none flex items-center justify-between transition-colors cursor-pointer"
+                                            key={place.id}
+                                            onClick={() => handleSelectPlace(place)}
+                                            className="w-full text-left px-4 py-2.5 hover:bg-[#F4DE9B] border-b border-[#162A20]/15 last:border-none flex items-center justify-between gap-2 transition-colors cursor-pointer"
                                         >
-                                            <div className="flex items-center gap-2">
-                                                <span>🏞️</span>
-                                                <span className="font-extrabold text-xs text-[#162A20]">
-                                                    {park.name}
+                                            <div className="flex items-center gap-2 min-w-0">
+                                                <span className="px-1.5 py-0.5 rounded bg-[#EAE3D2] border border-[#162A20]/40 font-mono-tech text-[9px] font-extrabold text-[#162A20] shrink-0">
+                                                    {placeBadgeLabel(place.kind)}
+                                                </span>
+                                                <span className="font-extrabold text-xs text-[#162A20] truncate">
+                                                    {place.name}
                                                 </span>
                                                 {isStamped && (
-                                                    <span className="px-1.5 py-0.5 rounded bg-[#234733] text-[#F4DE9B] font-mono-tech text-[9px] font-bold">
+                                                    <span className="px-1.5 py-0.5 rounded bg-[#234733] text-[#F4DE9B] font-mono-tech text-[9px] font-bold shrink-0">
                                                         STAMPED
                                                     </span>
                                                 )}
                                             </div>
-                                            <span className="font-mono-tech text-[10px] font-bold text-[#5A655E] bg-[#EAE3D2] px-2 py-0.5 rounded-full border border-[#162A20]/30">
-                                                {park.state} · {park.country}
+                                            <span className="font-mono-tech text-[10px] font-bold text-[#5A655E] shrink-0">
+                                                {place.subtitle}
                                             </span>
                                         </button>
                                     );
@@ -287,7 +531,6 @@ function MapPageContent() {
 
                     {/* Right: Ecosystem Overlay Toggle + Park Patch Toggle + Class/Status Filters */}
                     <div className="flex flex-wrap items-center gap-2 pointer-events-auto ml-auto">
-                        {/* Step D: Optional Ecosystem Overlay Toggle */}
                         <button
                             onClick={() => setShowEcosystems(!showEcosystems)}
                             className={`tactile-btn px-3.5 py-2 rounded-full text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer ${
@@ -300,20 +543,6 @@ function MapPageContent() {
                             <span>🌲 Ecosystems: {showEcosystems ? 'ON' : 'OFF'}</span>
                         </button>
 
-                        {/* M2 Park Patch Markers Toggle */}
-                        <button
-                            onClick={() => setShowParks(!showParks)}
-                            className={`tactile-btn px-3.5 py-2 rounded-full text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer ${
-                                showParks
-                                    ? 'bg-[#F4DE9B] text-[#162A20]'
-                                    : 'bg-[#FBF8F1] text-[#5A655E]'
-                            }`}
-                        >
-                            <Compass size={14} />
-                            <span>🏞️ Parks: {showParks ? 'ON' : 'OFF'}</span>
-                        </button>
-
-                        {/* Class & Status Filter Menu */}
                         <div className="relative">
                             <button
                                 onClick={() => setIsFilterOpen(!isFilterOpen)}
@@ -385,32 +614,28 @@ function MapPageContent() {
                         observations={filteredObservations}
                         parks={parks}
                         showEcosystems={showEcosystems}
-                        showParks={showParks}
-                        selectedPark={selectedPark}
+                        selectedPlace={selectedPlace}
                         flyTarget={flyTarget}
                         onSelectPark={handleSelectPark}
                     />
                 </div>
 
                 {/* ============================================================
-                    SELECTED NATIONAL / STATE PARK PATCH SPOTLIGHT DRAWER (M2)
+                    SELECTED REGION / PARK SPOTLIGHT DRAWER (M2)
                    ============================================================ */}
-                {selectedPark && (
-                    <div className="absolute bottom-20 right-4 left-4 sm:left-auto sm:w-96 z-[1000] bg-[#FBF8F1] rounded-2xl border-2 border-[#162A20] tactile-shadow-lg overflow-hidden">
+                {selectedPlace && (
+                    <div className="absolute bottom-20 md:bottom-6 right-4 left-4 sm:left-auto sm:w-96 z-[1000] bg-[#FBF8F1] rounded-2xl border-2 border-[#162A20] tactile-shadow-lg overflow-hidden">
                         <div className="bg-[#162A20] text-[#F4DE9B] px-4 py-3 flex items-center justify-between border-b-2 border-[#162A20]">
-                            <div className="flex items-center gap-2">
-                                <span className="text-lg">🏞️</span>
-                                <div>
-                                    <span className="font-mono-tech text-[9px] font-extrabold uppercase tracking-widest text-[#C84B31] block">
-                                        NATIONAL / STATE PARK PATCH · {selectedPark.state}
-                                    </span>
-                                    <h3 className="font-editorial text-2xl text-[#FBF8F1] leading-none">
-                                        {selectedPark.name}
-                                    </h3>
-                                </div>
+                            <div>
+                                <span className="font-mono-tech text-[9px] font-extrabold uppercase tracking-widest text-[#C84B31] block">
+                                    {placeBadgeLabel(selectedPlace.kind)} · {selectedPlace.subtitle}
+                                </span>
+                                <h3 className="font-editorial text-2xl text-[#FBF8F1] leading-none mt-0.5">
+                                    {selectedPlace.name}
+                                </h3>
                             </div>
                             <button
-                                onClick={() => setSelectedPark(null)}
+                                onClick={() => setSelectedPlace(null)}
                                 className="w-7 h-7 rounded-full bg-[#FBF8F1] text-[#162A20] font-bold flex items-center justify-center cursor-pointer"
                             >
                                 ✕
@@ -418,34 +643,109 @@ function MapPageContent() {
                         </div>
 
                         <div className="p-4 space-y-3.5 max-h-[52vh] overflow-y-auto">
-                            {/* Park Sighting Stats */}
                             <div className="grid grid-cols-2 gap-2.5">
                                 <div className="bg-[#F7F3E8] p-2.5 rounded-xl border border-[#162A20]">
                                     <span className="font-mono-tech text-[9px] font-bold uppercase text-[#5A655E] block">
-                                        Your Park Polaroids
+                                        Your Local Polaroids
                                     </span>
                                     <span className="font-mono-tech text-lg font-extrabold text-[#C84B31]">
-                                        {selectedParkObs.length} Logged
+                                        {selectedPlaceObs.length} Logged
                                     </span>
                                 </div>
                                 <div className="bg-[#F7F3E8] p-2.5 rounded-xl border border-[#162A20]">
                                     <span className="font-mono-tech text-[9px] font-bold uppercase text-[#5A655E] block">
-                                        Featured Park Fauna
+                                        Field Checklist
                                     </span>
                                     <span className="font-mono-tech text-lg font-extrabold text-[#162A20]">
-                                        {selectedParkKnownSpecies.length} Species
+                                        {checklist.length > 0
+                                            ? `${checklist.length} Species`
+                                            : `${selectedPlaceKnownSpecies.length} Species`}
                                     </span>
                                 </div>
                             </div>
 
-                            {/* Featured Species in This Park */}
-                            {selectedParkKnownSpecies.length > 0 && (
+                            {/* Playable Park / Region Field Checklist */}
+                            {checklistLoading ? (
+                                <div className="py-4 text-center font-mono-tech text-[11px] text-[#5A655E] flex items-center justify-center gap-2">
+                                    <Loader2 size={14} className="animate-spin text-[#C84B31]" />
+                                    <span>Loading seasonal field checklist...</span>
+                                </div>
+                            ) : checklist.length > 0 ? (
+                                <div className="space-y-2">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <p className="font-mono-tech text-[10px] font-extrabold uppercase tracking-wider text-[#5A655E]">
+                                            Field Checklist (This Month):
+                                        </p>
+                                        <div className="flex gap-1">
+                                            {(['all', 'uninked', 'inked'] as const).map((tab) => (
+                                                <button
+                                                    key={tab}
+                                                    onClick={() => setChecklistFilter(tab)}
+                                                    className={`px-2 py-0.5 rounded-full text-[9px] font-mono-tech font-extrabold uppercase border border-[#162A20] cursor-pointer ${
+                                                        checklistFilter === tab
+                                                            ? 'bg-[#162A20] text-[#F4DE9B]'
+                                                            : 'bg-[#F7F3E8] text-[#162A20]'
+                                                    }`}
+                                                >
+                                                    {tab === 'uninked' ? 'Un-inked' : tab}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                    <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                                        {filteredChecklist.slice(0, 14).map((sp) => {
+                                            const unl = isUnlocked(sp.name);
+                                            return (
+                                                <Link
+                                                    key={sp.name}
+                                                    href={`/anidex/${encodeURIComponent(sp.name)}`}
+                                                    className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border border-[#162A20] transition-colors ${
+                                                        unl
+                                                            ? 'bg-[#F4DE9B] text-[#162A20]'
+                                                            : 'bg-[#F7F3E8] hover:bg-[#EAE3D2] text-[#162A20]'
+                                                    }`}
+                                                >
+                                                    <div className="flex items-center gap-2 min-w-0">
+                                                        <img
+                                                            src={
+                                                                unl
+                                                                    ? speciesThumbUrl(sp.name)
+                                                                    : speciesSilhouetteUrl(sp.name)
+                                                            }
+                                                            alt={sp.name}
+                                                            loading="lazy"
+                                                            className="w-6 h-6 object-contain shrink-0"
+                                                        />
+                                                        <div className="min-w-0">
+                                                            <p className="text-xs font-extrabold truncate leading-tight">
+                                                                {sp.name}
+                                                            </p>
+                                                            <p className="text-[9px] font-mono-tech text-[#5A655E]">
+                                                                Peak: {sp.peakMonths}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                    <span
+                                                        className={`px-1.5 py-0.5 rounded font-mono-tech text-[9px] font-extrabold uppercase shrink-0 border border-[#162A20]/40 ${
+                                                            sp.spotability === 'Abundant'
+                                                                ? 'bg-[#234733] text-[#F4DE9B]'
+                                                                : 'bg-[#FBF8F1] text-[#162A20]'
+                                                        }`}
+                                                    >
+                                                        {sp.spotability}
+                                                    </span>
+                                                </Link>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            ) : selectedPlaceKnownSpecies.length > 0 ? (
                                 <div>
                                     <p className="font-mono-tech text-[10px] font-extrabold uppercase tracking-wider text-[#5A655E] mb-1.5">
-                                        Signature Species in {selectedPark.name}:
+                                        Signature Species in {selectedPlace.name}:
                                     </p>
                                     <div className="flex flex-wrap gap-1.5">
-                                        {selectedParkKnownSpecies.slice(0, 6).map((sp) => {
+                                        {selectedPlaceKnownSpecies.slice(0, 8).map((sp) => {
                                             const unl = isUnlocked(sp.name);
                                             return (
                                                 <Link
@@ -458,11 +758,14 @@ function MapPageContent() {
                                                     }`}
                                                 >
                                                     <img
-                                                        src={speciesIconUrl(sp.name)}
+                                                        src={
+                                                            unl
+                                                                ? speciesThumbUrl(sp.name)
+                                                                : speciesSilhouetteUrl(sp.name)
+                                                        }
                                                         alt={sp.name}
-                                                        className={`w-4 h-4 object-contain ${
-                                                            unl ? '' : 'woodcut-ghost-art'
-                                                        }`}
+                                                        loading="lazy"
+                                                        className="w-4 h-4 object-contain"
                                                     />
                                                     <span>{sp.name}</span>
                                                 </Link>
@@ -470,21 +773,18 @@ function MapPageContent() {
                                         })}
                                     </div>
                                 </div>
-                            )}
+                            ) : null}
 
-                            {/* Cross-Navigation Actions */}
                             <div className="flex items-center gap-2 pt-1">
                                 <Link
-                                    href={`/anidex?park=${encodeURIComponent(
-                                        selectedPark.name
-                                    )}`}
+                                    href={anidexLinkHref}
                                     className="flex-1 tactile-btn py-2.5 px-4 rounded-full bg-[#C84B31] text-[#FBF8F1] text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-1.5"
                                 >
                                     <BookOpen size={14} />
-                                    <span>Filter AniDex to Park →</span>
+                                    <span>Filter AniDex to {selectedPlace.name} →</span>
                                 </Link>
                                 <a
-                                    href={`https://www.google.com/maps/search/?api=1&query=${selectedPark.lat},${selectedPark.lng}`}
+                                    href={`https://www.google.com/maps/search/?api=1&query=${selectedPlace.lat},${selectedPlace.lng}`}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="tactile-btn py-2.5 px-3.5 rounded-full bg-[#F7F3E8] text-[#162A20] text-xs font-extrabold uppercase tracking-wider flex items-center gap-1"
@@ -499,8 +799,8 @@ function MapPageContent() {
                 {/* ============================================================
                     ECOSYSTEM OVERLAY LEGEND (WHEN TOGGLED ON)
                    ============================================================ */}
-                {showEcosystems && !selectedPark && (
-                    <div className="absolute bottom-20 right-4 z-[1000] bg-[#FBF8F1]/95 backdrop-blur-xs p-3.5 rounded-2xl border-2 border-[#162A20] tactile-shadow max-w-xs">
+                {showEcosystems && !selectedPlace && (
+                    <div className="absolute bottom-20 md:bottom-6 right-4 z-[1000] bg-[#FBF8F1]/95 backdrop-blur-xs p-3.5 rounded-2xl border-2 border-[#162A20] tactile-shadow max-w-xs">
                         <p className="font-mono-tech text-[10px] font-extrabold uppercase tracking-widest text-[#162A20] mb-2">
                             🌲 North American Biomes (Click to Filter Deck)
                         </p>
@@ -522,7 +822,7 @@ function MapPageContent() {
                 {/* ============================================================
                     BOTTOM-LEFT ATLAS STATS STAMP
                    ============================================================ */}
-                <div className="absolute bottom-20 left-4 z-[1000] pointer-events-auto">
+                <div className="absolute bottom-20 md:bottom-6 left-4 z-[1000] pointer-events-auto">
                     <div className="bg-[#FBF8F1] px-4 py-2.5 rounded-2xl border-2 border-[#162A20] tactile-shadow flex items-center gap-4">
                         <div className="text-center">
                             <p className="font-mono-tech text-[9px] text-[#5A655E] uppercase font-extrabold tracking-widest">

@@ -19,7 +19,7 @@ import 'leaflet/dist/leaflet.css';
 import AppHeader from '@/components/AppHeader';
 import AuthModal from '@/components/AuthModal';
 import SpotInkBackdrop from '@/components/SpotInkBackdrop';
-import { speciesIconUrl } from '@/lib/species';
+import { speciesIconUrl, speciesThumbUrl } from '@/lib/species';
 import { useApp } from '@/lib/AppContext';
 import {
   getSpeciesEcosystem,
@@ -269,10 +269,10 @@ export default function IdentifyPage() {
 
       const speciesInfo = allSpecies.find((s) => s.name === finalPrediction);
 
-      // Save to Supabase if logged in
+      // Save to Supabase if logged in (with graceful fallback if new CV columns aren't migrated yet)
       if (user) {
         try {
-          await supabase.from('observations').insert({
+          const basePayload = {
             user_id: user.id,
             image_url: preview || '',
             species: finalPrediction,
@@ -288,7 +288,16 @@ export default function IdentifyPage() {
             latitude: observationLocation.lat,
             longitude: observationLocation.lng,
             observed_at: new Date().toISOString(),
+          };
+          const { error: insertErr } = await supabase.from('observations').insert({
+            ...basePayload,
+            cv_top1_taxon_id: bestTaxonId || null,
+            cv_top1_score: topScore / 100,
+            user_overrode_cv: false,
           });
+          if (insertErr) {
+            await supabase.from('observations').insert(basePayload);
+          }
         } catch (e) {
           console.error('Supabase error:', e);
         }
@@ -655,16 +664,36 @@ export default function IdentifyPage() {
                 </div>
               </div>
 
-              {/* 2. Top-5 Alternative Matches */}
+              {/* 2. Top-5 Alternative Matches + Close-Call / Genus Toss-Up Assist */}
               <div className="bg-[#FBF8F1] p-4 rounded-2xl border-2 border-[#162A20] tactile-shadow">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="font-mono-tech text-xs font-extrabold text-[#162A20] uppercase tracking-widest">
                     OOGWAY Ensemble Candidates
                   </h3>
                   <span className="font-mono-tech text-[10px] text-[#5A655E]">
-                    Click to inspect
+                    Click any to select
                   </span>
                 </div>
+
+                {/* Close-Call / Same-Genus Toss-Up Assist Banner */}
+                {predictionResult.candidates.length >= 2 &&
+                  (predictionResult.candidates[0].score -
+                    predictionResult.candidates[1].score <
+                    25 ||
+                    (predictionResult.candidates[0].scientific_name &&
+                      predictionResult.candidates[1].scientific_name &&
+                      predictionResult.candidates[0].scientific_name.split(' ')[0] ===
+                        predictionResult.candidates[1].scientific_name.split(' ')[0])) && (
+                    <div className="mb-3 p-2.5 rounded-xl bg-[#F4DE9B]/60 border-2 border-[#162A20] text-[11px] text-[#162A20] leading-snug">
+                      <span className="font-mono-tech font-extrabold uppercase text-[#C84B31] block mb-0.5">
+                        ⚖️ Close-Call Field Assist
+                      </span>
+                      Top candidates are visually close — check the{' '}
+                      <span className="font-extrabold">In Range</span> badges and tap the
+                      best match below.
+                    </div>
+                  )}
+
                 <div className="space-y-2.5">
                   {predictionResult.candidates.map((candidate: any, idx: number) => {
                     const isSelected =
@@ -682,8 +711,9 @@ export default function IdentifyPage() {
                         <div className="flex items-center gap-3">
                           <div className="w-11 h-11 rounded-lg bg-[#FBF8F1] flex items-center justify-center overflow-hidden border-2 border-[#162A20] shrink-0">
                             <img
-                              src={speciesIconUrl(candidate.name)}
+                              src={speciesThumbUrl(candidate.name)}
                               alt={candidate.name}
+                              loading="lazy"
                               className="w-full h-full object-contain p-0.5"
                               onError={(e) => {
                                 e.currentTarget.style.display = 'none';
@@ -875,10 +905,10 @@ export default function IdentifyPage() {
                     <div className="w-0.5 h-8 bg-[#162A20]/20" />
                     <div className="flex flex-col">
                       <span className="font-mono-tech font-extrabold text-xl text-[#234733]">
-                        248
+                        8,719
                       </span>
                       <span className="font-mono-tech text-[10px] font-bold uppercase tracking-wider text-[#5A655E]">
-                        Parks Tracked
+                        Parks &amp; Refuges
                       </span>
                     </div>
                   </div>
