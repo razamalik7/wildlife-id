@@ -6,7 +6,7 @@ import { useApp, SpeciesInfo } from '@/lib/AppContext';
 import AppHeader from '@/components/AppHeader';
 import SpotInkBackdrop from '@/components/SpotInkBackdrop';
 import SpeciesCollectorCard from '@/components/SpeciesCollectorCard';
-import { Search, Compass, Sparkles, X, MapPin } from 'lucide-react';
+import { Search, Compass, X, MapPin } from 'lucide-react';
 import {
     speciesIconUrl,
     speciesThumbUrl,
@@ -489,7 +489,11 @@ function AnidexContent() {
 
                 {filteredList.length === 0 && (
                     <div className="text-center py-14 bg-[#FBF8F1] rounded-2xl border-2 border-dashed border-[#162A20]/40 mt-4">
-                        <Sparkles size={40} className="mx-auto mb-3 text-[#C84B31]" />
+                        <img
+                            src="/mascot/pika-nap.png"
+                            alt="Sleeping Pika"
+                            className="w-24 h-24 mx-auto mb-2 object-contain"
+                        />
                         <p className="font-editorial text-2xl text-[#162A20]">
                             No Collector Plates Match This Filter
                         </p>

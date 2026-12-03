@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Camera, Brain, Map, BookOpen } from 'lucide-react';
 
 export default function WelcomeOverlay() {
     const [step, setStep] = useState(0);
@@ -10,6 +9,10 @@ export default function WelcomeOverlay() {
 
     useEffect(() => {
         setMounted(true);
+        if (typeof window !== 'undefined' && window.location.search.includes('welcome=1')) {
+            setTimeout(() => setShow(true), 150);
+            return;
+        }
         if (typeof window !== 'undefined' && window.location.search.includes('nowelcome=1')) {
             return;
         }
@@ -36,28 +39,28 @@ export default function WelcomeOverlay() {
 
     const slides = [
         {
-            icon: <Camera size={48} className="text-[#C84B31]" />,
+            mascot: '/mascot/pika-scouting.png',
             tag: 'STEP 01 · FIELD CAPTURE',
             title: 'Snap Wild Fauna',
             desc: 'Photograph any North American mammal, bird, reptile, or amphibian you spot on the trail.',
         },
         {
-            icon: <Brain size={48} className="text-[#162A20]" />,
+            mascot: '/mascot/pika-face-curious.png',
             tag: 'STEP 02 · OOGWAY CV ENGINE',
             title: 'OOGWAY Identifies It',
             desc: 'Our custom dual-network OOGWAY vision architecture & live iNaturalist range check verify your sighting in seconds.',
         },
         {
-            icon: <BookOpen size={48} className="text-[#C84B31]" />,
+            mascot: '/mascot/pika-celebrating.png',
             tag: 'STEP 03 · 3-STAGE COLLECTOR DECK',
             title: 'Ink Your Collector Cards',
             desc: 'Turn un-inked woodcut ghosts into full-color Spot-Ink Collector Cards and flip them to view your Personal Polaroid Wall.',
         },
         {
-            icon: <Map size={48} className="text-[#234733]" />,
+            mascot: '/mascot/pika-hopping.png',
             tag: 'STEP 04 · PARK & BIOME ATLAS',
             title: 'Stamp Parks & Ecosystems',
-            desc: 'Search 248 National & State Parks, toggle North American ecosystem overlays, and map your sightings.',
+            desc: 'Search 8,719 National, State & Local Parks, toggle North American ecosystem overlays, and map your sightings.',
         },
     ];
 
@@ -75,8 +78,12 @@ export default function WelcomeOverlay() {
                     <span className="font-mono-tech text-[10px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-[#F4DE9B] border border-[#162A20] text-[#162A20]">
                         {slides[step].tag}
                     </span>
-                    <div className="p-5 bg-[#F7F3E8] rounded-2xl border-2 border-[#162A20] tactile-shadow-sm">
-                        {slides[step].icon}
+                    <div className="p-3 bg-[#F7F3E8] rounded-2xl border-2 border-[#162A20] tactile-shadow-sm">
+                        <img
+                            src={slides[step].mascot}
+                            alt={slides[step].title}
+                            className="w-28 h-28 object-contain drop-shadow-xs"
+                        />
                     </div>
                     <div className="space-y-1.5">
                         <h2 className="font-editorial text-3xl text-[#162A20]">{slides[step].title}</h2>

@@ -17,6 +17,10 @@ app = FastAPI()
 origins = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
+    "https://rustle.life",
+    "https://www.rustle.life",
+    "https://rustlelife.com",
+    "https://www.rustlelife.com",
     "https://animlvision.com",
     "https://www.animlvision.com",
     "https://wildlife-id.vercel.app",

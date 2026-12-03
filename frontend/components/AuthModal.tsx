@@ -38,6 +38,9 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
                 const { error } = await supabase.auth.signUp({
                     email,
                     password,
+                    options: {
+                        emailRedirectTo: window.location.origin,
+                    },
                 });
                 if (error) throw error;
                 setMessage('Check your email for confirmation link!');
@@ -63,13 +66,20 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#162A20]/70 backdrop-blur-xs p-4">
             <div className="bg-[#FBF8F1] rounded-2xl p-7 w-full max-w-md border-2 border-[#162A20] tactile-shadow-lg text-[#162A20]">
                 <div className="flex justify-between items-center mb-5 pb-3 border-b-2 border-[#162A20]/15">
-                    <div>
-                        <span className="font-mono-tech text-[10px] font-bold uppercase tracking-widest text-[#C84B31] block">
-                            RANGER FIELD PASS
-                        </span>
-                        <h2 className="font-editorial text-3xl text-[#162A20] leading-none mt-0.5">
-                            {isLogin ? 'Welcome Back' : 'Issue Field Pass'}
-                        </h2>
+                    <div className="flex items-center gap-3">
+                        <img
+                            src="/mascot/pika-face-friendly.png"
+                            alt="Rustle Pika"
+                            className="w-11 h-11 object-contain shrink-0"
+                        />
+                        <div>
+                            <span className="font-mono-tech text-[10px] font-bold uppercase tracking-widest text-[#C84B31] block">
+                                RANGER FIELD PASS
+                            </span>
+                            <h2 className="font-editorial text-3xl text-[#162A20] leading-none mt-0.5">
+                                {isLogin ? 'Welcome Back' : 'Issue Field Pass'}
+                            </h2>
+                        </div>
                     </div>
                     <button
                         onClick={onClose}
@@ -101,7 +111,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             className="w-full px-4 py-2.5 bg-[#F7F3E8] border-2 border-[#162A20] rounded-xl text-[#162A20] text-sm font-semibold focus:outline-none focus:bg-white"
-                            placeholder="ranger@fieldpress.org"
+                            placeholder="ranger@rustle.life"
                             required
                         />
                     </div>

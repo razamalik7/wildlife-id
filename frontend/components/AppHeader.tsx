@@ -24,34 +24,34 @@ export default function AppHeader({ observedCount, totalCount, filter }: AppHead
     const speciesTotal = totalCount ?? (allSpecies.length || 100);
 
     return (
-        <header className="bg-[#F7F3E8] text-[#162A20] px-4 py-3 sticky top-0 z-50 border-b-2 border-[#162A20]">
-            <div className="flex justify-between items-center mx-auto max-w-6xl gap-3">
-                {/* Brand Mark */}
-                <Link href="/" className="flex items-center gap-3 group">
-                    <div className="w-11 h-11 rounded-xl bg-[#162A20] border-2 border-[#162A20] tactile-shadow-sm flex items-center justify-center overflow-hidden p-1 group-hover:-translate-y-0.5 transition-transform">
+        <header className="bg-[#F7F3E8] text-[#162A20] px-4 sm:px-8 lg:px-12 py-3 sticky top-0 z-50 border-b-2 border-[#162A20]">
+            <div className="flex justify-between md:grid md:grid-cols-[1fr_auto_1fr] items-center w-full gap-4">
+                {/* Brand Mark — Left Column */}
+                <Link href="/" className="flex items-center gap-2.5 group md:justify-self-start">
+                    <div className="w-[52px] h-[52px] -my-1 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                         <img
-                            src="/animl-logo.png"
-                            alt="aniML Logo"
-                            className="w-full h-full object-contain"
+                            src="/mascot/pika-hero.png"
+                            alt="rustle.life Pika Mascot"
+                            className="w-full h-full object-contain drop-shadow-[0_2px_2px_rgba(22,42,32,0.14)]"
                         />
                     </div>
                     <div className="flex flex-col leading-none">
-                        <div className="flex items-baseline gap-1.5">
-                            <span className="font-editorial text-2xl sm:text-3xl tracking-tight text-[#162A20]">
-                                aniML
+                        <div className="flex items-baseline gap-1">
+                            <span className="font-brand text-[30px] sm:text-[33px] font-black tracking-[-0.02em] text-[#162A20] leading-none">
+                                rustle
                             </span>
-                            <span className="font-mono-tech text-[11px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded-full bg-[#F4DE9B] border border-[#162A20] text-[#162A20]">
-                                Field Press
+                            <span className="font-mono-tech text-xs sm:text-[13px] font-extrabold tracking-wide text-[#C84B31]">
+                                .life
                             </span>
                         </div>
-                        <p className="text-[10px] text-[#5A655E] font-mono-tech font-bold tracking-wider mt-0.5 hidden sm:block">
+                        <p className="text-[9.5px] 2xl:text-[10px] text-[#5A655E] font-mono-tech font-bold tracking-[0.02em] 2xl:tracking-wider whitespace-nowrap mt-0.5 hidden sm:block">
                             SPOT • STAMP • COLLECT NORTH AMERICAN WILDLIFE
                         </p>
                     </div>
                 </Link>
 
-                {/* Desktop Tactile 3-Tab Pill Navigation (Option 31 / 39 Chrome) */}
-                <nav className="hidden md:flex items-center gap-2">
+                {/* Desktop Tactile 3-Tab Pill Navigation — True Dead-Center */}
+                <nav className="hidden md:flex items-center gap-2.5 md:justify-self-center">
                     <Link
                         href="/"
                         className={`tactile-btn px-4 py-2 rounded-full text-xs font-extrabold uppercase tracking-wider flex items-center gap-2 ${
@@ -96,8 +96,8 @@ export default function AppHeader({ observedCount, totalCount, filter }: AppHead
                     </Link>
                 </nav>
 
-                {/* Right: Collection Counter (Mobile) + Auth */}
-                <div className="flex items-center gap-2.5">
+                {/* Right Column: Collection Counter (Mobile) + Auth */}
+                <div className="flex items-center gap-2.5 md:justify-self-end">
                     {isAnidex && (
                         <div className="md:hidden text-[11px] bg-[#F4DE9B] border-2 border-[#162A20] tactile-shadow-sm px-2.5 py-1 rounded-full font-mono-tech font-bold text-[#162A20] flex items-center gap-1.5">
                             <span className="w-2 h-2 bg-[#C84B31] rounded-full"></span>

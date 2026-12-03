@@ -97,7 +97,7 @@ function MapPageContent() {
         bounds?: [[number, number], [number, number]];
     } | null>(null);
 
-    // Load 248 Parks from /parks.json
+    // Load 8,719 Parks from /parks.json
     useEffect(() => {
         fetch('/parks.json')
             .then((r) => r.json())
@@ -861,8 +861,13 @@ export default function MapPage() {
     return (
         <Suspense
             fallback={
-                <div className="w-full h-screen bg-[#EAE3D2] flex items-center justify-center font-mono-tech text-xs font-bold uppercase">
-                    Loading Field Atlas...
+                <div className="w-full h-screen bg-[#EAE3D2] flex flex-col items-center justify-center font-mono-tech text-xs font-bold uppercase text-[#162A20]">
+                    <img
+                        src="/mascot/pika-hopping.png"
+                        alt="Loading Atlas"
+                        className="w-14 h-14 object-contain mb-2"
+                    />
+                    <span>Loading Field Atlas...</span>
                 </div>
             }
         >

@@ -10,6 +10,7 @@
   --gold: #E8B84B;
   --gold-pale: #F4DE9B;
   --ink-muted: #5A655E;
+  --font-brand: 'Fraunces', Georgia, serif;
   --font-serif-editorial: 'Instrument Serif', Georgia, serif;
   --font-display-poster: 'Big Shoulders Display', Impact, sans-serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
@@ -33,6 +34,10 @@ body {
 
 .font-editorial {
   font-family: var(--font-serif-editorial), Georgia, serif;
+}
+
+.font-brand {
+  font-family: var(--font-brand), Georgia, serif;
 }
 
 .font-poster {

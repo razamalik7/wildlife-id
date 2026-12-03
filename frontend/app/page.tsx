@@ -684,13 +684,20 @@ export default function IdentifyPage() {
                       predictionResult.candidates[1].scientific_name &&
                       predictionResult.candidates[0].scientific_name.split(' ')[0] ===
                         predictionResult.candidates[1].scientific_name.split(' ')[0])) && (
-                    <div className="mb-3 p-2.5 rounded-xl bg-[#F4DE9B]/60 border-2 border-[#162A20] text-[11px] text-[#162A20] leading-snug">
-                      <span className="font-mono-tech font-extrabold uppercase text-[#C84B31] block mb-0.5">
-                        ⚖️ Close-Call Field Assist
-                      </span>
-                      Top candidates are visually close — check the{' '}
-                      <span className="font-extrabold">In Range</span> badges and tap the
-                      best match below.
+                    <div className="mb-3 p-2.5 rounded-xl bg-[#F4DE9B]/60 border-2 border-[#162A20] text-[11px] text-[#162A20] leading-snug flex items-center gap-3">
+                      <img
+                        src="/mascot/pika-face-curious.png"
+                        alt="Curious Pika"
+                        className="w-11 h-11 object-contain shrink-0"
+                      />
+                      <div>
+                        <span className="font-mono-tech font-extrabold uppercase text-[#C84B31] block mb-0.5">
+                          ⚖️ Close-Call Field Assist
+                        </span>
+                        Top candidates are visually close — check the{' '}
+                        <span className="font-extrabold">In Range</span> badges and tap the
+                        best match below.
+                      </div>
                     </div>
                   )}
 
@@ -880,7 +887,7 @@ export default function IdentifyPage() {
                       Powered by OOGWAY
                     </p>
                     <p className="text-xs text-[#C84B31] font-bold mt-0.5 italic">
-                      Custom Architecture Originally Developed for aniML vision
+                      Custom Wildlife Vision Architecture Built for Rustle
                     </p>
                   </div>
 
@@ -944,6 +951,24 @@ export default function IdentifyPage() {
                   />
                 </div>
 
+                {loading && (
+                  <div className="bg-[#FBF8F1] rounded-2xl border-2 border-[#162A20] tactile-shadow-sm px-4 py-3 flex items-center gap-3.5">
+                    <img
+                      src="/mascot/pika-scouting.png"
+                      alt="Scouting Pika"
+                      className="w-12 h-12 object-contain shrink-0 animate-bounce"
+                    />
+                    <div>
+                      <p className="font-mono-tech text-[11px] font-extrabold uppercase tracking-wider text-[#C84B31]">
+                        OOGWAY Field Scan in Progress
+                      </p>
+                      <p className="text-xs sm:text-sm font-semibold text-[#162A20]">
+                        Scanning field marks &amp; checking seasonal park range with OOGWAY...
+                      </p>
+                    </div>
+                  </div>
+                )}
+
                 <div className="flex flex-col sm:flex-row gap-3">
                   <button
                     onClick={resetFlow}
@@ -990,7 +1015,11 @@ export default function IdentifyPage() {
               ✕
             </button>
 
-            <div className="text-4xl">🎯</div>
+            <img
+              src="/mascot/pika-celebrating.png"
+              alt="Celebrating Pika"
+              className="w-24 h-24 mx-auto object-contain"
+            />
             <h2 className="font-editorial text-3xl text-[#162A20]">
               Collector Plate Minted!
             </h2>

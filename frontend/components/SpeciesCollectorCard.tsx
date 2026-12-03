@@ -9,7 +9,6 @@ import {
     ExternalLink,
     RotateCw,
     Camera,
-    Sparkles,
     Calendar,
     X,
 } from 'lucide-react';
@@ -678,9 +677,11 @@ export default function SpeciesCollectorCard({
                                 </div>
                             ) : (
                                 <div className="max-w-md mx-auto bg-[#FBF8F1] rounded-2xl border-2 border-dashed border-[#162A20] p-8 text-center space-y-4">
-                                    <div className="w-16 h-16 mx-auto rounded-2xl bg-[#F4DE9B] border-2 border-[#162A20] tactile-shadow-sm flex items-center justify-center">
-                                        <Sparkles size={28} className="text-[#C84B31]" />
-                                    </div>
+                                    <img
+                                        src="/mascot/pika-nap.png"
+                                        alt="Sleeping Pika"
+                                        className="w-24 h-24 mx-auto object-contain"
+                                    />
                                     <h3 className="font-editorial text-3xl text-[#162A20]">
                                         No Polaroids Pinned Yet
                                     </h3>
