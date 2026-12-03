@@ -173,15 +173,6 @@ export default function SpeciesCollectorCard({
                             <span>Close Card</span>
                         </button>
                     )}
-                    {isModal && (
-                        <Link
-                            href={`/anidex/${encodeURIComponent(speciesName)}`}
-                            className="tactile-btn px-3 py-1.5 rounded-full bg-[#F7F3E8] hover:bg-[#F4DE9B] text-[#5A655E] hover:text-[#162A20] text-[11px] font-mono-tech font-bold uppercase flex items-center gap-1"
-                        >
-                            <span>Full Page</span>
-                            <ExternalLink size={12} />
-                        </Link>
-                    )}
                 </div>
 
                 <div className="flex items-center gap-2.5 ml-auto">
@@ -221,7 +212,7 @@ export default function SpeciesCollectorCard({
                         FRONT FACE: SPECIMEN PLATE & FIELD DOSSIER
                        ------------------------------------------------------------ */}
                     <div
-                        className={`card-flip-face col-start-1 row-start-1 bg-[#FBF8F1] rounded-3xl border-2 border-[#162A20] tactile-shadow-lg overflow-hidden flex flex-col md:h-[470px] ${
+                        className={`card-flip-face col-start-1 row-start-1 bg-[#FBF8F1] rounded-3xl border-2 border-[#162A20] tactile-shadow-lg overflow-hidden flex flex-col md:h-[520px] ${
                             isFlipped ? 'pointer-events-none' : ''
                         }`}
                     >
@@ -357,7 +348,7 @@ export default function SpeciesCollectorCard({
                                     )}
 
                                     {speciesInfo.description && (
-                                        <p className="text-[#162A20]/85 text-sm leading-relaxed mt-3 bg-[#F7F3E8] p-3 rounded-xl border-2 border-[#162A20] max-h-[126px] overflow-y-auto">
+                                        <p className="text-[#162A20]/85 text-sm leading-relaxed mt-3 bg-[#F7F3E8] p-3 rounded-xl border-2 border-[#162A20] max-h-[156px] overflow-y-auto">
                                             {speciesInfo.description}
                                         </p>
                                     )}
@@ -409,7 +400,7 @@ export default function SpeciesCollectorCard({
                         BACK FACE: PAGINATED POLAROID WALL (SAME FIXED PROPORTION)
                        ------------------------------------------------------------ */}
                     <div
-                        className={`card-flip-face card-flip-face-back col-start-1 row-start-1 bg-[#FBF8F1] rounded-3xl border-2 border-[#162A20] tactile-shadow-lg overflow-hidden flex flex-col md:h-[470px] ${
+                        className={`card-flip-face card-flip-face-back col-start-1 row-start-1 bg-[#FBF8F1] rounded-3xl border-2 border-[#162A20] tactile-shadow-lg overflow-hidden flex flex-col md:h-[520px] ${
                             !isFlipped ? 'pointer-events-none' : ''
                         }`}
                     >

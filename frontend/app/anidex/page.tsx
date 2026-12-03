@@ -40,8 +40,8 @@ function AnidexContent() {
     const { allSpecies, anidex, isUnlocked } = useApp();
 
     const [filter, setFilter] = useState<'Total' | 'Native' | 'Invasive'>('Total');
-    const [ecosystemFilter, setEcosystemFilter] = useState<EcosystemId | 'All'>('All');
-    const [classFilter, setClassFilter] = useState<string>('All');
+    const [selectedEcosystems, setSelectedEcosystems] = useState<EcosystemId[]>([]);
+    const [selectedClasses, setSelectedClasses] = useState<string[]>([]);
     const [placeFilter, setPlaceFilter] = useState<{
         label: string;
         stateCode?: string;
@@ -61,6 +61,7 @@ function AnidexContent() {
         species: SpeciesInfo;
         plateNum: string;
         initialTab: 'map' | 'where' | 'taxonomy';
+        initialFlipped?: boolean;
     } | null>(null);
 
     useEffect(() => {
@@ -111,9 +112,27 @@ function AnidexContent() {
         }
 
         if (ecoParam && ECOSYSTEM_LIST.some((e) => e.id === ecoParam)) {
-            setEcosystemFilter(ecoParam);
+            setSelectedEcosystems([ecoParam]);
         }
     }, [searchParams]);
+
+    // Deep-link ?species=<name>&side=back opens the in-place Collector Card modal directly
+    useEffect(() => {
+        const speciesParam = searchParams.get('species');
+        if (!speciesParam || !allSpecies.length) return;
+        const sorted = [...allSpecies].sort((a, b) => a.name.localeCompare(b.name));
+        const idx = sorted.findIndex(
+            (s) => s.name.toLowerCase() === speciesParam.toLowerCase()
+        );
+        if (idx >= 0) {
+            setExpandedSpecies({
+                species: sorted[idx],
+                plateNum: String(idx + 1).padStart(3, '0'),
+                initialTab: 'map',
+                initialFlipped: searchParams.get('side') === 'back',
+            });
+        }
+    }, [searchParams, allSpecies]);
 
     // Resolve coordinates if URL specified a park/region without lat/lng
     useEffect(() => {
@@ -209,12 +228,14 @@ function AnidexContent() {
         if (filter === 'Native') list = list.filter((s) => s.category === 'Native');
         if (filter === 'Invasive')
             list = list.filter((s) => s.category === 'Introduced');
-        if (classFilter !== 'All') {
-            list = list.filter((s) => s.taxonomy?.class === classFilter);
-        }
-        if (ecosystemFilter !== 'All') {
+        if (selectedClasses.length > 0) {
             list = list.filter((s) =>
-                getSpeciesEcosystems(s).some((e) => e.id === ecosystemFilter)
+                selectedClasses.includes(s.taxonomy?.class || '')
+            );
+        }
+        if (selectedEcosystems.length > 0) {
+            list = list.filter((s) =>
+                getSpeciesEcosystems(s).some((e) => selectedEcosystems.includes(e.id))
             );
         }
         if (placeFilter) {
@@ -392,9 +413,9 @@ function AnidexContent() {
                                 Biome:
                             </span>
                             <button
-                                onClick={() => setEcosystemFilter('All')}
+                                onClick={() => setSelectedEcosystems([])}
                                 className={`px-3 py-1 rounded-full text-xs font-extrabold border-2 border-[#162A20] shrink-0 transition-all cursor-pointer flex items-center gap-1.5 ${
-                                    ecosystemFilter === 'All'
+                                    selectedEcosystems.length === 0
                                         ? 'bg-[#162A20] text-[#F4DE9B] tactile-shadow-sm'
                                         : 'bg-[#F7F3E8] text-[#162A20] hover:bg-[#F4DE9B]'
                                 }`}
@@ -403,12 +424,16 @@ function AnidexContent() {
                                 <span>All Biomes</span>
                             </button>
                             {ECOSYSTEM_LIST.map((eco) => {
-                                const active = ecosystemFilter === eco.id;
+                                const active = selectedEcosystems.includes(eco.id);
                                 return (
                                     <button
                                         key={eco.id}
                                         onClick={() =>
-                                            setEcosystemFilter(active ? 'All' : eco.id)
+                                            setSelectedEcosystems((prev) =>
+                                                prev.includes(eco.id)
+                                                    ? prev.filter((id) => id !== eco.id)
+                                                    : [...prev, eco.id]
+                                            )
                                         }
                                         className={`px-3 py-1 rounded-full text-xs font-extrabold border-2 border-[#162A20] shrink-0 transition-all cursor-pointer flex items-center gap-1.5 ${
                                             active
@@ -428,13 +453,24 @@ function AnidexContent() {
                                 Class:
                             </span>
                             {CLASSES.map((cls) => {
-                                const active = classFilter === cls.id;
+                                const isAll = cls.id === 'All';
+                                const active = isAll
+                                    ? selectedClasses.length === 0
+                                    : selectedClasses.includes(cls.id);
                                 return (
                                     <button
                                         key={cls.id}
-                                        onClick={() =>
-                                            setClassFilter(active ? 'All' : cls.id)
-                                        }
+                                        onClick={() => {
+                                            if (isAll) {
+                                                setSelectedClasses([]);
+                                            } else {
+                                                setSelectedClasses((prev) =>
+                                                    prev.includes(cls.id)
+                                                        ? prev.filter((id) => id !== cls.id)
+                                                        : [...prev, cls.id]
+                                                );
+                                            }
+                                        }}
                                         className={`px-2.5 py-1 rounded-full text-[11px] font-bold border border-[#162A20] shrink-0 transition-all cursor-pointer flex items-center gap-1.5 ${
                                             active
                                                 ? 'bg-[#F4DE9B] text-[#162A20] font-extrabold tactile-shadow-sm'
@@ -689,8 +725,8 @@ function AnidexContent() {
                         <button
                             onClick={() => {
                                 setFilter('Total');
-                                setEcosystemFilter('All');
-                                setClassFilter('All');
+                                setSelectedEcosystems([]);
+                                setSelectedClasses([]);
                                 setPlaceFilter(null);
                                 setSearchQuery('');
                                 router.replace('/anidex');
@@ -704,7 +740,7 @@ function AnidexContent() {
             </div>
 
             {/* ============================================================
-                IN-PLACE EXPANDING & 3D-FLIPPING COLLECTOR CARD MODAL (STAGE 2 <-> 3)
+                IN-PLACE EXPANDING & 3D-FLIPPING COLLECTOR CARD MODAL
                ============================================================ */}
             {expandedSpecies && (
                 <div
@@ -719,6 +755,7 @@ function AnidexContent() {
                             speciesInfo={expandedSpecies.species}
                             plateNum={expandedSpecies.plateNum}
                             initialTab={expandedSpecies.initialTab}
+                            initialFlipped={Boolean(expandedSpecies.initialFlipped)}
                             onClose={() => setExpandedSpecies(null)}
                             isModal={true}
                         />

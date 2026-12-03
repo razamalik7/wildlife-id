@@ -603,7 +603,7 @@ export default function IdentifyPage() {
                   <button
                     onClick={() =>
                       router.push(
-                        `/anidex/${encodeURIComponent(selectedCandidate.name)}`
+                        `/anidex?species=${encodeURIComponent(selectedCandidate.name)}`
                       )
                     }
                     className="flex-1 tactile-btn py-3.5 px-6 bg-[#C84B31] hover:bg-[#b23f27] text-[#FBF8F1] font-extrabold rounded-full text-xs uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer"

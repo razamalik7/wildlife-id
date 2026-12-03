@@ -381,9 +381,9 @@ export default function ObservationsMap({
                                                 ).toLocaleDateString()}
                                             </span>
                                             <Link
-                                                href={`/anidex/${encodeURIComponent(
+                                                href={`/anidex?species=${encodeURIComponent(
                                                     speciesName
-                                                )}?side=back`}
+                                                )}&side=back`}
                                                 className="text-[10px] font-mono-tech font-extrabold text-[#C84B31] underline"
                                             >
                                                 Polaroid Card →
