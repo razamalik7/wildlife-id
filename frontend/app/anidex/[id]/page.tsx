@@ -67,6 +67,7 @@ function SpeciesDetailContent() {
                     plateNum={plateNum}
                     initialTab={initialTab}
                     initialFlipped={initialFlipped}
+                    initialOpenDrawer={Boolean(tabParam)}
                 />
             </div>
         </main>

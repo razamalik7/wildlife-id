@@ -50,6 +50,57 @@ def cell_to_bounds(cell_id: int) -> list[list[float]]:
     return [[s, w], [s + STEP_DEG, w + STEP_DEG]]
 
 
+def haversine_km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
+    """Great-circle distance in kilometers between two WGS84 coordinates."""
+    r = 6371.0
+    dlat = math.radians(lat2 - lat1)
+    dlng = math.radians(lng2 - lng1)
+    a = (
+        math.sin(dlat / 2.0) ** 2
+        + math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) * math.sin(dlng / 2.0) ** 2
+    )
+    return r * 2.0 * math.atan2(math.sqrt(a), math.sqrt(max(0.0, 1.0 - a)))
+
+
+def _park_prestige(park_type: str) -> float:
+    """Preference weight favoring flagship parks/refuges over tiny local parcels in the same cell."""
+    pt = (park_type or "").lower()
+    if "canadian national park" in pt:
+        return 0.98
+    if "national park" in pt:
+        return 1.00
+    if "wildlife refuge" in pt:
+        return 0.92
+    if "national monument" in pt or "preserve" in pt:
+        return 0.90
+    if "national forest" in pt:
+        return 0.86
+    if "state park" in pt or "provincial" in pt:
+        return 0.78
+    return 0.70
+
+
+def _gaussian_neighbor_weights(lat: float, lng: float) -> list[tuple[int, float]]:
+    """Continuous 3x3 Gaussian cell interpolation centered on each 1°x1° cell midpoint."""
+    cell_info = lat_lng_to_cell(lat, lng)
+    if cell_info is None:
+        return []
+    la, lo, _ = cell_info
+    cos_lat = max(0.25, math.cos(math.radians(lat)))
+    inv_two_sigma2 = 1.0 / (2.0 * 0.65 * 0.65)
+    out: list[tuple[int, float]] = []
+    for dlat in (-1, 0, 1):
+        for dlng in (-1, 0, 1):
+            nla, nlo = la + dlat, lo + dlng
+            if 0 <= nla < N_LAT and 0 <= nlo < N_LNG:
+                clat = LAT_MIN + nla + 0.5
+                clng = LNG_MIN + nlo + 0.5
+                d2 = (lat - clat) ** 2 + ((lng - clng) * cos_lat) ** 2
+                w = math.exp(-d2 * inv_two_sigma2)
+                out.append((nla * N_LNG + nlo, w))
+    return out
+
+
 def _neighbor_cells(la: int, lo: int) -> list[tuple[int, float]]:
     out = []
     for dlat in (-1, 0, 1):
@@ -162,7 +213,16 @@ class GeoAtlasEngine:
         except Exception as e:
             print(f"GeoAtlasEngine init warning: {e}")
 
-    def get_parks_for_species(self, taxon_id: int, month: int | None = None) -> dict[str, Any]:
+    def get_parks_for_species(
+        self,
+        taxon_id: int,
+        month: int | None = None,
+        lat: float | None = None,
+        lng: float | None = None,
+        radius_km: float | None = None,
+        park_type: str | None = None,
+        country: str | None = None,
+    ) -> dict[str, Any]:
         gidx = self.taxon_to_grid_idx.get(int(taxon_id))
         if gidx is None or gidx not in self.species_cells:
             return {"results": [], "total_observations_scanned": 0, "parks_found": 0, "source": "offline_grid"}
@@ -170,33 +230,81 @@ class GeoAtlasEngine:
         sp_cells = self.species_cells[gidx]
         total_obs = int(sum(float(v.sum()) for v in sp_cells.values()))
 
-        # month: 1..12 for specific month, 0 or None for year-round (or current month if requested)
+        # month: 1..12 for specific month, 0 or None for year-round
         m_idx = (month - 1) if (month is not None and 1 <= month <= 12) else None
+        pt_filter = park_type.strip().lower() if park_type and park_type.strip().lower() != "all" else None
+        country_filter = country.strip().upper() if country and country.strip() else None
+        use_radius = lat is not None and lng is not None and radius_km is not None and radius_km > 0
 
-        scored: list[tuple[float, dict[str, Any], np.ndarray]] = []
+        # Tuple: (rank_key, score, dist_km, cell_id, park, agg_months)
+        scored: list[tuple[float, float, float, int, dict[str, Any], np.ndarray]] = []
         for park in self.parks:
+            if country_filter and str(park.get("country", "US")).upper() != country_filter:
+                continue
+            if pt_filter:
+                pt = str(park.get("type", "")).lower()
+                if pt_filter == "county preserve":
+                    if "county" not in pt and "regional" not in pt:
+                        continue
+                elif pt_filter not in pt:
+                    continue
+
+            dist_km = 0.0
+            if use_radius:
+                dist_km = haversine_km(lat, lng, park["lat"], park["lng"])
+                if dist_km > radius_km:
+                    continue
+
             cell_info = lat_lng_to_cell(park["lat"], park["lng"])
             if cell_info is None:
                 continue
-            la, lo, _ = cell_info
+            _, _, cid = cell_info
+
             agg_months = np.zeros(12, dtype=np.float32)
-            for ncid, weight in _neighbor_cells(la, lo):
+            for ncid, weight in _gaussian_neighbor_weights(park["lat"], park["lng"]):
                 vec = sp_cells.get(ncid)
                 if vec is not None:
                     agg_months += vec * weight
 
             score = float(agg_months[m_idx]) if m_idx is not None else float(agg_months.sum())
             if score >= 0.5:
-                scored.append((score, park, agg_months))
+                rank_key = score * _park_prestige(park.get("type", ""))
+                scored.append((rank_key, score, dist_km, cid, park, agg_months))
 
         if not scored:
             return {"results": [], "total_observations_scanned": total_obs, "parks_found": 0, "source": "offline_grid"}
 
-        scored.sort(key=lambda x: x[0], reverse=True)
-        max_score = scored[0][0]
+        max_score = max(item[1] for item in scored)
+        is_local = radius_km is not None and radius_km <= 400
+
+        if is_local:
+            scored.sort(key=lambda x: (x[0], -x[2]), reverse=True)
+            selected = scored[:100]
+        else:
+            # Round-robin across 1°x1° cells so wide searches showcase diverse flagship regions
+            by_cell: dict[int, list[tuple[float, float, float, int, dict[str, Any], np.ndarray]]] = {}
+            for item in scored:
+                by_cell.setdefault(item[3], []).append(item)
+            for bucket in by_cell.values():
+                bucket.sort(key=lambda x: (x[0], x[1]), reverse=True)
+            sorted_buckets = sorted(by_cell.values(), key=lambda b: (b[0][0], b[0][1]), reverse=True)
+
+            selected = []
+            round_idx = 0
+            while len(selected) < 250:
+                added = False
+                for bucket in sorted_buckets:
+                    if round_idx < len(bucket):
+                        selected.append(bucket[round_idx])
+                        added = True
+                        if len(selected) >= 250:
+                            break
+                if not added:
+                    break
+                round_idx += 1
 
         results = []
-        for score, park, agg_months in scored[:250]:
+        for _, score, _, cid, park, agg_months in selected:
             results.append(
                 {
                     "id": park["id"],
@@ -206,6 +314,7 @@ class GeoAtlasEngine:
                     "state": park.get("state", "US"),
                     "country": park.get("country", "US"),
                     "type": park.get("type", "Protected Area"),
+                    "cellId": cid,
                     "observationCount": max(1, int(round(score))),
                     "spotability": _spotability_tier(score, max_score),
                     "peakMonths": _format_peak_months(agg_months),

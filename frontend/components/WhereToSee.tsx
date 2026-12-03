@@ -3,7 +3,17 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import Link from 'next/link';
-import { Loader2, Navigation, Trees, Calendar, Info, MapPin, Sparkles } from 'lucide-react';
+import {
+    Loader2,
+    Navigation,
+    Trees,
+    Calendar,
+    Info,
+    MapPin,
+    Sparkles,
+    ChevronDown,
+    ChevronUp,
+} from 'lucide-react';
 
 interface WhereToSeeProps {
     taxonId?: number;
@@ -73,8 +83,9 @@ export default function WhereToSee({
     const hasLocation = !!(userLat && userLng);
     const currentMonth = new Date().getMonth() + 1;
     const [radius, setRadius] = useState(hasLocation ? 400 : 5000);
-    const [selectedMonth, setSelectedMonth] = useState<number>(currentMonth);
+    const [selectedMonth, setSelectedMonth] = useState<number>(0);
     const [parkTypeFilter, setParkTypeFilter] = useState<string>('All');
+    const [showAllParks, setShowAllParks] = useState<boolean>(false);
     const [parks, setParks] = useState<Park[]>([]);
     const [rawResults, setRawResults] = useState<ParkWithCount[]>([]);
     const [loading, setLoading] = useState(true);
@@ -103,6 +114,14 @@ export default function WhereToSee({
 
     const kmToMiles = (km: number) => km * 0.621371;
 
+    const currentOption = RADIUS_OPTIONS.find((r) => r.value === radius);
+    const isGlobal = currentOption?.label === 'North America';
+    const isUS = currentOption?.label === 'All US';
+
+    useEffect(() => {
+        setShowAllParks(false);
+    }, [taxonId, selectedMonth, parkTypeFilter, radius]);
+
     useEffect(() => {
         const fetchParks = async () => {
             if (!taxonId) {
@@ -114,8 +133,24 @@ export default function WhereToSee({
 
             try {
                 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
+                const params = new URLSearchParams({
+                    taxon_id: String(taxonId),
+                    month: String(selectedMonth),
+                });
+                if (parkTypeFilter !== 'All') {
+                    params.set('park_type', parkTypeFilter);
+                }
+                if (isUS) {
+                    params.set('country', 'US');
+                }
+                if (!isGlobal && !isUS && userLat && userLng) {
+                    params.set('lat', String(userLat));
+                    params.set('lng', String(userLng));
+                    params.set('radius_km', String(currentOption?.km || 400));
+                }
+
                 const res = await axios.get(
-                    `${API_BASE}/parks/recent-sightings?taxon_id=${taxonId}&month=${selectedMonth}`
+                    `${API_BASE}/parks/recent-sightings?${params.toString()}`
                 );
                 const results = (res.data.results || []) as ParkWithCount[];
                 setTotalObsFetched(res.data.total_observations_scanned || 0);
@@ -136,13 +171,9 @@ export default function WhereToSee({
         };
 
         fetchParks();
-    }, [taxonId, selectedMonth, userLat, userLng]);
+    }, [taxonId, selectedMonth, parkTypeFilter, radius, isGlobal, isUS, userLat, userLng]);
 
-    const currentOption = RADIUS_OPTIONS.find((r) => r.value === radius);
-    const isGlobal = currentOption?.label === 'North America';
-    const isUS = currentOption?.label === 'All US';
-
-    const parkResults = rawResults
+    const cappedResults = rawResults
         .filter((p) => {
             if (parkTypeFilter !== 'All') {
                 const pt = (p.type || '').toLowerCase();
@@ -160,6 +191,8 @@ export default function WhereToSee({
             return true;
         })
         .slice(0, 15);
+
+    const parkResults = showAllParks ? cappedResults : cappedResults.slice(0, 5);
 
     const spotabilityStyle = (tier?: string) => {
         switch (tier) {
@@ -315,14 +348,14 @@ export default function WhereToSee({
                 <div className="flex items-center justify-center py-10 bg-[#F7F3E8] rounded-xl border-2 border-dashed border-[#162A20]/30">
                     <Loader2 className="animate-spin text-[#C84B31]" size={22} />
                     <span className="ml-2.5 text-xs font-mono-tech font-bold uppercase tracking-wider text-[#5A655E]">
-                        Scoring 2,420 National, Refuge, State & County Parks...
+                        Scoring 8,700+ National, Refuge, State & County Parks...
                     </span>
                 </div>
             ) : error ? (
                 <div className="p-4 rounded-xl bg-[#F4DE9B]/40 border-2 border-[#162A20] text-xs font-bold text-[#162A20] text-center">
                     {error}
                 </div>
-            ) : parkResults.length === 0 ? (
+            ) : cappedResults.length === 0 ? (
                 <div className="text-center py-8 bg-[#F7F3E8] rounded-xl border-2 border-dashed border-[#162A20]/30">
                     <Trees size={32} className="mx-auto mb-2 text-[#5A655E]" />
                     <p className="font-bold text-sm text-[#162A20]">
@@ -336,73 +369,94 @@ export default function WhereToSee({
                 </div>
             ) : (
                 <div className="space-y-2.5">
-                    {parkResults.map((park, i) => (
-                        <div
-                            key={`${park.id}-${i}`}
-                            className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#F7F3E8] p-3.5 rounded-xl border-2 border-[#162A20] tactile-shadow-sm"
-                        >
-                            <div className="flex items-center gap-3">
-                                <div className="w-9 h-9 bg-[#162A20] text-[#F4DE9B] rounded-lg border border-[#162A20] flex items-center justify-center font-mono-tech font-extrabold text-xs shrink-0">
-                                    #{i + 1}
-                                </div>
-                                <div>
-                                    <div className="flex flex-wrap items-center gap-1.5">
-                                        <p className="font-extrabold text-sm text-[#162A20]">
-                                            {park.name}
-                                        </p>
-                                        <span className="px-2 py-0.5 rounded-full bg-[#EAE3D2] border border-[#162A20] font-mono-tech text-[10px] font-bold">
-                                            {park.state}
-                                        </span>
-                                        {park.type && (
-                                            <span className="px-2 py-0.5 rounded-full bg-[#FBF8F1] border border-[#162A20]/50 font-mono-tech text-[9px] font-bold text-[#5A655E]">
-                                                {park.type}
-                                            </span>
-                                        )}
-                                        {park.spotability && (
-                                            <span
-                                                className={`px-2 py-0.5 rounded-full border border-[#162A20] font-mono-tech text-[9px] font-extrabold uppercase ${spotabilityStyle(
-                                                    park.spotability
-                                                )}`}
-                                            >
-                                                {park.spotability}
-                                            </span>
-                                        )}
+                    <div className={showAllParks ? 'max-h-[340px] overflow-y-auto pr-1 space-y-2' : 'space-y-2'}>
+                        {parkResults.map((park, i) => (
+                            <div
+                                key={`${park.id}-${i}`}
+                                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#F7F3E8] p-3 rounded-xl border-2 border-[#162A20] tactile-shadow-sm"
+                            >
+                                <div className="flex items-center gap-3">
+                                    <div className="w-8 h-8 bg-[#162A20] text-[#F4DE9B] rounded-lg border border-[#162A20] flex items-center justify-center font-mono-tech font-extrabold text-xs shrink-0">
+                                        #{i + 1}
                                     </div>
-                                    <div className="flex flex-wrap items-center gap-3 text-xs text-[#5A655E] mt-0.5 font-mono-tech">
-                                        <span className="font-bold text-[#234733] flex items-center gap-1">
-                                            <Calendar size={11} />
-                                            Peak: {park.peakMonths || 'Year-Round'}
-                                        </span>
-                                        <span>Score: {park.observationCount}</span>
-                                        {park.distance > 0 && (
-                                            <span className="flex items-center gap-1">
-                                                <Navigation size={11} />
-                                                {kmToMiles(park.distance).toFixed(0)} mi away
+                                    <div>
+                                        <div className="flex flex-wrap items-center gap-1.5">
+                                            <p className="font-extrabold text-sm text-[#162A20]">
+                                                {park.name}
+                                            </p>
+                                            <span className="px-2 py-0.5 rounded-full bg-[#EAE3D2] border border-[#162A20] font-mono-tech text-[10px] font-bold">
+                                                {park.state}
                                             </span>
-                                        )}
+                                            {park.type && (
+                                                <span className="px-2 py-0.5 rounded-full bg-[#FBF8F1] border border-[#162A20]/50 font-mono-tech text-[9px] font-bold text-[#5A655E]">
+                                                    {park.type}
+                                                </span>
+                                            )}
+                                            {park.spotability && (
+                                                <span
+                                                    className={`px-2 py-0.5 rounded-full border border-[#162A20] font-mono-tech text-[9px] font-extrabold uppercase ${spotabilityStyle(
+                                                        park.spotability
+                                                    )}`}
+                                                >
+                                                    {park.spotability}
+                                                </span>
+                                            )}
+                                        </div>
+                                        <div className="flex flex-wrap items-center gap-3 text-xs text-[#5A655E] mt-0.5 font-mono-tech">
+                                            <span className="font-bold text-[#234733] flex items-center gap-1">
+                                                <Calendar size={11} />
+                                                Peak: {park.peakMonths || 'Year-Round'}
+                                            </span>
+                                            <span>Index: {park.observationCount.toLocaleString()}</span>
+                                            {park.distance > 0 && (
+                                                <span className="flex items-center gap-1">
+                                                    <Navigation size={11} />
+                                                    {kmToMiles(park.distance).toFixed(0)} mi away
+                                                </span>
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
 
-                            <div className="flex items-center gap-2 self-end sm:self-center">
-                                <Link
-                                    href={`/map?park=${encodeURIComponent(park.name)}`}
-                                    className="tactile-btn px-3 py-1.5 bg-[#F4DE9B] hover:bg-[#E8B84B] text-[#162A20] text-xs font-extrabold uppercase tracking-wider rounded-full flex items-center gap-1"
-                                >
-                                    <MapPin size={12} />
-                                    <span>Checklist</span>
-                                </Link>
-                                <a
-                                    href={`https://www.google.com/maps/search/?api=1&query=${park.lat},${park.lng}`}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="tactile-btn px-3 py-1.5 bg-[#C84B31] text-[#FBF8F1] text-xs font-extrabold uppercase tracking-wider rounded-full"
-                                >
-                                    Directions ↗
-                                </a>
+                                <div className="flex items-center gap-2 self-end sm:self-center">
+                                    <Link
+                                        href={`/map?park=${encodeURIComponent(park.name)}`}
+                                        className="tactile-btn px-3 py-1.5 bg-[#F4DE9B] hover:bg-[#E8B84B] text-[#162A20] text-xs font-extrabold uppercase tracking-wider rounded-full flex items-center gap-1"
+                                    >
+                                        <MapPin size={12} />
+                                        <span>Checklist</span>
+                                    </Link>
+                                    <a
+                                        href={`https://www.google.com/maps/search/?api=1&query=${park.lat},${park.lng}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="tactile-btn px-3 py-1.5 bg-[#C84B31] text-[#FBF8F1] text-xs font-extrabold uppercase tracking-wider rounded-full"
+                                    >
+                                        Directions ↗
+                                    </a>
+                                </div>
                             </div>
-                        </div>
-                    ))}
+                        ))}
+                    </div>
+
+                    {cappedResults.length > 5 && (
+                        <button
+                            onClick={() => setShowAllParks(!showAllParks)}
+                            className="w-full py-2 px-4 rounded-xl bg-[#F7F3E8] hover:bg-[#F4DE9B] border-2 border-[#162A20] text-[#162A20] font-mono-tech text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                            {showAllParks ? (
+                                <>
+                                    <ChevronUp size={14} />
+                                    <span>Collapse to Top 5</span>
+                                </>
+                            ) : (
+                                <>
+                                    <ChevronDown size={14} />
+                                    <span>Show {cappedResults.length - 5} More Parks</span>
+                                </>
+                            )}
+                        </button>
+                    )}
                 </div>
             )}
         </div>

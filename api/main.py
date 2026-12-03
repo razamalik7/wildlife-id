@@ -270,14 +270,30 @@ except Exception as e:
     ALL_PARKS = []
 
 @app.get("/parks/recent-sightings")
-async def get_recent_sightings(taxon_id: int, month: int = 0):
+async def get_recent_sightings(
+    taxon_id: int,
+    month: int = 0,
+    lat: float | None = None,
+    lng: float | None = None,
+    radius_km: float | None = None,
+    park_type: str | None = None,
+    country: str | None = None,
+):
     """
     Instant offline Park x Species x Month spotability engine backed by
-    na_spatiotemporal_grid.npz + 2,420 protected areas (NPs, USFWS NWRs, State & County Parks).
+    na_spatiotemporal_grid.npz + 8,719 protected areas (NPs, USFWS NWRs, State & County Parks).
     Falls back to live iNaturalist scan only if a taxon is absent from the offline grid.
     """
     if GEO_ATLAS.ready:
-        offline = GEO_ATLAS.get_parks_for_species(taxon_id=taxon_id, month=month if month else None)
+        offline = GEO_ATLAS.get_parks_for_species(
+            taxon_id=taxon_id,
+            month=month if month else None,
+            lat=lat,
+            lng=lng,
+            radius_km=radius_km,
+            park_type=park_type,
+            country=country,
+        )
         if offline.get("parks_found", 0) > 0:
             return offline
 

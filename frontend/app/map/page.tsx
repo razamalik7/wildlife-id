@@ -382,7 +382,7 @@ function MapPageContent() {
         });
     }, [selectedPlace, filteredObservations]);
 
-    // Fetch live Park / Region Field Checklist from /parks/checklist whenever selectedPlace changes
+    // Fetch live Park / Region Field Checklist from /parks/checklist whenever selectedPlace changes (year-round for complete park fauna)
     useEffect(() => {
         if (!selectedPlace) {
             setChecklist([]);
@@ -391,9 +391,8 @@ function MapPageContent() {
         let cancelled = false;
         setChecklistLoading(true);
         const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
-        const curMonth = new Date().getMonth() + 1;
         fetch(
-            `${API_BASE}/parks/checklist?lat=${selectedPlace.lat}&lng=${selectedPlace.lng}&month=${curMonth}`
+            `${API_BASE}/parks/checklist?lat=${selectedPlace.lat}&lng=${selectedPlace.lng}&month=0`
         )
             .then((r) => r.json())
             .then((data) => {
@@ -449,12 +448,12 @@ function MapPageContent() {
                   selectedPlace.stateCode
                       ? `&state=${encodeURIComponent(selectedPlace.stateCode)}`
                       : ''
-              }`
+              }&lat=${selectedPlace.lat}&lng=${selectedPlace.lng}`
             : `/anidex?region=${encodeURIComponent(selectedPlace.name)}${
                   selectedPlace.stateCode
                       ? `&state=${encodeURIComponent(selectedPlace.stateCode)}`
                       : ''
-              }`
+              }&lat=${selectedPlace.lat}&lng=${selectedPlace.lng}`
         : '/anidex';
 
     return (

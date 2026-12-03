@@ -27,6 +27,8 @@ export interface SpeciesInfo {
     origin?: string;
     category: "Native" | "Introduced" | "Domestic";
     iucn?: string;
+    ecosystem?: string;
+    ecosystems?: string[];
     hotspots?: string[];
     taxonomy?: {
         kingdom?: string;

@@ -10,6 +10,10 @@ import {
     RotateCw,
     Camera,
     Calendar,
+    ChevronDown,
+    ChevronUp,
+    ChevronLeft,
+    ChevronRight,
     X,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -20,6 +24,7 @@ import WhereToSee from '@/components/WhereToSee';
 import { speciesIconUrl } from '@/lib/species';
 import {
     getSpeciesEcosystem,
+    getSpeciesEcosystems,
     formatLocationStamp,
     ParkRecord,
 } from '@/lib/ecosystems';
@@ -29,12 +34,14 @@ const SpeciesMap = dynamic(() => import('@/components/SpeciesMap'), {
 });
 
 const MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+const POLAROIDS_PER_PAGE = 3;
 
 interface SpeciesCollectorCardProps {
     speciesInfo: SpeciesInfo;
     plateNum: string;
     initialTab?: 'map' | 'where' | 'taxonomy';
     initialFlipped?: boolean;
+    initialOpenDrawer?: boolean;
     onClose?: () => void;
     isModal?: boolean;
 }
@@ -44,12 +51,16 @@ export default function SpeciesCollectorCard({
     plateNum,
     initialTab = 'map',
     initialFlipped = false,
+    initialOpenDrawer = false,
     onClose,
     isModal = false,
 }: SpeciesCollectorCardProps) {
     const { anidex, location, isUnlocked } = useApp();
     const [isFlipped, setIsFlipped] = useState(initialFlipped);
-    const [detailTab, setDetailTab] = useState<'map' | 'where' | 'taxonomy'>(initialTab);
+    const [openDrawerTab, setOpenDrawerTab] = useState<'map' | 'where' | 'taxonomy' | null>(
+        initialOpenDrawer ? initialTab : null
+    );
+    const [polaroidPage, setPolaroidPage] = useState(0);
     const [parks, setParks] = useState<ParkRecord[]>([]);
     const [localEntries, setLocalEntries] = useState<any[]>([]);
 
@@ -59,11 +70,12 @@ export default function SpeciesCollectorCard({
 
     useEffect(() => {
         setIsFlipped(initialFlipped);
+        setPolaroidPage(0);
     }, [initialFlipped, speciesName]);
 
     useEffect(() => {
-        setDetailTab(initialTab);
-    }, [initialTab, speciesName]);
+        setOpenDrawerTab(initialOpenDrawer ? initialTab : null);
+    }, [initialOpenDrawer, initialTab, speciesName]);
 
     useEffect(() => {
         fetch('/parks.json')
@@ -108,6 +120,12 @@ export default function SpeciesCollectorCard({
     ];
     const latestEntry = allSpeciesEntries[0];
     const eco = getSpeciesEcosystem(speciesInfo);
+    const ecosystems = getSpeciesEcosystems(speciesInfo);
+
+    const totalPages = Math.max(1, Math.ceil(allSpeciesEntries.length / POLAROIDS_PER_PAGE));
+    const safePage = Math.min(polaroidPage, totalPages - 1);
+    const pageStart = safePage * POLAROIDS_PER_PAGE;
+    const pageEntries = allSpeciesEntries.slice(pageStart, pageStart + POLAROIDS_PER_PAGE);
 
     const observations = allSpeciesEntries
         .map((e) => ({
@@ -136,9 +154,13 @@ export default function SpeciesCollectorCard({
         }
     };
 
+    const toggleDrawerTab = (tab: 'map' | 'where' | 'taxonomy') => {
+        setOpenDrawerTab((prev) => (prev === tab ? null : tab));
+    };
+
     return (
         <div className="w-full space-y-3">
-            {/* Top Stage Bar */}
+            {/* Top Bar */}
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                     {onClose && (
@@ -162,11 +184,6 @@ export default function SpeciesCollectorCard({
                 </div>
 
                 <div className="flex items-center gap-2.5 ml-auto">
-                    <span className="hidden md:inline font-mono-tech text-[11px] font-extrabold text-[#162A20] bg-[#FBF8F1]/90 px-2.5 py-1 rounded-full border border-[#162A20]">
-                        {isFlipped
-                            ? 'STAGE 3 · POLAROID WALL BACK'
-                            : 'STAGE 2 · EXPANDED COLLECTOR FRONT'}
-                    </span>
                     <button
                         onClick={() => setIsFlipped(!isFlipped)}
                         className={`tactile-btn px-4 py-2 rounded-full text-xs font-extrabold uppercase tracking-wider flex items-center gap-2 cursor-pointer ${
@@ -184,14 +201,14 @@ export default function SpeciesCollectorCard({
                         <span>
                             {isFlipped
                                 ? 'Flip to Front: Species Field Guide'
-                                : `Flip Card to Polaroid Wall (${allSpeciesEntries.length})`}
+                                : `Flip to Polaroid Wall (${allSpeciesEntries.length})`}
                         </span>
                     </button>
                 </div>
             </div>
 
             {/* ============================================================
-                TRUE 3D CSS PERSPECTIVE FLIP CONTAINER
+                FIXED-PROPORTION 3D COLLECTOR CARD (FRONT SPECIMEN <-> BACK POLAROIDS)
                ============================================================ */}
             <div className="card-flip-scene w-full">
                 <div
@@ -200,15 +217,15 @@ export default function SpeciesCollectorCard({
                     }`}
                 >
                     {/* ------------------------------------------------------------
-                        FRONT FACE (STAGE 2): EXPANDED COLLECTOR CARD ENCYCLOPEDIA
+                        FRONT FACE: SPECIMEN PLATE & FIELD DOSSIER
                        ------------------------------------------------------------ */}
                     <div
-                        className={`card-flip-face col-start-1 row-start-1 bg-[#FBF8F1] rounded-3xl border-2 border-[#162A20] tactile-shadow-lg overflow-hidden ${
+                        className={`card-flip-face col-start-1 row-start-1 bg-[#FBF8F1] rounded-3xl border-2 border-[#162A20] tactile-shadow-lg overflow-hidden flex flex-col md:h-[470px] ${
                             isFlipped ? 'pointer-events-none' : ''
                         }`}
                     >
                         {/* Top Collector Plate Registration Bar */}
-                        <div className="bg-[#162A20] text-[#F4DE9B] px-5 py-3 flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#162A20]">
+                        <div className="bg-[#162A20] text-[#F4DE9B] px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#162A20] shrink-0">
                             <div className="flex items-center gap-2.5">
                                 <span className="font-mono-tech text-xs font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded bg-[#C84B31] text-[#FBF8F1]">
                                     PLATE #{plateNum}
@@ -225,17 +242,17 @@ export default function SpeciesCollectorCard({
                                 className="font-mono-tech text-[11px] font-extrabold uppercase tracking-wider text-[#F4DE9B] hover:text-white flex items-center gap-1.5 underline cursor-pointer"
                             >
                                 <RotateCw size={13} />
-                                <span>Click to 3D-Flip Over →</span>
+                                <span>Flip to Polaroids →</span>
                             </button>
                         </div>
 
-                        {/* Hero Collector Card Front Upper Section */}
-                        <div className="grid grid-cols-1 md:grid-cols-12 border-b-2 border-[#162A20]">
-                            {/* Left 5 Cols: Clickable Artwork Panel to Flip */}
+                        {/* Specimen Plate Body */}
+                        <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12">
+                            {/* Left 5 Cols: Clickable Artwork Panel */}
                             <div
                                 onClick={() => setIsFlipped(true)}
                                 title="Click artwork to flip card to Polaroid Wall"
-                                className="md:col-span-5 relative min-h-[250px] p-5 flex flex-col justify-between border-b-2 md:border-b-0 md:border-r-2 border-[#162A20] cursor-pointer group overflow-hidden"
+                                className="md:col-span-5 relative min-h-[240px] p-5 flex flex-col justify-between border-b-2 md:border-b-0 md:border-r-2 border-[#162A20] cursor-pointer group overflow-hidden"
                             >
                                 <div className="absolute inset-0">
                                     {unlocked ? (
@@ -249,7 +266,7 @@ export default function SpeciesCollectorCard({
                                     )}
                                 </div>
 
-                                <div className="relative z-10 flex items-center justify-between">
+                                <div className="relative z-10 flex items-center justify-between gap-2">
                                     <span className="px-2.5 py-1 rounded-full bg-[#FBF8F1] border-2 border-[#162A20] font-mono-tech text-[10px] font-extrabold uppercase text-[#162A20] tactile-shadow-sm">
                                         {eco.icon} {eco.name}
                                     </span>
@@ -262,7 +279,7 @@ export default function SpeciesCollectorCard({
                                     <img
                                         src={speciesIconUrl(speciesName)}
                                         alt={speciesName}
-                                        className={`h-44 sm:h-52 w-auto object-contain transition-transform duration-300 group-hover:scale-105 ${
+                                        className={`h-44 sm:h-48 w-auto object-contain transition-transform duration-300 group-hover:scale-105 ${
                                             unlocked
                                                 ? 'cutout-animal-art'
                                                 : 'woodcut-ghost-art'
@@ -290,11 +307,11 @@ export default function SpeciesCollectorCard({
                             </div>
 
                             {/* Right 7 Cols: Species Field Dossier Info */}
-                            <div className="md:col-span-7 p-5 sm:p-6 flex flex-col justify-between bg-[#FBF8F1]">
-                                <div>
-                                    <div className="flex flex-wrap gap-2 mb-3">
+                            <div className="md:col-span-7 p-5 sm:p-6 flex flex-col justify-between bg-[#FBF8F1] min-h-0">
+                                <div className="min-h-0 flex flex-col">
+                                    <div className="flex flex-wrap gap-1.5 mb-2.5">
                                         <span
-                                            className={`text-[11px] font-mono-tech font-extrabold px-3 py-1 rounded-full border-2 border-[#162A20] tactile-shadow-sm ${
+                                            className={`text-[10px] font-mono-tech font-extrabold px-2.5 py-0.5 rounded-full border-2 border-[#162A20] tactile-shadow-sm ${
                                                 speciesInfo.category === 'Introduced'
                                                     ? 'bg-[#C84B31] text-[#FBF8F1]'
                                                     : 'bg-[#F4DE9B] text-[#162A20]'
@@ -307,7 +324,7 @@ export default function SpeciesCollectorCard({
 
                                         {speciesInfo.iucn && (
                                             <span
-                                                className={`text-[11px] font-mono-tech font-extrabold px-3 py-1 rounded-full border-2 border-[#162A20] tactile-shadow-sm ${getIUCNStyle(
+                                                className={`text-[10px] font-mono-tech font-extrabold px-2.5 py-0.5 rounded-full border-2 border-[#162A20] tactile-shadow-sm ${getIUCNStyle(
                                                     speciesInfo.iucn
                                                 )}`}
                                             >
@@ -315,16 +332,19 @@ export default function SpeciesCollectorCard({
                                             </span>
                                         )}
 
-                                        <Link
-                                            href={`/anidex?ecosystem=${eco.id}`}
-                                            onClick={onClose}
-                                            className="text-[11px] font-mono-tech font-extrabold px-3 py-1 rounded-full border-2 border-[#162A20] bg-[#F7F3E8] hover:bg-[#F4DE9B] text-[#162A20] tactile-shadow-sm"
-                                        >
-                                            {eco.icon} {eco.name} →
-                                        </Link>
+                                        {ecosystems.map((eMeta) => (
+                                            <Link
+                                                key={eMeta.id}
+                                                href={`/anidex?ecosystem=${eMeta.id}`}
+                                                onClick={onClose}
+                                                className="text-[10px] font-mono-tech font-extrabold px-2.5 py-0.5 rounded-full border-2 border-[#162A20] bg-[#F7F3E8] hover:bg-[#F4DE9B] text-[#162A20] tactile-shadow-sm"
+                                            >
+                                                {eMeta.icon} {eMeta.shortName} →
+                                            </Link>
+                                        ))}
                                     </div>
 
-                                    <h1 className="font-editorial text-4xl sm:text-5xl text-[#162A20] leading-none">
+                                    <h1 className="font-editorial text-3xl sm:text-4xl text-[#162A20] leading-none">
                                         {speciesName}
                                     </h1>
                                     {speciesInfo.scientific_name && (
@@ -334,19 +354,19 @@ export default function SpeciesCollectorCard({
                                     )}
 
                                     {speciesInfo.description && (
-                                        <p className="text-[#162A20]/85 text-sm leading-relaxed mt-3.5 bg-[#F7F3E8] p-3.5 rounded-xl border-2 border-[#162A20]">
+                                        <p className="text-[#162A20]/85 text-sm leading-relaxed mt-3 bg-[#F7F3E8] p-3 rounded-xl border-2 border-[#162A20] max-h-[126px] overflow-y-auto">
                                             {speciesInfo.description}
                                         </p>
                                     )}
                                 </div>
 
-                                <div className="mt-4 pt-3.5 border-t-2 border-[#162A20]/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div className="mt-3 pt-3 border-t-2 border-[#162A20]/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
                                     {unlocked && latestEntry ? (
-                                        <div className="text-xs">
+                                        <div className="text-xs min-w-0">
                                             <span className="font-mono-tech text-[10px] font-extrabold uppercase tracking-wider text-[#234733] block">
                                                 ✓ LAST STAMPED BY YOU
                                             </span>
-                                            <span className="font-extrabold text-[#162A20]">
+                                            <span className="font-extrabold text-[#162A20] truncate block">
                                                 📅{' '}
                                                 {new Date(
                                                     latestEntry.timestamp
@@ -360,11 +380,11 @@ export default function SpeciesCollectorCard({
                                             </span>
                                         </div>
                                     ) : (
-                                        <div className="text-xs">
+                                        <div className="text-xs min-w-0">
                                             <span className="font-mono-tech text-[10px] font-extrabold uppercase tracking-wider text-[#C84B31] block">
-                                                🔎 UN-INKED SPECIMEN · PRIME HABITAT
+                                                🔎 UN-INKED SPECIMEN · TOP HOTSPOT
                                             </span>
-                                            <span className="font-extrabold text-[#162A20]">
+                                            <span className="font-extrabold text-[#162A20] truncate block">
                                                 {speciesInfo.hotspots?.[0] || eco.description}
                                             </span>
                                         </div>
@@ -372,187 +392,72 @@ export default function SpeciesCollectorCard({
 
                                     <button
                                         onClick={() => setIsFlipped(true)}
-                                        className="tactile-btn px-4 py-2 rounded-full bg-[#F4DE9B] hover:bg-[#E8B84B] text-[#162A20] text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 self-start sm:self-auto cursor-pointer shrink-0"
+                                        className="tactile-btn px-3.5 py-2 rounded-full bg-[#F4DE9B] hover:bg-[#E8B84B] text-[#162A20] text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 self-start sm:self-auto cursor-pointer shrink-0"
                                     >
                                         <RotateCw size={13} />
-                                        <span>
-                                            Flip to Polaroid Wall ({allSpeciesEntries.length})
-                                        </span>
+                                        <span>Polaroid Wall ({allSpeciesEntries.length})</span>
                                     </button>
                                 </div>
                             </div>
                         </div>
-
-                        {/* 3 Interactive Field Guide Tabs */}
-                        <div className="bg-[#F7F3E8] px-4 sm:px-6 py-3 border-b-2 border-[#162A20] flex flex-wrap gap-2">
-                            <button
-                                onClick={() => setDetailTab('map')}
-                                className={`flex-1 py-2.5 px-4 rounded-full font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 border-2 border-[#162A20] transition-all cursor-pointer ${
-                                    detailTab === 'map'
-                                        ? 'bg-[#162A20] text-[#F4DE9B] tactile-shadow-sm'
-                                        : 'bg-[#FBF8F1] text-[#162A20] hover:bg-[#F4DE9B]'
-                                }`}
-                            >
-                                <Globe size={15} />
-                                <span>Range Map</span>
-                            </button>
-                            <button
-                                onClick={() => setDetailTab('where')}
-                                className={`flex-1 py-2.5 px-4 rounded-full font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 border-2 border-[#162A20] transition-all cursor-pointer ${
-                                    detailTab === 'where'
-                                        ? 'bg-[#C84B31] text-[#FBF8F1] tactile-shadow-sm'
-                                        : 'bg-[#FBF8F1] text-[#162A20] hover:bg-[#F4DE9B]'
-                                }`}
-                            >
-                                <MapPin size={15} />
-                                <span>Where to See</span>
-                            </button>
-                            <button
-                                onClick={() => setDetailTab('taxonomy')}
-                                className={`flex-1 py-2.5 px-4 rounded-full font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 border-2 border-[#162A20] transition-all cursor-pointer ${
-                                    detailTab === 'taxonomy'
-                                        ? 'bg-[#234733] text-[#F4DE9B] tactile-shadow-sm'
-                                        : 'bg-[#FBF8F1] text-[#162A20] hover:bg-[#F4DE9B]'
-                                }`}
-                            >
-                                <Dna size={15} />
-                                <span>Taxonomy</span>
-                            </button>
-                        </div>
-
-                        {/* Tab Content Area */}
-                        <div className="min-h-[380px] bg-[#FBF8F1]">
-                            {detailTab === 'map' && (
-                                <div className="h-[420px]">
-                                    {speciesInfo.taxonomy?.taxon_id ? (
-                                        <SpeciesMap
-                                            taxonId={speciesInfo.taxonomy.taxon_id}
-                                            userLat={location?.lat}
-                                            userLng={location?.lng}
-                                            animalName={speciesName}
-                                            observations={observations}
-                                        />
-                                    ) : (
-                                        <div className="h-full flex items-center justify-center text-[#5A655E] font-mono-tech text-xs">
-                                            Range map unavailable — no iNaturalist taxon ID
-                                        </div>
-                                    )}
-                                </div>
-                            )}
-
-                            {detailTab === 'where' && (
-                                <WhereToSee
-                                    taxonId={
-                                        latestEntry?.taxonId ||
-                                        speciesInfo?.taxonomy?.taxon_id
-                                    }
-                                    userLat={location?.lat}
-                                    userLng={location?.lng}
-                                    staticHotspots={speciesInfo.hotspots || []}
-                                />
-                            )}
-
-                            {detailTab === 'taxonomy' && (
-                                <div className="p-6">
-                                    <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                                        <h3 className="font-editorial text-2xl text-[#162A20] flex items-center gap-2">
-                                            <Dna size={20} className="text-[#C84B31]" />
-                                            <span>Linnaean Scientific Classification</span>
-                                        </h3>
-                                        {speciesInfo.taxonomy?.taxon_id && (
-                                            <a
-                                                href={`https://www.inaturalist.org/taxa/${speciesInfo.taxonomy.taxon_id}`}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="tactile-btn px-3.5 py-1.5 rounded-full bg-[#F4DE9B] text-[#162A20] text-xs font-extrabold uppercase tracking-wider inline-flex items-center gap-1.5"
-                                            >
-                                                <span>View on iNaturalist</span>
-                                                <ExternalLink size={13} />
-                                            </a>
-                                        )}
-                                    </div>
-
-                                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
-                                        {(
-                                            [
-                                                ['Kingdom', speciesInfo.taxonomy?.kingdom],
-                                                ['Phylum', speciesInfo.taxonomy?.phylum],
-                                                ['Class', speciesInfo.taxonomy?.class],
-                                                ['Order', speciesInfo.taxonomy?.order],
-                                                ['Family', speciesInfo.taxonomy?.family],
-                                                ['Genus', speciesInfo.taxonomy?.genus],
-                                            ] as const
-                                        ).map(([rank, val]) =>
-                                            val ? (
-                                                <div
-                                                    key={rank}
-                                                    className="bg-[#F7F3E8] p-4 rounded-xl border-2 border-[#162A20] tactile-shadow-sm"
-                                                >
-                                                    <p className="font-mono-tech text-[10px] text-[#5A655E] uppercase font-extrabold tracking-widest">
-                                                        {rank}
-                                                    </p>
-                                                    <p
-                                                        className={`text-base font-extrabold text-[#162A20] mt-1 ${
-                                                            rank === 'Genus' ? 'italic' : ''
-                                                        }`}
-                                                    >
-                                                        {val}
-                                                    </p>
-                                                </div>
-                                            ) : null
-                                        )}
-                                    </div>
-                                </div>
-                            )}
-                        </div>
                     </div>
 
                     {/* ------------------------------------------------------------
-                        BACK FACE (STAGE 3): PERSONAL POLAROID WALL
+                        BACK FACE: PAGINATED POLAROID WALL (SAME FIXED PROPORTION)
                        ------------------------------------------------------------ */}
                     <div
-                        className={`card-flip-face card-flip-face-back col-start-1 row-start-1 bg-[#FBF8F1] rounded-3xl border-2 border-[#162A20] tactile-shadow-lg overflow-hidden flex flex-col ${
+                        className={`card-flip-face card-flip-face-back col-start-1 row-start-1 bg-[#FBF8F1] rounded-3xl border-2 border-[#162A20] tactile-shadow-lg overflow-hidden flex flex-col md:h-[470px] ${
                             !isFlipped ? 'pointer-events-none' : ''
                         }`}
                     >
                         {/* Reverse Card Header Strip */}
-                        <div className="bg-[#162A20] text-[#F4DE9B] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#162A20]">
+                        <div className="bg-[#162A20] text-[#F4DE9B] px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#162A20] shrink-0">
                             <div className="flex items-center gap-3">
                                 <img
                                     src={speciesIconUrl(speciesName)}
                                     alt={speciesName}
-                                    className="w-10 h-10 object-contain bg-[#FBF8F1] rounded-lg border border-[#F4DE9B] p-0.5"
+                                    className="w-9 h-9 object-contain bg-[#FBF8F1] rounded-lg border border-[#F4DE9B] p-0.5"
                                 />
                                 <div>
                                     <span className="font-mono-tech text-[10px] font-extrabold uppercase tracking-widest text-[#C84B31] block">
                                         REVERSE SIDE · PLATE #{plateNum}
                                     </span>
-                                    <h2 className="font-editorial text-2xl sm:text-3xl text-[#FBF8F1] leading-none">
+                                    <h2 className="font-editorial text-xl sm:text-2xl text-[#FBF8F1] leading-none">
                                         {speciesName} · Personal Polaroid Wall
                                     </h2>
                                 </div>
                             </div>
 
-                            <button
-                                onClick={() => setIsFlipped(false)}
-                                className="tactile-btn px-4 py-1.5 rounded-full bg-[#F4DE9B] text-[#162A20] text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
-                            >
-                                <RotateCw size={13} />
-                                <span>← Flip Back to Front</span>
-                            </button>
+                            <div className="flex items-center gap-2">
+                                <Link
+                                    href="/"
+                                    onClick={onClose}
+                                    className="tactile-btn px-3 py-1.5 rounded-full bg-[#C84B31] text-[#FBF8F1] text-[11px] font-extrabold uppercase tracking-wider flex items-center gap-1"
+                                >
+                                    <Camera size={12} />
+                                    <span>+ Log Sighting</span>
+                                </Link>
+                                <button
+                                    onClick={() => setIsFlipped(false)}
+                                    className="tactile-btn px-3.5 py-1.5 rounded-full bg-[#F4DE9B] text-[#162A20] text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
+                                >
+                                    <RotateCw size={13} />
+                                    <span>← Flip Back</span>
+                                </button>
+                            </div>
                         </div>
 
                         {/* 12-Month Seasonal Sightings Calendar Strip */}
-                        <div className="bg-[#F7F3E8] px-5 py-3.5 border-b-2 border-[#162A20] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="bg-[#F7F3E8] px-5 py-2 border-b-2 border-[#162A20] flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
                             <div className="flex items-center gap-2">
-                                <Calendar size={16} className="text-[#C84B31]" />
-                                <span className="font-mono-tech text-xs font-extrabold uppercase tracking-wider text-[#162A20]">
-                                    Seasonal Sightings Log ({allSpeciesEntries.length} Photo
+                                <Calendar size={14} className="text-[#C84B31]" />
+                                <span className="font-mono-tech text-[11px] font-extrabold uppercase tracking-wider text-[#162A20]">
+                                    Seasonal Sightings ({allSpeciesEntries.length} Photo
                                     {allSpeciesEntries.length === 1 ? '' : 's'})
                                 </span>
                             </div>
 
-                            <div className="grid grid-cols-12 gap-1 w-full sm:w-auto sm:min-w-[320px]">
+                            <div className="grid grid-cols-12 gap-1 w-full sm:w-auto sm:min-w-[300px]">
                                 {MONTHS.map((m, idx) => {
                                     const seenInMonth = activeMonths.has(idx);
                                     return (
@@ -563,7 +468,7 @@ export default function SpeciesCollectorCard({
                                                     ? 'Spotted in this month!'
                                                     : 'Not yet spotted in this month'
                                             }
-                                            className={`py-1 rounded text-center font-mono-tech text-[10px] font-extrabold border border-[#162A20] ${
+                                            className={`py-0.5 rounded text-center font-mono-tech text-[10px] font-extrabold border border-[#162A20] ${
                                                 seenInMonth
                                                     ? 'bg-[#C84B31] text-[#FBF8F1]'
                                                     : 'bg-[#EAE3D2] text-[#5A655E]'
@@ -576,137 +481,187 @@ export default function SpeciesCollectorCard({
                             </div>
                         </div>
 
-                        {/* Cork / Archival Linen Polaroid Wall Surface */}
-                        <div className="polaroid-wall-surface p-6 sm:p-8 flex-1 flex flex-col justify-center">
+                        {/* Paginated Cork / Linen Polaroid Wall Surface */}
+                        <div className="polaroid-wall-surface p-4 sm:p-5 flex-1 min-h-0 flex flex-col justify-between overflow-y-auto">
                             {allSpeciesEntries.length > 0 ? (
-                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                                    {allSpeciesEntries.map((entry, idx) => {
-                                        const stamp = formatLocationStamp(
-                                            entry.lat,
-                                            entry.lng,
-                                            parks
-                                        );
-                                        const tiltClass =
-                                            idx % 3 === 0
-                                                ? '-rotate-1'
-                                                : idx % 3 === 1
-                                                ? 'rotate-1'
-                                                : 'rotate-0';
-                                        return (
-                                            <div
-                                                key={entry.id || idx}
-                                                className={`relative bg-[#FBF8F1] p-3.5 pb-4 rounded-xl border-2 border-[#162A20] tactile-shadow-lg transition-transform hover:rotate-0 hover:scale-[1.02] ${tiltClass}`}
-                                            >
-                                                <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 w-20 h-5 bg-[#F4DE9B]/90 border border-[#162A20]/50 rotate-1 shadow-xs pointer-events-none" />
+                                <>
+                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center my-auto">
+                                        {pageEntries.map((entry, idx) => {
+                                            const globalIdx = pageStart + idx;
+                                            const stamp = formatLocationStamp(
+                                                entry.lat,
+                                                entry.lng,
+                                                parks
+                                            );
+                                            const tiltClass =
+                                                idx % 3 === 0
+                                                    ? '-rotate-1'
+                                                    : idx % 3 === 1
+                                                    ? 'rotate-1'
+                                                    : 'rotate-0';
+                                            return (
+                                                <div
+                                                    key={entry.id || globalIdx}
+                                                    className={`relative bg-[#FBF8F1] p-2.5 pb-3 rounded-xl border-2 border-[#162A20] tactile-shadow transition-transform hover:rotate-0 hover:scale-[1.02] ${tiltClass}`}
+                                                >
+                                                    <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-16 h-4 bg-[#F4DE9B]/90 border border-[#162A20]/50 rotate-1 shadow-xs pointer-events-none" />
 
-                                                <div className="aspect-square w-full bg-[#162A20] rounded-lg overflow-hidden border-2 border-[#162A20] relative">
-                                                    {entry.imageUrl ? (
-                                                        <img
-                                                            src={entry.imageUrl}
-                                                            alt={`${speciesName} observation`}
-                                                            className="w-full h-full object-cover"
-                                                        />
-                                                    ) : (
-                                                        <div className="w-full h-full flex flex-col items-center justify-center bg-[#F7F3E8] p-4">
+                                                    <div className="h-36 w-full bg-[#162A20] rounded-lg overflow-hidden border-2 border-[#162A20] relative">
+                                                        {entry.imageUrl ? (
                                                             <img
-                                                                src={speciesIconUrl(speciesName)}
-                                                                alt={speciesName}
-                                                                className="w-28 h-28 object-contain cutout-animal-art"
+                                                                src={entry.imageUrl}
+                                                                alt={`${speciesName} observation`}
+                                                                className="w-full h-full object-cover"
                                                             />
-                                                        </div>
-                                                    )}
-                                                    <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-[#162A20]/85 text-[#F4DE9B] font-mono-tech text-[9px] font-extrabold uppercase border border-[#F4DE9B]/40">
-                                                        #{idx + 1}
-                                                    </span>
-                                                </div>
-
-                                                <div className="mt-3 pt-2 border-t border-dashed border-[#162A20]/25 space-y-2">
-                                                    <div className="flex items-center justify-between gap-2">
-                                                        <span className="inline-block font-mono-tech text-[11px] font-extrabold uppercase tracking-wider text-[#C84B31] border-2 border-[#C84B31] px-2 py-0.5 rounded bg-[#C84B31]/10 -rotate-1 truncate">
-                                                            STAMP: {stamp}
+                                                        ) : (
+                                                            <div className="w-full h-full flex flex-col items-center justify-center bg-[#F7F3E8] p-3">
+                                                                <img
+                                                                    src={speciesIconUrl(speciesName)}
+                                                                    alt={speciesName}
+                                                                    className="w-24 h-24 object-contain cutout-animal-art"
+                                                                />
+                                                            </div>
+                                                        )}
+                                                        <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-[#162A20]/85 text-[#F4DE9B] font-mono-tech text-[9px] font-extrabold uppercase border border-[#F4DE9B]/40">
+                                                            #{globalIdx + 1}
                                                         </span>
-                                                        {entry.verified && (
-                                                            <span className="font-mono-tech text-[10px] font-extrabold text-[#234733] flex items-center gap-0.5 shrink-0">
-                                                                <CheckCircle size={12} />
-                                                                <span>ID</span>
+                                                    </div>
+
+                                                    <div className="mt-2 pt-1.5 border-t border-dashed border-[#162A20]/25 space-y-1">
+                                                        <div className="flex items-center justify-between gap-1.5">
+                                                            <span className="inline-block font-mono-tech text-[10px] font-extrabold uppercase tracking-wider text-[#C84B31] border border-[#C84B31] px-1.5 py-0.5 rounded bg-[#C84B31]/10 truncate">
+                                                                {stamp}
                                                             </span>
-                                                        )}
-                                                    </div>
+                                                            {entry.verified && (
+                                                                <span className="font-mono-tech text-[9px] font-extrabold text-[#234733] flex items-center gap-0.5 shrink-0">
+                                                                    <CheckCircle size={11} />
+                                                                    <span>ID</span>
+                                                                </span>
+                                                            )}
+                                                        </div>
 
-                                                    <div className="flex items-center justify-between text-[11px] font-mono-tech text-[#5A655E]">
-                                                        <span>
-                                                            {new Date(
-                                                                entry.timestamp
-                                                            ).toLocaleDateString(undefined, {
-                                                                month: 'short',
-                                                                day: 'numeric',
-                                                                year: 'numeric',
-                                                            })}
-                                                        </span>
-                                                        {entry.lat && entry.lng && (
-                                                            <Link
-                                                                href="/map"
-                                                                onClick={onClose}
-                                                                className="font-extrabold text-[#162A20] hover:text-[#C84B31] underline flex items-center gap-0.5"
-                                                            >
-                                                                <MapPin size={11} />
-                                                                <span>Pin →</span>
-                                                            </Link>
-                                                        )}
+                                                        <div className="flex items-center justify-between text-[10px] font-mono-tech text-[#5A655E]">
+                                                            <span>
+                                                                {new Date(
+                                                                    entry.timestamp
+                                                                ).toLocaleDateString(undefined, {
+                                                                    month: 'short',
+                                                                    day: 'numeric',
+                                                                    year: 'numeric',
+                                                                })}
+                                                            </span>
+                                                            {entry.lat && entry.lng && (
+                                                                <Link
+                                                                    href="/map"
+                                                                    onClick={onClose}
+                                                                    className="font-extrabold text-[#162A20] hover:text-[#C84B31] underline flex items-center gap-0.5"
+                                                                >
+                                                                    <MapPin size={10} />
+                                                                    <span>Pin →</span>
+                                                                </Link>
+                                                            )}
+                                                        </div>
                                                     </div>
                                                 </div>
-                                            </div>
-                                        );
-                                    })}
+                                            );
+                                        })}
+                                    </div>
 
-                                    <Link
-                                        href="/"
-                                        onClick={onClose}
-                                        className="border-2 border-dashed border-[#162A20]/60 rounded-xl p-6 flex flex-col items-center justify-center text-center bg-[#FBF8F1]/50 hover:bg-[#FBF8F1] transition-colors min-h-[260px] group"
-                                    >
-                                        <div className="w-12 h-12 rounded-full bg-[#F4DE9B] border-2 border-[#162A20] tactile-shadow-sm flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
-                                            <Camera size={22} className="text-[#162A20]" />
-                                        </div>
-                                        <p className="font-editorial text-2xl text-[#162A20]">
-                                            Log Another Sighting
-                                        </p>
-                                        <p className="text-xs font-mono-tech text-[#5A655E] mt-1">
-                                            Stamp a new park or season on your wall →
-                                        </p>
-                                    </Link>
-                                </div>
+                                    {/* Polaroid Pagination Bar */}
+                                    <div className="mt-2 pt-2 border-t border-[#162A20]/15 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                                        <span className="font-mono-tech text-[10px] font-bold text-[#5A655E]">
+                                            Showing {pageStart + 1}–
+                                            {Math.min(
+                                                pageStart + pageEntries.length,
+                                                allSpeciesEntries.length
+                                            )}{' '}
+                                            of {allSpeciesEntries.length} sightings
+                                        </span>
+
+                                        {totalPages > 1 && (
+                                            <div className="flex items-center gap-2">
+                                                <button
+                                                    onClick={() =>
+                                                        setPolaroidPage((p) => Math.max(0, p - 1))
+                                                    }
+                                                    disabled={safePage === 0}
+                                                    className="px-2.5 py-1 rounded-full bg-[#FBF8F1] border border-[#162A20] text-[10px] font-mono-tech font-extrabold text-[#162A20] hover:bg-[#F4DE9B] disabled:opacity-40 flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed"
+                                                >
+                                                    <ChevronLeft size={12} />
+                                                    <span>Prev</span>
+                                                </button>
+
+                                                <div className="flex items-center gap-1">
+                                                    {Array.from({ length: totalPages }).map(
+                                                        (_, pIdx) => (
+                                                            <button
+                                                                key={pIdx}
+                                                                onClick={() =>
+                                                                    setPolaroidPage(pIdx)
+                                                                }
+                                                                aria-label={`Page ${pIdx + 1}`}
+                                                                className={`w-2.5 h-2.5 rounded-full border border-[#162A20] transition-colors cursor-pointer ${
+                                                                    pIdx === safePage
+                                                                        ? 'bg-[#C84B31]'
+                                                                        : 'bg-[#FBF8F1] hover:bg-[#F4DE9B]'
+                                                                }`}
+                                                            />
+                                                        )
+                                                    )}
+                                                </div>
+
+                                                <span className="font-mono-tech text-[10px] font-extrabold text-[#162A20]">
+                                                    {safePage + 1}/{totalPages}
+                                                </span>
+
+                                                <button
+                                                    onClick={() =>
+                                                        setPolaroidPage((p) =>
+                                                            Math.min(totalPages - 1, p + 1)
+                                                        )
+                                                    }
+                                                    disabled={safePage >= totalPages - 1}
+                                                    className="px-2.5 py-1 rounded-full bg-[#FBF8F1] border border-[#162A20] text-[10px] font-mono-tech font-extrabold text-[#162A20] hover:bg-[#F4DE9B] disabled:opacity-40 flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed"
+                                                >
+                                                    <span>Next</span>
+                                                    <ChevronRight size={12} />
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
+                                </>
                             ) : (
-                                <div className="max-w-md mx-auto bg-[#FBF8F1] rounded-2xl border-2 border-dashed border-[#162A20] p-8 text-center space-y-4">
+                                <div className="max-w-md mx-auto my-auto bg-[#FBF8F1] rounded-2xl border-2 border-dashed border-[#162A20] p-6 text-center space-y-3">
                                     <img
                                         src="/mascot/pika-nap.png"
                                         alt="Sleeping Pika"
-                                        className="w-24 h-24 mx-auto object-contain"
+                                        className="w-20 h-20 mx-auto object-contain"
                                     />
-                                    <h3 className="font-editorial text-3xl text-[#162A20]">
+                                    <h3 className="font-editorial text-2xl sm:text-3xl text-[#162A20]">
                                         No Polaroids Pinned Yet
                                     </h3>
-                                    <p className="text-xs sm:text-sm text-[#5A655E] font-medium">
+                                    <p className="text-xs text-[#5A655E] font-medium">
                                         You haven&apos;t photographed a{' '}
                                         <span className="font-extrabold text-[#162A20]">
                                             {speciesName}
                                         </span>{' '}
-                                        in the wild yet. Spot one to ink Plate #{plateNum} and pin
-                                        your first park-stamped Polaroid here!
+                                        yet. Spot one to ink Plate #{plateNum} and pin your
+                                        first Polaroid here!
                                     </p>
-                                    <div className="flex flex-col sm:flex-row gap-2.5 justify-center pt-2">
+                                    <div className="flex flex-col sm:flex-row gap-2 justify-center pt-1">
                                         <Link
                                             href="/"
                                             onClick={onClose}
-                                            className="tactile-btn px-5 py-2.5 rounded-full bg-[#C84B31] text-[#FBF8F1] text-xs font-extrabold uppercase tracking-wider"
+                                            className="tactile-btn px-4 py-2 rounded-full bg-[#C84B31] text-[#FBF8F1] text-xs font-extrabold uppercase tracking-wider"
                                         >
                                             📷 Upload Sighting
                                         </Link>
                                         <button
                                             onClick={() => {
                                                 setIsFlipped(false);
-                                                setDetailTab('where');
+                                                setOpenDrawerTab('where');
                                             }}
-                                            className="tactile-btn px-5 py-2.5 rounded-full bg-[#F4DE9B] text-[#162A20] text-xs font-extrabold uppercase tracking-wider cursor-pointer"
+                                            className="tactile-btn px-4 py-2 rounded-full bg-[#F4DE9B] text-[#162A20] text-xs font-extrabold uppercase tracking-wider cursor-pointer"
                                         >
                                             📍 See Where to Spot
                                         </button>
@@ -716,6 +671,148 @@ export default function SpeciesCollectorCard({
                         </div>
                     </div>
                 </div>
+            </div>
+
+            {/* ============================================================
+                DETACHED COLLAPSIBLE FIELD REFERENCE DRAWER (NEVER CHANGES CARD SIZE)
+               ============================================================ */}
+            <div className="bg-[#FBF8F1] rounded-2xl border-2 border-[#162A20] tactile-shadow overflow-hidden">
+                <div
+                    className={`px-4 py-2.5 bg-[#F7F3E8] flex flex-wrap items-center justify-between gap-2 ${
+                        openDrawerTab ? 'border-b-2 border-[#162A20]' : ''
+                    }`}
+                >
+                    <div className="flex flex-wrap items-center gap-2 flex-1">
+                        <span className="font-mono-tech text-[10px] font-extrabold uppercase tracking-widest text-[#5A655E] mr-1 hidden sm:inline">
+                            Field Guide:
+                        </span>
+                        <button
+                            onClick={() => toggleDrawerTab('map')}
+                            className={`py-1.5 px-3.5 rounded-full font-extrabold text-xs uppercase tracking-wider flex items-center gap-1.5 border-2 border-[#162A20] transition-all cursor-pointer ${
+                                openDrawerTab === 'map'
+                                    ? 'bg-[#162A20] text-[#F4DE9B] tactile-shadow-sm'
+                                    : 'bg-[#FBF8F1] text-[#162A20] hover:bg-[#F4DE9B]'
+                            }`}
+                        >
+                            <Globe size={14} />
+                            <span>Range Map</span>
+                        </button>
+                        <button
+                            onClick={() => toggleDrawerTab('where')}
+                            className={`py-1.5 px-3.5 rounded-full font-extrabold text-xs uppercase tracking-wider flex items-center gap-1.5 border-2 border-[#162A20] transition-all cursor-pointer ${
+                                openDrawerTab === 'where'
+                                    ? 'bg-[#C84B31] text-[#FBF8F1] tactile-shadow-sm'
+                                    : 'bg-[#FBF8F1] text-[#162A20] hover:bg-[#F4DE9B]'
+                            }`}
+                        >
+                            <MapPin size={14} />
+                            <span>Where to See</span>
+                        </button>
+                        <button
+                            onClick={() => toggleDrawerTab('taxonomy')}
+                            className={`py-1.5 px-3.5 rounded-full font-extrabold text-xs uppercase tracking-wider flex items-center gap-1.5 border-2 border-[#162A20] transition-all cursor-pointer ${
+                                openDrawerTab === 'taxonomy'
+                                    ? 'bg-[#234733] text-[#F4DE9B] tactile-shadow-sm'
+                                    : 'bg-[#FBF8F1] text-[#162A20] hover:bg-[#F4DE9B]'
+                            }`}
+                        >
+                            <Dna size={14} />
+                            <span>Taxonomy</span>
+                        </button>
+                    </div>
+
+                    <button
+                        onClick={() =>
+                            setOpenDrawerTab((prev) => (prev ? null : initialTab || 'where'))
+                        }
+                        className="px-2.5 py-1 rounded-full border border-[#162A20]/40 bg-[#FBF8F1] hover:bg-[#F4DE9B] text-[#162A20] font-mono-tech text-[10px] font-bold uppercase flex items-center gap-1 cursor-pointer"
+                    >
+                        <span>{openDrawerTab ? 'Hide' : 'Expand'}</span>
+                        {openDrawerTab ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+                    </button>
+                </div>
+
+                {openDrawerTab === 'map' && (
+                    <div className="h-[360px] bg-[#FBF8F1]">
+                        {speciesInfo.taxonomy?.taxon_id ? (
+                            <SpeciesMap
+                                taxonId={speciesInfo.taxonomy.taxon_id}
+                                userLat={location?.lat}
+                                userLng={location?.lng}
+                                animalName={speciesName}
+                                observations={observations}
+                            />
+                        ) : (
+                            <div className="h-full flex items-center justify-center text-[#5A655E] font-mono-tech text-xs">
+                                Range map unavailable — no iNaturalist taxon ID
+                            </div>
+                        )}
+                    </div>
+                )}
+
+                {openDrawerTab === 'where' && (
+                    <WhereToSee
+                        taxonId={
+                            latestEntry?.taxonId || speciesInfo?.taxonomy?.taxon_id
+                        }
+                        userLat={location?.lat}
+                        userLng={location?.lng}
+                        staticHotspots={speciesInfo.hotspots || []}
+                    />
+                )}
+
+                {openDrawerTab === 'taxonomy' && (
+                    <div className="p-5 sm:p-6 bg-[#FBF8F1]">
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <h3 className="font-editorial text-2xl text-[#162A20] flex items-center gap-2">
+                                <Dna size={20} className="text-[#C84B31]" />
+                                <span>Linnaean Scientific Classification</span>
+                            </h3>
+                            {speciesInfo.taxonomy?.taxon_id && (
+                                <a
+                                    href={`https://www.inaturalist.org/taxa/${speciesInfo.taxonomy.taxon_id}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="tactile-btn px-3.5 py-1.5 rounded-full bg-[#F4DE9B] text-[#162A20] text-xs font-extrabold uppercase tracking-wider inline-flex items-center gap-1.5"
+                                >
+                                    <span>View on iNaturalist</span>
+                                    <ExternalLink size={13} />
+                                </a>
+                            )}
+                        </div>
+
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+                            {(
+                                [
+                                    ['Kingdom', speciesInfo.taxonomy?.kingdom],
+                                    ['Phylum', speciesInfo.taxonomy?.phylum],
+                                    ['Class', speciesInfo.taxonomy?.class],
+                                    ['Order', speciesInfo.taxonomy?.order],
+                                    ['Family', speciesInfo.taxonomy?.family],
+                                    ['Genus', speciesInfo.taxonomy?.genus],
+                                ] as const
+                            ).map(([rank, val]) =>
+                                val ? (
+                                    <div
+                                        key={rank}
+                                        className="bg-[#F7F3E8] p-3.5 rounded-xl border-2 border-[#162A20] tactile-shadow-sm"
+                                    >
+                                        <p className="font-mono-tech text-[10px] text-[#5A655E] uppercase font-extrabold tracking-widest">
+                                            {rank}
+                                        </p>
+                                        <p
+                                            className={`text-base font-extrabold text-[#162A20] mt-1 ${
+                                                rank === 'Genus' ? 'italic' : ''
+                                            }`}
+                                        >
+                                            {val}
+                                        </p>
+                                    </div>
+                                ) : null
+                            )}
+                        </div>
+                    </div>
+                )}
             </div>
         </div>
     );

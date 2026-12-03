@@ -92,40 +92,35 @@ export const ECOSYSTEMS: Record<EcosystemId, EcosystemMeta> = {
 export const ECOSYSTEM_LIST: EcosystemMeta[] = Object.values(ECOSYSTEMS);
 
 /**
- * Deterministically assigns a primary and optional secondary ecosystem to a species
- * based on its name, description, hotspots, and taxonomy.
+ * Returns the primary ecosystem for a species, preferring the authoritative `ecosystem`
+ * field from species_config.json and falling back to safe keyword classification.
  */
-export function getSpeciesEcosystem(species?: SpeciesInfo | { name: string; description?: string; hotspots?: string[]; taxonomy?: any }): EcosystemMeta {
+export function getSpeciesEcosystem(
+    species?:
+        | SpeciesInfo
+        | {
+              name: string;
+              ecosystem?: string;
+              ecosystems?: string[];
+              description?: string;
+              hotspots?: string[];
+              taxonomy?: any;
+          }
+): EcosystemMeta {
     if (!species) return ECOSYSTEMS.forest;
 
-    const text = `${species.name} ${species.description || ''} ${(species.hotspots || []).join(' ')} ${species.taxonomy?.class || ''} ${species.taxonomy?.family || ''}`.toLowerCase();
+    if (species.ecosystem && species.ecosystem in ECOSYSTEMS) {
+        return ECOSYSTEMS[species.ecosystem as EcosystemId];
+    }
+
+    const sanitizedDesc = (species.description || '').replace(/\beast coast\b/gi, '');
+    const text = `${species.name} ${sanitizedDesc} ${(species.hotspots || []).join(' ')} ${species.taxonomy?.class || ''} ${species.taxonomy?.family || ''}`.toLowerCase();
 
     // 1. Coastal & Marine keywords
     if (
-        text.includes('seal') ||
-        text.includes('sea lion') ||
-        text.includes('whale') ||
-        text.includes('dolphin') ||
-        text.includes('orca') ||
-        text.includes('walrus') ||
-        text.includes('puffin') ||
-        text.includes('pelican') ||
-        text.includes('gull') ||
-        text.includes('tern') ||
-        text.includes('albatross') ||
-        text.includes('cormorant') ||
-        text.includes('crab') ||
-        text.includes('lobster') ||
-        text.includes('sea otter') ||
-        text.includes('sea turtle') ||
-        text.includes('manatee') ||
-        text.includes('shark') ||
-        text.includes('ocean') ||
-        text.includes('coast') ||
-        text.includes('marine') ||
-        text.includes('channel islands') ||
-        text.includes('biscayne') ||
-        text.includes('kenai fjords')
+        /\b(seal|sea lion|whale|dolphin|orca|walrus|puffin|pelican|gull|tern|albatross|cormorant|sea otter|sea turtle|manatee|shark|ocean|coastal|marine|channel islands|biscayne|kenai fjords)\b/.test(
+            text
+        )
     ) {
         return ECOSYSTEMS.coastal;
     }
@@ -264,6 +259,38 @@ export function getSpeciesEcosystem(species?: SpeciesInfo | { name: string; desc
 
     // Default: Temperate Forest
     return ECOSYSTEMS.forest;
+}
+
+/**
+ * Returns all ecosystems a species inhabits (1-3 habitats, primary first).
+ */
+export function getSpeciesEcosystems(
+    species?:
+        | SpeciesInfo
+        | {
+              name: string;
+              ecosystem?: string;
+              ecosystems?: string[];
+              description?: string;
+              hotspots?: string[];
+              taxonomy?: any;
+          }
+): EcosystemMeta[] {
+    if (!species) return [ECOSYSTEMS.forest];
+    const primary = getSpeciesEcosystem(species);
+    const out: EcosystemMeta[] = [primary];
+    const seen = new Set<EcosystemId>([primary.id]);
+
+    for (const rawId of species.ecosystems || []) {
+        if (rawId in ECOSYSTEMS) {
+            const id = rawId as EcosystemId;
+            if (!seen.has(id)) {
+                seen.add(id);
+                out.push(ECOSYSTEMS[id]);
+            }
+        }
+    }
+    return out;
 }
 
 export interface ParkRecord {

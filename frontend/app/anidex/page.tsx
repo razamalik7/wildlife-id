@@ -15,7 +15,10 @@ import {
 import {
     ECOSYSTEM_LIST,
     EcosystemId,
+    NORTH_AMERICA_REGIONS,
+    ParkRecord,
     getSpeciesEcosystem,
+    getSpeciesEcosystems,
     findStateCodeByNameOrCode,
     speciesMatchesPlace,
 } from '@/lib/ecosystems';
@@ -41,10 +44,18 @@ function AnidexContent() {
     const [placeFilter, setPlaceFilter] = useState<{
         label: string;
         stateCode?: string;
+        lat?: number;
+        lng?: number;
     } | null>(null);
+    const [parks, setParks] = useState<ParkRecord[]>([]);
+    const [placeSpeciesMap, setPlaceSpeciesMap] = useState<Record<
+        string,
+        { spotability: string; count: number; peakMonths: string }
+    > | null>(null);
+    const [placeLoading, setPlaceLoading] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
 
-    // Stage 2 / Stage 3 In-Place Expanding + 3D Flipping Card Modal State
+    // Collector Card Modal State
     const [expandedSpecies, setExpandedSpecies] = useState<{
         species: SpeciesInfo;
         plateNum: string;
@@ -52,24 +63,49 @@ function AnidexContent() {
     } | null>(null);
 
     useEffect(() => {
+        fetch('/parks.json')
+            .then((r) => r.json())
+            .then((data: ParkRecord[]) => setParks(data))
+            .catch(() => {});
+    }, []);
+
+    useEffect(() => {
         const parkParam = searchParams.get('park');
         const stateParam = searchParams.get('state');
         const regionParam = searchParams.get('region');
         const ecoParam = searchParams.get('ecosystem') as EcosystemId | null;
+        const latParam = searchParams.get('lat');
+        const lngParam = searchParams.get('lng');
+        const parsedLat = latParam ? Number(latParam) : undefined;
+        const parsedLng = lngParam ? Number(lngParam) : undefined;
+        const hasCoords =
+            parsedLat !== undefined &&
+            parsedLng !== undefined &&
+            !Number.isNaN(parsedLat) &&
+            !Number.isNaN(parsedLng);
 
         if (parkParam) {
-            setPlaceFilter({ label: parkParam, stateCode: stateParam || undefined });
+            setPlaceFilter({
+                label: parkParam,
+                stateCode: stateParam || undefined,
+                lat: hasCoords ? parsedLat : undefined,
+                lng: hasCoords ? parsedLng : undefined,
+            });
         } else if (regionParam) {
             const matchedState = findStateCodeByNameOrCode(stateParam || regionParam);
             setPlaceFilter({
                 label: regionParam,
                 stateCode: matchedState?.code || stateParam || undefined,
+                lat: hasCoords ? parsedLat : matchedState?.lat,
+                lng: hasCoords ? parsedLng : matchedState?.lng,
             });
         } else if (stateParam) {
             const matchedState = findStateCodeByNameOrCode(stateParam);
             setPlaceFilter({
                 label: matchedState ? `${matchedState.name} (${matchedState.code})` : stateParam,
                 stateCode: matchedState?.code || stateParam,
+                lat: hasCoords ? parsedLat : matchedState?.lat,
+                lng: hasCoords ? parsedLng : matchedState?.lng,
             });
         }
 
@@ -77,6 +113,84 @@ function AnidexContent() {
             setEcosystemFilter(ecoParam);
         }
     }, [searchParams]);
+
+    // Resolve coordinates if URL specified a park/region without lat/lng
+    useEffect(() => {
+        if (!placeFilter || (placeFilter.lat !== undefined && placeFilter.lng !== undefined)) {
+            return;
+        }
+        const labelLower = placeFilter.label.toLowerCase();
+        const cleanLabel = labelLower.replace(/\b(national park|np|state park|sp)\b/g, '').trim();
+        const matchedPark = parks.find(
+            (p) =>
+                p.name.toLowerCase() === labelLower ||
+                (cleanLabel.length > 2 && p.name.toLowerCase().includes(cleanLabel))
+        );
+        if (matchedPark) {
+            setPlaceFilter((prev) =>
+                prev
+                    ? {
+                          ...prev,
+                          lat: matchedPark.lat,
+                          lng: matchedPark.lng,
+                          stateCode: prev.stateCode || matchedPark.state,
+                      }
+                    : prev
+            );
+            return;
+        }
+        const regionMatch = NORTH_AMERICA_REGIONS.find(
+            (r) =>
+                r.code.toLowerCase() === (placeFilter.stateCode || '').toLowerCase() ||
+                labelLower.includes(r.name.toLowerCase())
+        );
+        if (regionMatch) {
+            setPlaceFilter((prev) =>
+                prev ? { ...prev, lat: regionMatch.lat, lng: regionMatch.lng } : prev
+            );
+        }
+    }, [placeFilter, parks]);
+
+    // Fetch empirical GeoAtlas checklist whenever placeFilter has coordinates
+    useEffect(() => {
+        if (!placeFilter || placeFilter.lat === undefined || placeFilter.lng === undefined) {
+            setPlaceSpeciesMap(null);
+            setPlaceLoading(false);
+            return;
+        }
+        let cancelled = false;
+        setPlaceLoading(true);
+        const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
+        fetch(
+            `${API_BASE}/parks/checklist?lat=${placeFilter.lat}&lng=${placeFilter.lng}&month=0`
+        )
+            .then((r) => r.json())
+            .then((data) => {
+                if (cancelled) return;
+                const map: Record<
+                    string,
+                    { spotability: string; count: number; peakMonths: string }
+                > = {};
+                for (const item of data.species || []) {
+                    map[item.name] = {
+                        spotability: item.spotability,
+                        count: item.count,
+                        peakMonths: item.peakMonths,
+                    };
+                }
+                setPlaceSpeciesMap(Object.keys(map).length > 0 ? map : null);
+                setPlaceLoading(false);
+            })
+            .catch(() => {
+                if (!cancelled) {
+                    setPlaceSpeciesMap(null);
+                    setPlaceLoading(false);
+                }
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [placeFilter?.lat, placeFilter?.lng, placeFilter?.label]);
 
     // Close modal on Escape key
     useEffect(() => {
@@ -98,14 +212,24 @@ function AnidexContent() {
             list = list.filter((s) => s.taxonomy?.class === classFilter);
         }
         if (ecosystemFilter !== 'All') {
-            list = list.filter(
-                (s) => getSpeciesEcosystem(s).id === ecosystemFilter
+            list = list.filter((s) =>
+                getSpeciesEcosystems(s).some((e) => e.id === ecosystemFilter)
             );
         }
         if (placeFilter) {
-            list = list.filter((s) =>
-                speciesMatchesPlace(s, placeFilter.label, placeFilter.stateCode)
-            );
+            if (placeSpeciesMap) {
+                list = list
+                    .filter((s) => Boolean(placeSpeciesMap[s.name]))
+                    .sort(
+                        (a, b) =>
+                            (placeSpeciesMap[b.name]?.count || 0) -
+                            (placeSpeciesMap[a.name]?.count || 0)
+                    );
+            } else if (!placeLoading) {
+                list = list.filter((s) =>
+                    speciesMatchesPlace(s, placeFilter.label, placeFilter.stateCode)
+                );
+            }
         }
         if (searchQuery.trim()) {
             const q = searchQuery.trim().toLowerCase();
@@ -123,6 +247,15 @@ function AnidexContent() {
     const filteredList = getFilteredList();
     const observedCount = filteredList.filter((s) => isUnlocked(s.name)).length;
     const totalUnlockedAll = sortedAll.filter((s) => isUnlocked(s.name)).length;
+
+    const parkSuggestions =
+        searchQuery.trim().length >= 3 && !placeFilter
+            ? parks
+                  .filter((p) =>
+                      p.name.toLowerCase().includes(searchQuery.trim().toLowerCase())
+                  )
+                  .slice(0, 3)
+            : [];
 
     return (
         <main className="min-h-screen bg-[#EAE3D2] text-[#162A20] pb-28">
@@ -195,6 +328,32 @@ function AnidexContent() {
                             </div>
                         </div>
                     </div>
+
+                    {/* Instant Park Filter Suggestions when typing a park name */}
+                    {parkSuggestions.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                            <span className="font-mono-tech text-[10px] font-extrabold uppercase tracking-wider text-[#5A655E]">
+                                Filter by Park Fauna:
+                            </span>
+                            {parkSuggestions.map((p) => (
+                                <button
+                                    key={p.id}
+                                    onClick={() => {
+                                        setPlaceFilter({
+                                            label: p.name,
+                                            stateCode: p.state,
+                                            lat: p.lat,
+                                            lng: p.lng,
+                                        });
+                                        setSearchQuery('');
+                                    }}
+                                    className="px-3 py-1 rounded-full bg-[#F4DE9B] hover:bg-[#E8B84B] border-2 border-[#162A20] text-xs font-extrabold text-[#162A20] tactile-shadow-sm flex items-center gap-1.5 cursor-pointer"
+                                >
+                                    <span>🏞️ {p.name} ({p.state}) →</span>
+                                </button>
+                            ))}
+                        </div>
+                    )}
 
                     {/* 100-Species Barcode Tick Matrix */}
                     {sortedAll.length > 0 && (
@@ -302,7 +461,7 @@ function AnidexContent() {
                 </div>
 
                 {/* ============================================================
-                    STAGE 1: UNIFORM COLLECTOR DECK GRID (CLICK -> EXPAND & 3D FLIP)
+                    UNIFORM COLLECTOR DECK GRID (CLICK -> EXPAND & 3D FLIP)
                    ============================================================ */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-4 gap-y-7 pt-3">
                     {filteredList.map((species) => {
@@ -313,6 +472,7 @@ function AnidexContent() {
                             sortedAll.findIndex((s) => s.name === species.name) + 1
                         ).padStart(3, '0');
                         const eco = getSpeciesEcosystem(species);
+                        const placeSpot = placeFilter ? placeSpeciesMap?.[species.name] : undefined;
                         const primaryHotspot =
                             species.hotspots && species.hotspots.length > 0
                                 ? species.hotspots[0]
@@ -348,6 +508,11 @@ function AnidexContent() {
                                     <div className="px-3 pb-1.5 flex items-center justify-between text-[10px] font-mono-tech font-extrabold">
                                         <span className="text-[#162A20]">#{plateNum}</span>
                                         <div className="flex items-center gap-1">
+                                            {placeSpot && (
+                                                <span className="px-1.5 py-0.5 rounded bg-[#234733] text-[#F4DE9B] text-[8px] uppercase">
+                                                    {placeSpot.spotability}
+                                                </span>
+                                            )}
                                             {species.category === 'Introduced' && (
                                                 <span className="px-1.5 py-0.5 rounded bg-[#C84B31] text-[#FBF8F1] text-[8px] uppercase">
                                                     INVASIVE
@@ -438,9 +603,16 @@ function AnidexContent() {
                             >
                                 <div className="px-3 pb-1.5 flex items-center justify-between text-[10px] font-mono-tech font-bold text-[#5A655E]">
                                     <span>#{plateNum}</span>
-                                    <span className="px-1.5 py-0.5 rounded bg-[#EAE3D2] border border-[#162A20]/40 text-[9px] uppercase tracking-wider text-[#162A20]">
-                                        UN-INKED
-                                    </span>
+                                    <div className="flex items-center gap-1">
+                                        {placeSpot && (
+                                            <span className="px-1.5 py-0.5 rounded bg-[#234733] text-[#F4DE9B] text-[8px] font-extrabold uppercase">
+                                                {placeSpot.spotability}
+                                            </span>
+                                        )}
+                                        <span className="px-1.5 py-0.5 rounded bg-[#EAE3D2] border border-[#162A20]/40 text-[9px] uppercase tracking-wider text-[#162A20]">
+                                            UN-INKED
+                                        </span>
+                                    </div>
                                 </div>
 
                                 <div className="relative mx-2.5 h-32 rounded-xl border border-dashed border-[#162A20]/40 bg-[#EAE3D2]/60 flex items-center justify-center p-2 overflow-hidden">
