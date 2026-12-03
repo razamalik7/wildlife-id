@@ -107,6 +107,51 @@ export default function SpotInkBackdrop({
         );
     }
 
+    if (ecosystemId === 'taiga') {
+        return (
+            <svg viewBox="0 0 300 200" preserveAspectRatio="none" className={className}>
+                <rect width="300" height="200" fill="#DFE9E4" />
+                <circle cx="88" cy="64" r={variant === 'cover' ? 50 : 42} fill="#E8B84B" />
+                <circle cx="88" cy="64" r={variant === 'cover' ? 62 : 52} fill="none" stroke="#184A3E" strokeWidth="1.5" strokeDasharray="4 4" opacity="0.55" />
+                <polygon points="0,164 46,96 92,164" fill="#246252" />
+                <polygon points="62,166 118,80 174,166" fill="#184A3E" />
+                <polygon points="145,166 202,90 258,166" fill="#246252" opacity="0.9" />
+                <polygon points="222,166 266,102 300,158 300,166" fill="#184A3E" />
+                <path d="M0 156 Q150 132 300 158 L300 200 L0 200 Z" fill="#162A20" />
+                <path d="M0 180 Q150 158 300 182" fill="none" stroke="#E8B84B" strokeWidth="1.5" strokeDasharray="5 4" opacity="0.7" />
+            </svg>
+        );
+    }
+
+    if (ecosystemId === 'tundra') {
+        return (
+            <svg viewBox="0 0 300 200" preserveAspectRatio="none" className={className}>
+                <rect width="300" height="200" fill="#E4EEF2" />
+                <circle cx="150" cy="66" r={variant === 'cover' ? 52 : 42} fill="#F4DE9B" />
+                <circle cx="150" cy="66" r={variant === 'cover' ? 66 : 54} fill="none" stroke="#46687A" strokeWidth="1.5" strokeDasharray="4 4" opacity="0.65" />
+                <polygon points="0,166 85,100 175,166" fill="#46687A" />
+                <polygon points="85,100 124,166 175,166" fill="#235365" opacity="0.7" />
+                <polygon points="135,170 230,92 300,164 300,170" fill="#557D91" />
+                <path d="M0 158 Q150 144 300 160 L300 200 L0 200 Z" fill="#162A20" />
+                <path d="M0 178 Q150 164 300 180" fill="none" stroke="#FBF8F1" strokeWidth="2" opacity="0.7" />
+            </svg>
+        );
+    }
+
+    if (ecosystemId === 'rainforest') {
+        return (
+            <svg viewBox="0 0 300 200" preserveAspectRatio="none" className={className}>
+                <rect width="300" height="200" fill="#DCEEE4" />
+                <circle cx="212" cy="64" r={variant === 'cover' ? 50 : 42} fill="#C84B31" opacity="0.9" />
+                <circle cx="212" cy="64" r={variant === 'cover' ? 64 : 52} fill="none" stroke="#E8B84B" strokeWidth="2" strokeDasharray="5 4" />
+                <path d="M0 138 Q65 92 140 128 Q220 84 300 132 L300 200 L0 200 Z" fill="#1E7A50" />
+                <path d="M0 154 Q95 118 190 148 Q250 124 300 152 L300 200 L0 200 Z" fill="#135E3D" />
+                <path d="M0 170 Q150 146 300 170 L300 200 L0 200 Z" fill="#162A20" />
+                <path d="M0 184 Q150 162 300 186" fill="none" stroke="#E8B84B" strokeWidth="1.5" strokeDasharray="5 4" opacity="0.7" />
+            </svg>
+        );
+    }
+
     // Default: Temperate Forest ('forest')
     return (
         <svg viewBox="0 0 300 200" preserveAspectRatio="none" className={className}>

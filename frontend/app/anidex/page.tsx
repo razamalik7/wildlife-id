@@ -6,6 +6,7 @@ import { useApp, SpeciesInfo } from '@/lib/AppContext';
 import AppHeader from '@/components/AppHeader';
 import SpotInkBackdrop from '@/components/SpotInkBackdrop';
 import SpeciesCollectorCard from '@/components/SpeciesCollectorCard';
+import { BiomeIcon, BiomeIconBadge, ClassIcon } from '@/components/FieldIcons';
 import { Search, Compass, X, MapPin } from 'lucide-react';
 import {
     speciesIconUrl,
@@ -25,12 +26,12 @@ import {
 
 const CLASSES = [
     { id: 'All', label: 'All Classes' },
-    { id: 'Mammalia', label: '🦌 Mammals' },
-    { id: 'Aves', label: '🦅 Birds' },
-    { id: 'Reptilia', label: '🦎 Reptiles' },
-    { id: 'Amphibia', label: '🐸 Amphibians' },
-    { id: 'Insecta', label: '🦋 Insects' },
-    { id: 'Arachnida', label: '🕷️ Arachnids' },
+    { id: 'Mammalia', label: 'Mammals' },
+    { id: 'Aves', label: 'Birds' },
+    { id: 'Reptilia', label: 'Reptiles' },
+    { id: 'Amphibia', label: 'Amphibians' },
+    { id: 'Insecta', label: 'Insects' },
+    { id: 'Arachnida', label: 'Arachnids' },
 ];
 
 function AnidexContent() {
@@ -392,13 +393,14 @@ function AnidexContent() {
                             </span>
                             <button
                                 onClick={() => setEcosystemFilter('All')}
-                                className={`px-3 py-1 rounded-full text-xs font-extrabold border-2 border-[#162A20] shrink-0 transition-all cursor-pointer ${
+                                className={`px-3 py-1 rounded-full text-xs font-extrabold border-2 border-[#162A20] shrink-0 transition-all cursor-pointer flex items-center gap-1.5 ${
                                     ecosystemFilter === 'All'
                                         ? 'bg-[#162A20] text-[#F4DE9B] tactile-shadow-sm'
                                         : 'bg-[#F7F3E8] text-[#162A20] hover:bg-[#F4DE9B]'
                                 }`}
                             >
-                                🌎 All Ecosystems
+                                <BiomeIcon id="all" size={14} />
+                                <span>All Biomes</span>
                             </button>
                             {ECOSYSTEM_LIST.map((eco) => {
                                 const active = ecosystemFilter === eco.id;
@@ -408,13 +410,14 @@ function AnidexContent() {
                                         onClick={() =>
                                             setEcosystemFilter(active ? 'All' : eco.id)
                                         }
-                                        className={`px-3 py-1 rounded-full text-xs font-extrabold border-2 border-[#162A20] shrink-0 transition-all cursor-pointer ${
+                                        className={`px-3 py-1 rounded-full text-xs font-extrabold border-2 border-[#162A20] shrink-0 transition-all cursor-pointer flex items-center gap-1.5 ${
                                             active
                                                 ? 'bg-[#C84B31] text-[#FBF8F1] tactile-shadow-sm'
                                                 : 'bg-[#F7F3E8] text-[#162A20] hover:bg-[#F4DE9B]'
                                         }`}
                                     >
-                                        {eco.icon} {eco.shortName}
+                                        <BiomeIcon id={eco.id} size={14} />
+                                        <span>{eco.shortName}</span>
                                     </button>
                                 );
                             })}
@@ -432,13 +435,14 @@ function AnidexContent() {
                                         onClick={() =>
                                             setClassFilter(active ? 'All' : cls.id)
                                         }
-                                        className={`px-2.5 py-1 rounded-full text-[11px] font-bold border border-[#162A20] shrink-0 transition-all cursor-pointer ${
+                                        className={`px-2.5 py-1 rounded-full text-[11px] font-bold border border-[#162A20] shrink-0 transition-all cursor-pointer flex items-center gap-1.5 ${
                                             active
                                                 ? 'bg-[#F4DE9B] text-[#162A20] font-extrabold tactile-shadow-sm'
                                                 : 'bg-[#FBF8F1] text-[#5A655E] hover:text-[#162A20]'
                                         }`}
                                     >
-                                        {cls.label}
+                                        <ClassIcon taxonClass={cls.id} size={13} />
+                                        <span>{cls.label}</span>
                                     </button>
                                 );
                             })}
@@ -472,6 +476,7 @@ function AnidexContent() {
                             sortedAll.findIndex((s) => s.name === species.name) + 1
                         ).padStart(3, '0');
                         const eco = getSpeciesEcosystem(species);
+                        const ecosystems = getSpeciesEcosystems(species);
                         const placeSpot = placeFilter ? placeSpeciesMap?.[species.name] : undefined;
                         const primaryHotspot =
                             species.hotspots && species.hotspots.length > 0
@@ -563,11 +568,17 @@ function AnidexContent() {
                                             )}
                                         </div>
 
-                                        <div className="mt-2 pt-2 border-t border-[#162A20]/15 flex items-center justify-between text-[10px] font-mono-tech font-bold">
-                                            <span className="text-[#234733] truncate">
-                                                {eco.icon} {eco.shortName}
-                                            </span>
-                                            <span className="text-[#C84B31] group-hover:translate-x-0.5 transition-transform">
+                                        <div className="mt-2 pt-2 border-t border-[#162A20]/15 flex items-center justify-between gap-2 text-[10px] font-mono-tech font-bold">
+                                            <div className="flex items-center gap-1 min-w-0">
+                                                {ecosystems.map((eMeta) => (
+                                                    <BiomeIconBadge
+                                                        key={eMeta.id}
+                                                        ecosystem={eMeta}
+                                                        size="xs"
+                                                    />
+                                                ))}
+                                            </div>
+                                            <span className="text-[#C84B31] group-hover:translate-x-0.5 transition-transform shrink-0">
                                                 Expand / Flip →
                                             </span>
                                         </div>
@@ -632,9 +643,15 @@ function AnidexContent() {
                                             }
                                         }}
                                     />
-                                    <span className="absolute bottom-1.5 right-2 text-[9px] font-mono-tech font-bold text-[#5A655E]">
-                                        {eco.icon} {eco.shortName}
-                                    </span>
+                                    <div className="absolute bottom-1.5 right-1.5 flex items-center gap-1">
+                                        {ecosystems.map((eMeta) => (
+                                            <BiomeIconBadge
+                                                key={eMeta.id}
+                                                ecosystem={eMeta}
+                                                size="xs"
+                                            />
+                                        ))}
+                                    </div>
                                 </div>
 
                                 <div className="p-3 pt-2.5 flex-1 flex flex-col justify-between">

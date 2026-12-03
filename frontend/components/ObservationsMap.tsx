@@ -16,6 +16,7 @@ import { useEffect, useState, useMemo } from 'react';
 import L from 'leaflet';
 import Link from 'next/link';
 import { speciesThumbUrl, speciesIconUrl } from '@/lib/species';
+import { BiomeIcon } from '@/components/FieldIcons';
 import {
     ECOSYSTEMS,
     NORTH_AMERICA_BIOME_ZONES,
@@ -287,8 +288,9 @@ export default function ObservationsMap({
                             }}
                         >
                             <Tooltip sticky>
-                                <div className="font-mono-tech text-xs font-extrabold text-[#162A20]">
-                                    {eco.icon} {zone.regionName} ({eco.name})
+                                <div className="font-mono-tech text-xs font-extrabold text-[#162A20] flex items-center gap-1.5">
+                                    <BiomeIcon id={eco.id} size={13} />
+                                    <span>{zone.regionName} ({eco.name})</span>
                                 </div>
                             </Tooltip>
                         </Polygon>

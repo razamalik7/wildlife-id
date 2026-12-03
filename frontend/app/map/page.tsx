@@ -15,6 +15,7 @@ import {
     Compass,
 } from 'lucide-react';
 import AppHeader from '@/components/AppHeader';
+import { BiomeIcon, ClassIcon } from '@/components/FieldIcons';
 import { supabase } from '@/lib/supabase';
 import { useApp } from '@/lib/AppContext';
 import {
@@ -539,7 +540,7 @@ function MapPageContent() {
                             }`}
                         >
                             <Layers size={14} />
-                            <span>🌲 Ecosystems: {showEcosystems ? 'ON' : 'OFF'}</span>
+                            <span>Ecosystems: {showEcosystems ? 'ON' : 'OFF'}</span>
                         </button>
 
                         <div className="relative">
@@ -565,13 +566,14 @@ function MapPageContent() {
                                                 <button
                                                     key={cls}
                                                     onClick={() => setFilterClass(cls)}
-                                                    className={`w-full text-left px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                                                    className={`w-full text-left px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-2 ${
                                                         filterClass === cls
                                                             ? 'bg-[#162A20] text-[#F4DE9B]'
                                                             : 'hover:bg-[#F7F3E8] text-[#162A20]'
                                                     }`}
                                                 >
-                                                    {cls}
+                                                    <ClassIcon taxonClass={cls} size={13} />
+                                                    <span>{cls}</span>
                                                 </button>
                                             ))}
                                         </div>
@@ -799,18 +801,18 @@ function MapPageContent() {
                     ECOSYSTEM OVERLAY LEGEND (WHEN TOGGLED ON)
                    ============================================================ */}
                 {showEcosystems && !selectedPlace && (
-                    <div className="absolute bottom-20 md:bottom-6 right-4 z-[1000] bg-[#FBF8F1]/95 backdrop-blur-xs p-3.5 rounded-2xl border-2 border-[#162A20] tactile-shadow max-w-xs">
+                    <div className="absolute bottom-20 md:bottom-6 right-4 z-[1000] bg-[#FBF8F1]/95 backdrop-blur-xs p-3.5 rounded-2xl border-2 border-[#162A20] tactile-shadow max-w-sm">
                         <p className="font-mono-tech text-[10px] font-extrabold uppercase tracking-widest text-[#162A20] mb-2">
-                            🌲 North American Biomes (Click to Filter Deck)
+                            North American Biomes (Click to Filter Deck)
                         </p>
-                        <div className="grid grid-cols-2 gap-1.5">
+                        <div className="grid grid-cols-3 gap-1.5">
                             {ECOSYSTEM_LIST.map((eco) => (
                                 <Link
                                     key={eco.id}
                                     href={`/anidex?ecosystem=${eco.id}`}
                                     className="px-2 py-1 rounded-lg border border-[#162A20] bg-[#F7F3E8] hover:bg-[#F4DE9B] text-[10px] font-extrabold text-[#162A20] flex items-center gap-1.5 truncate"
                                 >
-                                    <span>{eco.icon}</span>
+                                    <BiomeIcon id={eco.id} size={13} />
                                     <span className="truncate">{eco.shortName}</span>
                                 </Link>
                             ))}

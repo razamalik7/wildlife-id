@@ -2,11 +2,14 @@ import { SpeciesInfo } from './AppContext';
 
 export type EcosystemId =
     | 'forest'
-    | 'coastal'
+    | 'taiga'
+    | 'tundra'
     | 'alpine'
     | 'wetland'
+    | 'coastal'
     | 'meadow'
-    | 'arid';
+    | 'arid'
+    | 'rainforest';
 
 export interface EcosystemMeta {
     id: EcosystemId;
@@ -25,51 +28,73 @@ export const ECOSYSTEMS: Record<EcosystemId, EcosystemMeta> = {
         id: 'forest',
         name: 'Temperate Forest',
         shortName: 'Forest',
-        icon: '🌲',
+        icon: 'forest',
         color: '#1E4631',
         bgTint: '#E6EFEA',
         borderColor: '#2A5C43',
         accentColor: '#C84B31',
         description: 'Hardwood ridges, mixed conifer woods & woodland understory'
     },
-    coastal: {
-        id: 'coastal',
-        name: 'Coastal & Tidewater',
-        shortName: 'Coastal',
-        icon: '🌊',
-        color: '#235365',
-        bgTint: '#E3EEF2',
-        borderColor: '#2B5B6C',
+    taiga: {
+        id: 'taiga',
+        name: 'Boreal & Taiga',
+        shortName: 'Taiga',
+        icon: 'taiga',
+        color: '#184A3E',
+        bgTint: '#DFECE8',
+        borderColor: '#246252',
         accentColor: '#E8B84B',
-        description: 'Rocky intertidal shores, estuaries, kelp beds & pelagic waters'
+        description: 'Northern spruce-fir boreal woods, muskeg & Pacific conifer forests'
+    },
+    tundra: {
+        id: 'tundra',
+        name: 'Arctic & Tundra',
+        shortName: 'Tundra',
+        icon: 'tundra',
+        color: '#46687A',
+        bgTint: '#E5EEF3',
+        borderColor: '#557D91',
+        accentColor: '#E8B84B',
+        description: 'Arctic sea ice, windswept coastal tundra & northern barrens'
     },
     alpine: {
         id: 'alpine',
-        name: 'Boreal & Alpine',
+        name: 'Alpine & Mountain',
         shortName: 'Alpine',
-        icon: '🏔️',
+        icon: 'alpine',
         color: '#523F2D',
         bgTint: '#EFE9E1',
         borderColor: '#6D543D',
         accentColor: '#C84B31',
-        description: 'High peaks, subalpine krummholz, tundra & northern spruce taiga'
+        description: 'High rocky peaks, talus slopes, cliffs & subalpine ridges'
     },
     wetland: {
         id: 'wetland',
         name: 'Freshwater & Wetland',
         shortName: 'Wetland',
-        icon: '🐸',
+        icon: 'wetland',
         color: '#2D5A3C',
         bgTint: '#E4F0E8',
         borderColor: '#3B6E4C',
         accentColor: '#E8B84B',
         description: 'Rivers, marshes, vernal pools, swamps & riparian banks'
     },
+    coastal: {
+        id: 'coastal',
+        name: 'Coastal & Marine',
+        shortName: 'Coastal',
+        icon: 'coastal',
+        color: '#235365',
+        bgTint: '#E3EEF2',
+        borderColor: '#2B5B6C',
+        accentColor: '#E8B84B',
+        description: 'Rocky intertidal shores, estuaries, kelp beds & pelagic waters'
+    },
     meadow: {
         id: 'meadow',
-        name: 'Grassland & Meadow',
-        shortName: 'Meadow',
-        icon: '🌾',
+        name: 'Grassland & Prairie',
+        shortName: 'Prairie',
+        icon: 'meadow',
         color: '#8C6218',
         bgTint: '#F6EEDB',
         borderColor: '#B58326',
@@ -78,14 +103,25 @@ export const ECOSYSTEMS: Record<EcosystemId, EcosystemMeta> = {
     },
     arid: {
         id: 'arid',
-        name: 'Arid & Canyon',
-        shortName: 'Arid',
-        icon: '🌵',
+        name: 'Desert & Canyon',
+        shortName: 'Desert',
+        icon: 'arid',
         color: '#9E3822',
         bgTint: '#F6E5E0',
         borderColor: '#C84B31',
         accentColor: '#E8B84B',
         description: 'Desert basins, red-rock canyons, scrubland & dry mesas'
+    },
+    rainforest: {
+        id: 'rainforest',
+        name: 'Tropical & Subtropical',
+        shortName: 'Rainforest',
+        icon: 'rainforest',
+        color: '#135E3D',
+        bgTint: '#DCF0E5',
+        borderColor: '#1E7A50',
+        accentColor: '#C84B31',
+        description: 'Subtropical hammocks, neotropical jungles & humid broadleaf canopies'
     }
 };
 
@@ -477,6 +513,33 @@ export const NORTH_AMERICA_BIOME_ZONES: EcosystemZone[] = [
             [41.4, -124.2], [39.0, -123.7], [37.4, -122.5], [35.4, -121.0],
             [34.1, -119.3], [32.6, -117.2], [32.2, -119.2], [33.8, -121.2],
             [36.5, -123.4], [40.2, -125.6], [44.5, -125.8], [48.2, -126.8],
+        ],
+    },
+    {
+        id: 'taiga',
+        regionName: 'Canadian Boreal Shield & Alaska Interior Taiga',
+        positions: [
+            [64.5, -158.0], [65.8, -142.0], [64.2, -126.0], [61.5, -108.0],
+            [58.5, -94.5], [56.2, -82.0], [54.8, -68.0], [52.0, -61.5],
+            [48.8, -69.5], [48.2, -82.0], [49.4, -95.0], [52.8, -106.5],
+            [55.2, -118.0], [59.8, -126.0], [61.6, -144.0],
+        ],
+    },
+    {
+        id: 'tundra',
+        regionName: 'Arctic Slope, Nunavut & Hudson Bay Tundra',
+        positions: [
+            [71.3, -158.0], [70.2, -135.0], [69.5, -108.0], [68.2, -82.0],
+            [63.5, -77.0], [60.2, -88.0], [59.4, -96.5], [63.0, -112.0],
+            [66.2, -128.0], [67.8, -146.0], [68.6, -162.0],
+        ],
+    },
+    {
+        id: 'rainforest',
+        regionName: 'Subtropical South Florida & Mesoamerican Canopy',
+        positions: [
+            [26.2, -81.8], [26.4, -80.1], [25.0, -80.4], [24.6, -81.8],
+            [25.4, -81.6],
         ],
     },
 ];

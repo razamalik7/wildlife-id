@@ -54,6 +54,7 @@
         "ecosystem": "forest",
         "ecosystems": [
             "forest",
+            "taiga",
             "alpine"
         ]
     },
@@ -84,7 +85,8 @@
         "ecosystem": "alpine",
         "ecosystems": [
             "alpine",
-            "forest"
+            "taiga",
+            "tundra"
         ]
     },
     {
@@ -111,9 +113,9 @@
             "taxon_id": 522193
         },
         "grid_idx": 1574,
-        "ecosystem": "alpine",
+        "ecosystem": "taiga",
         "ecosystems": [
-            "alpine",
+            "taiga",
             "wetland",
             "forest"
         ]
@@ -265,10 +267,11 @@
             "taxon_id": 42048
         },
         "grid_idx": 1028,
-        "ecosystem": "alpine",
+        "ecosystem": "taiga",
         "ecosystems": [
-            "alpine",
-            "forest"
+            "taiga",
+            "tundra",
+            "alpine"
         ]
     },
     {
@@ -328,7 +331,8 @@
         "ecosystem": "wetland",
         "ecosystems": [
             "wetland",
-            "forest"
+            "forest",
+            "taiga"
         ]
     },
     {
@@ -447,7 +451,8 @@
         "ecosystem": "meadow",
         "ecosystems": [
             "meadow",
-            "forest"
+            "forest",
+            "taiga"
         ]
     },
     {
@@ -478,7 +483,7 @@
         "ecosystems": [
             "wetland",
             "coastal",
-            "forest"
+            "taiga"
         ]
     },
     {
@@ -599,7 +604,8 @@
         "ecosystem": "wetland",
         "ecosystems": [
             "wetland",
-            "meadow"
+            "meadow",
+            "tundra"
         ]
     },
     {
@@ -628,7 +634,8 @@
         "grid_idx": 617,
         "ecosystem": "wetland",
         "ecosystems": [
-            "wetland"
+            "wetland",
+            "rainforest"
         ]
     },
     {
@@ -688,7 +695,8 @@
         "ecosystem": "coastal",
         "ecosystems": [
             "coastal",
-            "wetland"
+            "wetland",
+            "rainforest"
         ]
     },
     {
@@ -717,7 +725,8 @@
         "grid_idx": 1509,
         "ecosystem": "wetland",
         "ecosystems": [
-            "wetland"
+            "wetland",
+            "rainforest"
         ]
     },
     {
@@ -743,10 +752,10 @@
             "taxon_id": 35342
         },
         "grid_idx": 864,
-        "ecosystem": "coastal",
+        "ecosystem": "rainforest",
         "ecosystems": [
-            "coastal",
-            "wetland"
+            "rainforest",
+            "coastal"
         ]
     },
     {
@@ -773,10 +782,10 @@
             "taxon_id": 318758
         },
         "grid_idx": 1513,
-        "ecosystem": "wetland",
+        "ecosystem": "rainforest",
         "ecosystems": [
-            "wetland",
-            "meadow"
+            "rainforest",
+            "wetland"
         ]
     },
     {
@@ -803,10 +812,10 @@
             "taxon_id": 553515
         },
         "grid_idx": 1584,
-        "ecosystem": "wetland",
+        "ecosystem": "rainforest",
         "ecosystems": [
-            "wetland",
-            "meadow"
+            "rainforest",
+            "wetland"
         ]
     },
     {
@@ -923,10 +932,10 @@
             "taxon_id": 19349
         },
         "grid_idx": 562,
-        "ecosystem": "meadow",
+        "ecosystem": "rainforest",
         "ecosystems": [
-            "meadow",
-            "coastal"
+            "rainforest",
+            "meadow"
         ]
     },
     {
@@ -1016,7 +1025,7 @@
         "ecosystem": "alpine",
         "ecosystems": [
             "alpine",
-            "forest",
+            "taiga",
             "meadow"
         ]
     },
@@ -1165,7 +1174,8 @@
         "ecosystem": "forest",
         "ecosystems": [
             "forest",
-            "meadow"
+            "meadow",
+            "rainforest"
         ]
     },
     {
@@ -1225,7 +1235,8 @@
         "ecosystem": "wetland",
         "ecosystems": [
             "wetland",
-            "coastal"
+            "coastal",
+            "taiga"
         ]
     },
     {
@@ -1252,9 +1263,9 @@
             "taxon_id": 41644
         },
         "grid_idx": 999,
-        "ecosystem": "alpine",
+        "ecosystem": "tundra",
         "ecosystems": [
-            "alpine",
+            "tundra",
             "coastal"
         ]
     },
@@ -1282,9 +1293,9 @@
             "taxon_id": 233598
         },
         "grid_idx": 1505,
-        "ecosystem": "alpine",
+        "ecosystem": "tundra",
         "ecosystems": [
-            "alpine"
+            "tundra"
         ]
     },
     {
@@ -1311,9 +1322,10 @@
             "taxon_id": 42199
         },
         "grid_idx": 1040,
-        "ecosystem": "alpine",
+        "ecosystem": "tundra",
         "ecosystems": [
-            "alpine"
+            "tundra",
+            "taiga"
         ]
     },
     {
@@ -1342,7 +1354,8 @@
         "grid_idx": 1046,
         "ecosystem": "alpine",
         "ecosystems": [
-            "alpine"
+            "alpine",
+            "tundra"
         ]
     },
     {
@@ -1369,9 +1382,9 @@
             "taxon_id": 42412
         },
         "grid_idx": 1048,
-        "ecosystem": "alpine",
+        "ecosystem": "tundra",
         "ecosystems": [
-            "alpine"
+            "tundra"
         ]
     },
     {
@@ -1398,10 +1411,11 @@
             "taxon_id": 41852
         },
         "grid_idx": 1017,
-        "ecosystem": "alpine",
+        "ecosystem": "taiga",
         "ecosystems": [
-            "alpine",
-            "forest"
+            "taiga",
+            "tundra",
+            "alpine"
         ]
     },
     {
@@ -1518,9 +1532,9 @@
             "taxon_id": 144594
         },
         "grid_idx": 1387,
-        "ecosystem": "alpine",
+        "ecosystem": "tundra",
         "ecosystems": [
-            "alpine",
+            "tundra",
             "coastal",
             "meadow"
         ]
@@ -1669,10 +1683,10 @@
             "taxon_id": 116461
         },
         "grid_idx": 1338,
-        "ecosystem": "forest",
+        "ecosystem": "rainforest",
         "ecosystems": [
-            "forest",
-            "wetland"
+            "rainforest",
+            "forest"
         ]
     },
     {
@@ -1701,7 +1715,8 @@
         "grid_idx": 1242,
         "ecosystem": "wetland",
         "ecosystems": [
-            "wetland"
+            "wetland",
+            "rainforest"
         ]
     },
     {
@@ -1848,7 +1863,7 @@
         "ecosystem": "coastal",
         "ecosystems": [
             "coastal",
-            "alpine"
+            "tundra"
         ]
     },
     {
@@ -1935,10 +1950,10 @@
             "taxon_id": 32873
         },
         "grid_idx": 839,
-        "ecosystem": "forest",
+        "ecosystem": "rainforest",
         "ecosystems": [
-            "forest",
-            "wetland"
+            "rainforest",
+            "forest"
         ]
     },
     {
@@ -1965,10 +1980,10 @@
             "taxon_id": 34615
         },
         "grid_idx": 859,
-        "ecosystem": "forest",
+        "ecosystem": "rainforest",
         "ecosystems": [
-            "forest",
-            "wetland"
+            "rainforest",
+            "forest"
         ]
     },
     {
@@ -2324,7 +2339,8 @@
         "ecosystem": "wetland",
         "ecosystems": [
             "wetland",
-            "forest"
+            "forest",
+            "taiga"
         ]
     },
     {
@@ -2383,7 +2399,7 @@
         "ecosystem": "forest",
         "ecosystems": [
             "forest",
-            "alpine"
+            "taiga"
         ]
     },
     {
@@ -2410,10 +2426,10 @@
             "taxon_id": 41970
         },
         "grid_idx": 1023,
-        "ecosystem": "arid",
+        "ecosystem": "rainforest",
         "ecosystems": [
-            "arid",
-            "forest"
+            "rainforest",
+            "arid"
         ]
     },
     {
@@ -2470,10 +2486,10 @@
             "taxon_id": 46260
         },
         "grid_idx": 1135,
-        "ecosystem": "forest",
+        "ecosystem": "taiga",
         "ecosystems": [
-            "forest",
-            "alpine"
+            "taiga",
+            "forest"
         ]
     },
     {
@@ -2588,10 +2604,10 @@
             "taxon_id": 43460
         },
         "grid_idx": 1070,
-        "ecosystem": "wetland",
+        "ecosystem": "rainforest",
         "ecosystems": [
-            "wetland",
-            "forest"
+            "rainforest",
+            "wetland"
         ]
     },
     {
@@ -2648,10 +2664,10 @@
             "taxon_id": 41798
         },
         "grid_idx": 1014,
-        "ecosystem": "alpine",
+        "ecosystem": "taiga",
         "ecosystems": [
-            "alpine",
-            "forest"
+            "taiga",
+            "alpine"
         ]
     },
     {
@@ -2678,10 +2694,10 @@
             "taxon_id": 41997
         },
         "grid_idx": 1026,
-        "ecosystem": "arid",
+        "ecosystem": "rainforest",
         "ecosystems": [
-            "arid",
-            "forest"
+            "rainforest",
+            "arid"
         ]
     },
     {
@@ -2828,7 +2844,8 @@
         "ecosystem": "coastal",
         "ecosystems": [
             "coastal",
-            "wetland"
+            "wetland",
+            "rainforest"
         ]
     },
     {
@@ -2858,6 +2875,7 @@
         "ecosystem": "forest",
         "ecosystems": [
             "forest",
+            "rainforest",
             "wetland"
         ]
     },
@@ -2944,9 +2962,9 @@
             "taxon_id": 43132
         },
         "grid_idx": 1064,
-        "ecosystem": "alpine",
+        "ecosystem": "taiga",
         "ecosystems": [
-            "alpine",
+            "taiga",
             "forest"
         ]
     },

@@ -21,6 +21,7 @@ import dynamic from 'next/dynamic';
 import { useApp, SpeciesInfo } from '@/lib/AppContext';
 import SpotInkBackdrop from '@/components/SpotInkBackdrop';
 import WhereToSee from '@/components/WhereToSee';
+import { BiomeIcon } from '@/components/FieldIcons';
 import { speciesIconUrl } from '@/lib/species';
 import {
     getSpeciesEcosystem,
@@ -267,8 +268,9 @@ export default function SpeciesCollectorCard({
                                 </div>
 
                                 <div className="relative z-10 flex items-center justify-between gap-2">
-                                    <span className="px-2.5 py-1 rounded-full bg-[#FBF8F1] border-2 border-[#162A20] font-mono-tech text-[10px] font-extrabold uppercase text-[#162A20] tactile-shadow-sm">
-                                        {eco.icon} {eco.name}
+                                    <span className="px-2.5 py-1 rounded-full bg-[#FBF8F1] border-2 border-[#162A20] font-mono-tech text-[10px] font-extrabold uppercase text-[#162A20] tactile-shadow-sm inline-flex items-center gap-1.5">
+                                        <BiomeIcon id={eco.id} size={13} />
+                                        <span>{eco.name}</span>
                                     </span>
                                     <span className="px-2.5 py-1 rounded-full bg-[#162A20]/85 text-[#F4DE9B] font-mono-tech text-[10px] font-bold uppercase opacity-95 group-hover:bg-[#C84B31] group-hover:text-white transition-colors">
                                         🔄 Tap to Flip
@@ -337,9 +339,10 @@ export default function SpeciesCollectorCard({
                                                 key={eMeta.id}
                                                 href={`/anidex?ecosystem=${eMeta.id}`}
                                                 onClick={onClose}
-                                                className="text-[10px] font-mono-tech font-extrabold px-2.5 py-0.5 rounded-full border-2 border-[#162A20] bg-[#F7F3E8] hover:bg-[#F4DE9B] text-[#162A20] tactile-shadow-sm"
+                                                className="text-[10px] font-mono-tech font-extrabold px-2.5 py-0.5 rounded-full border-2 border-[#162A20] bg-[#F7F3E8] hover:bg-[#F4DE9B] text-[#162A20] tactile-shadow-sm inline-flex items-center gap-1"
                                             >
-                                                {eMeta.icon} {eMeta.shortName} →
+                                                <BiomeIcon id={eMeta.id} size={12} />
+                                                <span>{eMeta.shortName} →</span>
                                             </Link>
                                         ))}
                                     </div>
