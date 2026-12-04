@@ -511,7 +511,62 @@ function AnidexContent() {
     const filteredMasteredCount = filteredList.filter(
         (s) => masteryBySpecies[s.name]?.isMastered
     ).length;
-    const totalUnlockedAll = sortedAll.filter((s) => isUnlocked(s.name)).length;
+
+    // Build up to 100 proportional barcode ticks reflecting the active filtered deck
+    const matrixTicks = useMemo(() => {
+        if (filteredList.length === 0) return [];
+        if (filteredList.length <= 100) {
+            return filteredList.map((s) => {
+                const unl = isUnlocked(s.name);
+                const mast = Boolean(masteryBySpecies[s.name]?.isMastered);
+                return {
+                    key: s.name,
+                    title: `${s.name} (${
+                        mast ? '★ Mastered' : unl ? 'Inked' : 'Un-inked'
+                    })`,
+                    colorClass: mast
+                        ? 'bg-[#E8B84B]'
+                        : unl
+                        ? 'bg-[#C84B31]'
+                        : 'bg-[#162A20]/15',
+                };
+            });
+        }
+
+        const bucketCount = 100;
+        const cells = [];
+        for (let i = 0; i < bucketCount; i++) {
+            const start = Math.floor((i * filteredList.length) / bucketCount);
+            const end = Math.floor(((i + 1) * filteredList.length) / bucketCount);
+            const slice = filteredList.slice(start, end);
+            const total = slice.length;
+            const inked = slice.filter((s) => isUnlocked(s.name)).length;
+            const mastered = slice.filter((s) => masteryBySpecies[s.name]?.isMastered).length;
+            const ratio = total > 0 ? inked / total : 0;
+
+            let colorClass = 'bg-[#162A20]/15';
+            if (mastered > 0 && (mastered === total || (inked === total && mastered >= total / 2))) {
+                colorClass = 'bg-[#E8B84B]';
+            } else if (ratio >= 0.75) {
+                colorClass = 'bg-[#C84B31]';
+            } else if (ratio >= 0.35) {
+                colorClass = 'bg-[#C84B31]/70';
+            } else if (inked > 0) {
+                colorClass = 'bg-[#C84B31]/35';
+            }
+
+            const first = slice[0]?.name || '';
+            const last = slice[slice.length - 1]?.name || '';
+            const rangeLabel = first === last ? first : `${first} – ${last}`;
+            const mastNote = mastered > 0 ? ` (★ ${mastered} mastered)` : '';
+            cells.push({
+                key: `bucket-${i}`,
+                title: `${rangeLabel}: ${inked}/${total} inked${mastNote}`,
+                colorClass,
+            });
+        }
+        return cells;
+    }, [filteredList, masteryBySpecies, anidex]);
 
     const parkSuggestions =
         searchQuery.trim().length >= 3 && !placeFilter
@@ -622,38 +677,26 @@ function AnidexContent() {
                         </div>
                     )}
 
-                    {/* 100-Species Barcode Tick Matrix */}
-                    {sortedAll.length > 0 && (
+                    {/* Adaptive Filtered Collection Press Matrix (1 tick = 1 species up to 100, else 100 shaded buckets) */}
+                    {matrixTicks.length > 0 && (
                         <div className="pt-1">
                             <div className="flex items-center justify-between text-[10px] font-mono-tech font-bold text-[#5A655E] mb-1">
                                 <span>COLLECTION PRESS MATRIX</span>
                                 <span>
                                     {Math.round(
-                                        (totalUnlockedAll / Math.max(1, sortedAll.length)) * 100
+                                        (observedCount / Math.max(1, filteredList.length)) * 100
                                     )}
-                                    % COMPLETE ({totalUnlockedAll}/{sortedAll.length})
+                                    % COMPLETE ({observedCount}/{filteredList.length})
                                 </span>
                             </div>
                             <div className="grid grid-flow-col auto-cols-fr gap-[2px] h-3 bg-[#EAE3D2] p-0.5 rounded-md border border-[#162A20]">
-                                {sortedAll.map((s) => {
-                                    const unl = isUnlocked(s.name);
-                                    const mast = Boolean(masteryBySpecies[s.name]?.isMastered);
-                                    return (
-                                        <div
-                                            key={s.name}
-                                            title={`${s.name} (${
-                                                mast ? '★ Mastered' : unl ? 'Inked' : 'Un-inked'
-                                            })`}
-                                            className={`h-full rounded-[1px] ${
-                                                mast
-                                                    ? 'bg-[#E8B84B]'
-                                                    : unl
-                                                    ? 'bg-[#C84B31]'
-                                                    : 'bg-[#162A20]/15'
-                                            }`}
-                                        />
-                                    );
-                                })}
+                                {matrixTicks.map((cell) => (
+                                    <div
+                                        key={cell.key}
+                                        title={cell.title}
+                                        className={`h-full rounded-[1px] ${cell.colorClass}`}
+                                    />
+                                ))}
                             </div>
                         </div>
                     )}
