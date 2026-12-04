@@ -8,7 +8,7 @@ import FieldFooter from '@/components/FieldFooter';
 import SpotInkBackdrop from '@/components/SpotInkBackdrop';
 import SpeciesCollectorCard from '@/components/SpeciesCollectorCard';
 import { BiomeIcon, BiomeIconBadge, ClassIcon } from '@/components/FieldIcons';
-import { Search, Compass, X, MapPin, ArrowUpDown } from 'lucide-react';
+import { Search, Compass, X, MapPin, ArrowUpDown, ChevronDown } from 'lucide-react';
 import {
     speciesIconUrl,
     speciesThumbUrl,
@@ -697,28 +697,34 @@ function AnidexContent() {
                                     </button>
                                 )}
 
-                                <label className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F7F3E8] border-2 border-[#162A20] tactile-shadow-sm text-[11px] font-mono-tech font-extrabold text-[#162A20] cursor-pointer">
-                                    <ArrowUpDown size={12} className="text-[#C84B31]" />
-                                    <span className="uppercase tracking-wider text-[#5A655E]">
+                                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 leading-none rounded-full bg-[#F7F3E8] border-2 border-[#162A20] tactile-shadow-sm text-[11px] font-mono-tech font-extrabold text-[#162A20] cursor-pointer">
+                                    <ArrowUpDown size={12} className="text-[#C84B31] shrink-0" />
+                                    <span className="uppercase tracking-wider text-[#5A655E] leading-none">
                                         Sort:
                                     </span>
-                                    <select
-                                        value={sortBy}
-                                        onChange={(e) => setSortBy(e.target.value as SortOption)}
-                                        aria-label="Sort AniDex species"
-                                        className="bg-transparent font-extrabold text-[#162A20] focus:outline-none cursor-pointer pr-1"
-                                    >
-                                        <option value="alpha_asc">A → Z</option>
-                                        <option value="alpha_desc">Z → A</option>
-                                        <option value="rarity_desc">Rarity: Rarest First</option>
-                                        <option value="rarity_asc">Rarity: Most Common</option>
-                                        <option value="nearest">Nearest to Me</option>
-                                        <option value="inked_first">Inked First</option>
-                                        <option value="uninked_first">Un-inked First</option>
-                                        <option value="size_desc">Size: Largest First</option>
-                                        <option value="size_asc">Size: Smallest First</option>
-                                        <option value="photos_desc">Most Polaroids</option>
-                                    </select>
+                                    <span className="relative inline-flex items-center">
+                                        <select
+                                            value={sortBy}
+                                            onChange={(e) => setSortBy(e.target.value as SortOption)}
+                                            aria-label="Sort AniDex species"
+                                            className="appearance-none bg-transparent font-extrabold text-[#162A20] leading-none py-0 pr-4 focus:outline-none cursor-pointer"
+                                        >
+                                            <option value="alpha_asc">A → Z</option>
+                                            <option value="alpha_desc">Z → A</option>
+                                            <option value="rarity_desc">Rarity: Rarest First</option>
+                                            <option value="rarity_asc">Rarity: Most Common</option>
+                                            <option value="nearest">Nearest to Me</option>
+                                            <option value="inked_first">Inked First</option>
+                                            <option value="uninked_first">Un-inked First</option>
+                                            <option value="size_desc">Size: Largest First</option>
+                                            <option value="size_asc">Size: Smallest First</option>
+                                            <option value="photos_desc">Most Polaroids</option>
+                                        </select>
+                                        <ChevronDown
+                                            size={12}
+                                            className="pointer-events-none absolute right-0 text-[#162A20]"
+                                        />
+                                    </span>
                                 </label>
                                 {sortBy === 'nearest' && !location && (
                                     <span className="font-mono-tech text-[10px] font-bold text-[#C84B31]">
