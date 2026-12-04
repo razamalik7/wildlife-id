@@ -121,7 +121,7 @@ def _spotability_tier(score: float, max_score: float) -> str:
     if ratio >= 0.18 or score >= 12:
         return "Common"
     if ratio >= 0.05 or score >= 3:
-        return "Uncommon"
+        return "Occasional"
     return "Rare"
 
 
@@ -386,18 +386,52 @@ class GeoAtlasEngine:
     def get_seasonal_range(self, taxon_id: int) -> dict[str, Any]:
         gidx = self.taxon_to_grid_idx.get(int(taxon_id))
         if gidx is None or gidx not in self.species_cells:
-            return {"cells": [], "total_cells": 0}
+            return {"cells": [], "total_cells": 0, "range_mode": "empty", "max_count": 0}
+
+        sp = self.grid_idx_to_species.get(gidx, {})
+        category = sp.get("category", "Native")
+        if category == "Domestic":
+            return {
+                "cells": [],
+                "total_cells": 0,
+                "range_mode": "widespread_domestic",
+                "max_count": 0,
+                "category": category,
+            }
 
         sp_cells = self.species_cells[gidx]
-        # Classify each 1x1 cell into year_round, summer (Apr-Sep), or winter (Oct-Mar)
+        cell_totals = {cid: float(vec.sum()) for cid, vec in sp_cells.items()}
+        max_cell = max(cell_totals.values(), default=1.0)
+        keep_thresh = max(2.0, max_cell * 0.004)
+
+        # Classify each 1x1 cell into year_round, summer (Apr-Sep), or winter (Oct-Mar),
+        # scrubbing isolated 1-observation pet/zoo outliers.
         summer_idxs = [3, 4, 5, 6, 7, 8]
         winter_idxs = [0, 1, 2, 9, 10, 11]
 
         cells = []
         for cid, vec in sp_cells.items():
-            total = float(vec.sum())
+            total = cell_totals.get(cid, 0.0)
             if total < 1.0:
                 continue
+
+            la = cid // N_LNG
+            lo = cid % N_LNG
+            if total < keep_thresh:
+                pop_neighbors = 0
+                nbr_sum = 0.0
+                for dlat in (-1, 0, 1):
+                    for dlng in (-1, 0, 1):
+                        nla, nlo = la + dlat, lo + dlng
+                        if 0 <= nla < N_LAT and 0 <= nlo < N_LNG:
+                            ncid = nla * N_LNG + nlo
+                            nv = cell_totals.get(ncid, 0.0)
+                            if nv > 0:
+                                pop_neighbors += 1
+                                nbr_sum += nv
+                if not (pop_neighbors >= 2 and nbr_sum >= 4.0):
+                    continue
+
             summer = float(vec[summer_idxs].sum())
             winter = float(vec[winter_idxs].sum())
             if summer >= total * 0.72:
@@ -409,13 +443,21 @@ class GeoAtlasEngine:
 
             cells.append(
                 {
+                    "lat": round(LAT_MIN + la + 0.5, 2),
+                    "lng": round(LNG_MIN + lo + 0.5, 2),
                     "bounds": cell_to_bounds(cid),
                     "season": season,
                     "count": int(round(total)),
                 }
             )
 
-        return {"cells": cells, "total_cells": len(cells)}
+        return {
+            "cells": cells,
+            "total_cells": len(cells),
+            "range_mode": "empirical",
+            "max_count": int(round(max_cell)),
+            "category": category,
+        }
 
 
 GEO_ATLAS = GeoAtlasEngine()

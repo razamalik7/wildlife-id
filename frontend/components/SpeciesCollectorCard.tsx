@@ -6,6 +6,7 @@ import {
     CheckCircle,
     Globe,
     Dna,
+    Users,
     ExternalLink,
     RotateCw,
     Camera,
@@ -21,6 +22,7 @@ import dynamic from 'next/dynamic';
 import { useApp, SpeciesInfo } from '@/lib/AppContext';
 import SpotInkBackdrop from '@/components/SpotInkBackdrop';
 import WhereToSee from '@/components/WhereToSee';
+import PolaroidLightbox from '@/components/PolaroidLightbox';
 import { BiomeIcon } from '@/components/FieldIcons';
 import { speciesIconUrl } from '@/lib/species';
 import {
@@ -40,7 +42,7 @@ const POLAROIDS_PER_PAGE = 3;
 interface SpeciesCollectorCardProps {
     speciesInfo: SpeciesInfo;
     plateNum: string;
-    initialTab?: 'map' | 'where' | 'taxonomy';
+    initialTab?: 'map' | 'where' | 'taxonomy' | 'social';
     initialFlipped?: boolean;
     initialOpenDrawer?: boolean;
     onClose?: () => void;
@@ -54,14 +56,14 @@ export default function SpeciesCollectorCard({
     initialFlipped = false,
     initialOpenDrawer = false,
     onClose,
-    isModal = false,
 }: SpeciesCollectorCardProps) {
     const { anidex, location, isUnlocked } = useApp();
     const [isFlipped, setIsFlipped] = useState(initialFlipped);
-    const [openDrawerTab, setOpenDrawerTab] = useState<'map' | 'where' | 'taxonomy' | null>(
-        initialOpenDrawer ? initialTab : null
-    );
+    const [openDrawerTab, setOpenDrawerTab] = useState<
+        'map' | 'where' | 'taxonomy' | 'social' | null
+    >(initialOpenDrawer ? initialTab : null);
     const [polaroidPage, setPolaroidPage] = useState(0);
+    const [selectedPolaroidIdx, setSelectedPolaroidIdx] = useState<number | null>(null);
     const [parks, setParks] = useState<ParkRecord[]>([]);
     const [localEntries, setLocalEntries] = useState<any[]>([]);
 
@@ -72,6 +74,7 @@ export default function SpeciesCollectorCard({
     useEffect(() => {
         setIsFlipped(initialFlipped);
         setPolaroidPage(0);
+        setSelectedPolaroidIdx(null);
     }, [initialFlipped, speciesName]);
 
     useEffect(() => {
@@ -98,6 +101,7 @@ export default function SpeciesCollectorCard({
                         timestamp: new Date(o.created_at),
                         imageUrl: o.image_url,
                         verified: true,
+                        confidence: o.confidence,
                         lat: o.lat,
                         lng: o.lng,
                     }));
@@ -123,10 +127,16 @@ export default function SpeciesCollectorCard({
     const eco = getSpeciesEcosystem(speciesInfo);
     const ecosystems = getSpeciesEcosystems(speciesInfo);
 
-    const totalPages = Math.max(1, Math.ceil(allSpeciesEntries.length / POLAROIDS_PER_PAGE));
+    const totalPages = Math.max(
+        1,
+        Math.ceil(allSpeciesEntries.length / POLAROIDS_PER_PAGE)
+    );
     const safePage = Math.min(polaroidPage, totalPages - 1);
     const pageStart = safePage * POLAROIDS_PER_PAGE;
-    const pageEntries = allSpeciesEntries.slice(pageStart, pageStart + POLAROIDS_PER_PAGE);
+    const pageEntries = allSpeciesEntries.slice(
+        pageStart,
+        pageStart + POLAROIDS_PER_PAGE
+    );
 
     const observations = allSpeciesEntries
         .map((e) => ({
@@ -139,6 +149,35 @@ export default function SpeciesCollectorCard({
     const activeMonths = new Set(
         allSpeciesEntries.map((e) => new Date(e.timestamp).getMonth())
     );
+    const stampedLocations = new Set(
+        allSpeciesEntries
+            .filter((e) => e.lat && e.lng)
+            .map((e) => formatLocationStamp(e.lat, e.lng, parks))
+    );
+
+    const funFacts =
+        speciesInfo.fun_facts && speciesInfo.fun_facts.length > 0
+            ? speciesInfo.fun_facts.slice(0, 3)
+            : speciesInfo.description
+            ? [speciesInfo.description]
+            : [];
+
+    const encounterTier = speciesInfo.encounter_tier || 'Familiar';
+    const peakSeason = speciesInfo.peak_season || 'Year-Round';
+    const activityWindow = speciesInfo.activity_window || 'Diurnal';
+
+    const getEncounterTierAccent = (tier: string) => {
+        switch (tier) {
+            case 'Rare Sighting':
+                return 'text-[#C84B31]';
+            case 'Elusive':
+                return 'text-[#8C6218]';
+            case 'Occasional':
+                return 'text-[#235365]';
+            default:
+                return 'text-[#234733]';
+        }
+    };
 
     const getIUCNStyle = (status?: string) => {
         switch (status) {
@@ -155,7 +194,7 @@ export default function SpeciesCollectorCard({
         }
     };
 
-    const toggleDrawerTab = (tab: 'map' | 'where' | 'taxonomy') => {
+    const toggleDrawerTab = (tab: 'map' | 'where' | 'taxonomy' | 'social') => {
         setOpenDrawerTab((prev) => (prev === tab ? null : tab));
     };
 
@@ -212,11 +251,11 @@ export default function SpeciesCollectorCard({
                         FRONT FACE: SPECIMEN PLATE & FIELD DOSSIER
                        ------------------------------------------------------------ */}
                     <div
-                        className={`card-flip-face col-start-1 row-start-1 bg-[#FBF8F1] rounded-3xl border-2 border-[#162A20] tactile-shadow-lg overflow-hidden flex flex-col md:h-[520px] ${
+                        className={`card-flip-face col-start-1 row-start-1 bg-[#FBF8F1] rounded-3xl border-2 border-[#162A20] tactile-shadow-lg overflow-hidden flex flex-col md:h-[580px] ${
                             isFlipped ? 'pointer-events-none' : ''
                         }`}
                     >
-                        {/* Top Collector Plate Registration Bar */}
+                        {/* Top Collector Plate Registration Bar + Top-Right Personal Mastery Counter */}
                         <div className="bg-[#162A20] text-[#F4DE9B] px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#162A20] shrink-0">
                             <div className="flex items-center gap-2.5">
                                 <span className="font-mono-tech text-xs font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded bg-[#C84B31] text-[#FBF8F1]">
@@ -229,13 +268,23 @@ export default function SpeciesCollectorCard({
                                 </span>
                             </div>
 
-                            <button
-                                onClick={() => setIsFlipped(true)}
-                                className="font-mono-tech text-[11px] font-extrabold uppercase tracking-wider text-[#F4DE9B] hover:text-white flex items-center gap-1.5 underline cursor-pointer"
-                            >
-                                <RotateCw size={13} />
-                                <span>Flip to Polaroids →</span>
-                            </button>
+                            <div className="flex items-center gap-3">
+                                <span
+                                    title="Your seasonal & park mastery for this species"
+                                    className="px-2.5 py-0.5 rounded-full bg-[#234733] border border-[#F4DE9B]/40 font-mono-tech text-[11px] font-extrabold text-[#F4DE9B]"
+                                >
+                                    {activeMonths.size}/12 Mo · {stampedLocations.size}{' '}
+                                    {stampedLocations.size === 1 ? 'Place' : 'Places'}
+                                </span>
+
+                                <button
+                                    onClick={() => setIsFlipped(true)}
+                                    className="font-mono-tech text-[11px] font-extrabold uppercase tracking-wider text-[#F4DE9B] hover:text-white flex items-center gap-1.5 underline cursor-pointer"
+                                >
+                                    <RotateCw size={13} />
+                                    <span>Flip to Polaroids →</span>
+                                </button>
+                            </div>
                         </div>
 
                         {/* Specimen Plate Body */}
@@ -244,7 +293,7 @@ export default function SpeciesCollectorCard({
                             <div
                                 onClick={() => setIsFlipped(true)}
                                 title="Click artwork to flip card to Polaroid Wall"
-                                className="md:col-span-5 relative min-h-[240px] p-5 flex flex-col justify-between border-b-2 md:border-b-0 md:border-r-2 border-[#162A20] cursor-pointer group overflow-hidden"
+                                className="md:col-span-5 relative min-h-[260px] p-5 flex flex-col justify-between border-b-2 md:border-b-0 md:border-r-2 border-[#162A20] cursor-pointer group overflow-hidden"
                             >
                                 <div className="absolute inset-0">
                                     {unlocked ? (
@@ -264,7 +313,7 @@ export default function SpeciesCollectorCard({
                                         <span>{eco.name}</span>
                                     </span>
                                     <span className="px-2.5 py-1 rounded-full bg-[#162A20]/85 text-[#F4DE9B] font-mono-tech text-[10px] font-bold uppercase opacity-95 group-hover:bg-[#C84B31] group-hover:text-white transition-colors">
-                                        🔄 Tap to Flip
+                                        ↻ Tap to Flip
                                     </span>
                                 </div>
 
@@ -272,7 +321,7 @@ export default function SpeciesCollectorCard({
                                     <img
                                         src={speciesIconUrl(speciesName)}
                                         alt={speciesName}
-                                        className={`h-44 sm:h-48 w-auto object-contain transition-transform duration-300 group-hover:scale-105 ${
+                                        className={`h-48 sm:h-56 w-auto object-contain transition-transform duration-300 group-hover:scale-105 ${
                                             unlocked
                                                 ? 'cutout-animal-art'
                                                 : 'woodcut-ghost-art'
@@ -299,20 +348,25 @@ export default function SpeciesCollectorCard({
                                 </div>
                             </div>
 
-                            {/* Right 7 Cols: Species Field Dossier Info */}
+                            {/* Right 7 Cols: Field Dossier (Badges, Name, Pulse Strip, 3 Fun Facts, Footer) */}
                             <div className="md:col-span-7 p-5 sm:p-6 flex flex-col justify-between bg-[#FBF8F1] min-h-0">
                                 <div className="min-h-0 flex flex-col">
+                                    {/* Top Classification & Biome Badges */}
                                     <div className="flex flex-wrap gap-1.5 mb-2.5">
                                         <span
                                             className={`text-[10px] font-mono-tech font-extrabold px-2.5 py-0.5 rounded-full border-2 border-[#162A20] tactile-shadow-sm ${
                                                 speciesInfo.category === 'Introduced'
                                                     ? 'bg-[#C84B31] text-[#FBF8F1]'
+                                                    : speciesInfo.category === 'Domestic'
+                                                    ? 'bg-[#EAE3D2] text-[#162A20]'
                                                     : 'bg-[#F4DE9B] text-[#162A20]'
                                             }`}
                                         >
                                             {speciesInfo.category === 'Introduced'
-                                                ? '⚠ INVASIVE / INTRODUCED'
-                                                : `✓ ${speciesInfo.category?.toUpperCase() || 'NATIVE'}`}
+                                                ? 'INTRODUCED / INVASIVE'
+                                                : speciesInfo.category === 'Domestic'
+                                                ? 'DOMESTIC'
+                                                : 'NATIVE'}
                                         </span>
 
                                         {speciesInfo.iucn && (
@@ -338,6 +392,7 @@ export default function SpeciesCollectorCard({
                                         ))}
                                     </div>
 
+                                    {/* Species Title + Scientific Name */}
                                     <h1 className="font-editorial text-3xl sm:text-4xl text-[#162A20] leading-none">
                                         {speciesName}
                                     </h1>
@@ -347,10 +402,57 @@ export default function SpeciesCollectorCard({
                                         </p>
                                     )}
 
-                                    {speciesInfo.description && (
-                                        <p className="text-[#162A20]/85 text-sm leading-relaxed mt-3 bg-[#F7F3E8] p-3 rounded-xl border-2 border-[#162A20] max-h-[156px] overflow-y-auto">
-                                            {speciesInfo.description}
-                                        </p>
+                                    {/* Field Pulse Strip (3 Mini Stats Directly Below Name Lines) */}
+                                    <div className="grid grid-cols-3 gap-2 mt-3.5">
+                                        <div className="bg-[#F7F3E8] border-2 border-[#162A20] rounded-xl px-3 py-2 tactile-shadow-sm">
+                                            <span className="font-mono-tech text-[9px] font-extrabold uppercase tracking-widest text-[#5A655E] block">
+                                                Encounter
+                                            </span>
+                                            <span
+                                                className={`font-mono-tech text-xs font-extrabold block mt-0.5 ${getEncounterTierAccent(
+                                                    encounterTier
+                                                )}`}
+                                            >
+                                                {encounterTier}
+                                            </span>
+                                        </div>
+
+                                        <div className="bg-[#F7F3E8] border-2 border-[#162A20] rounded-xl px-3 py-2 tactile-shadow-sm">
+                                            <span className="font-mono-tech text-[9px] font-extrabold uppercase tracking-widest text-[#5A655E] block">
+                                                Peak Season
+                                            </span>
+                                            <span className="font-mono-tech text-xs font-extrabold text-[#162A20] block mt-0.5 truncate">
+                                                {peakSeason}
+                                            </span>
+                                        </div>
+
+                                        <div className="bg-[#F7F3E8] border-2 border-[#162A20] rounded-xl px-3 py-2 tactile-shadow-sm">
+                                            <span className="font-mono-tech text-[9px] font-extrabold uppercase tracking-widest text-[#5A655E] block">
+                                                Activity
+                                            </span>
+                                            <span className="font-mono-tech text-xs font-extrabold text-[#162A20] block mt-0.5">
+                                                {activityWindow}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    {/* 3 Naturalist Fun Fact Bars */}
+                                    {funFacts.length > 0 && (
+                                        <div className="space-y-2 mt-3">
+                                            {funFacts.map((fact, idx) => (
+                                                <div
+                                                    key={idx}
+                                                    className="bg-[#F7F3E8] px-3 py-2.5 rounded-xl border-2 border-[#162A20] flex items-start gap-2.5"
+                                                >
+                                                    <span className="mt-0.5 w-5 h-5 rounded-full bg-[#162A20] text-[#F4DE9B] font-mono-tech text-[10px] font-extrabold flex items-center justify-center shrink-0">
+                                                        {idx + 1}
+                                                    </span>
+                                                    <p className="text-xs sm:text-[13px] leading-snug text-[#162A20]/90 font-medium">
+                                                        {fact}
+                                                    </p>
+                                                </div>
+                                            ))}
+                                        </div>
                                     )}
                                 </div>
 
@@ -361,7 +463,6 @@ export default function SpeciesCollectorCard({
                                                 ✓ LAST STAMPED BY YOU
                                             </span>
                                             <span className="font-extrabold text-[#162A20] truncate block">
-                                                📅{' '}
                                                 {new Date(
                                                     latestEntry.timestamp
                                                 ).toLocaleDateString()}{' '}
@@ -376,7 +477,7 @@ export default function SpeciesCollectorCard({
                                     ) : (
                                         <div className="text-xs min-w-0">
                                             <span className="font-mono-tech text-[10px] font-extrabold uppercase tracking-wider text-[#C84B31] block">
-                                                🔎 UN-INKED SPECIMEN · TOP HOTSPOT
+                                                UN-INKED SPECIMEN · TOP HOTSPOT
                                             </span>
                                             <span className="font-extrabold text-[#162A20] truncate block">
                                                 {speciesInfo.hotspots?.[0] || eco.description}
@@ -397,10 +498,10 @@ export default function SpeciesCollectorCard({
                     </div>
 
                     {/* ------------------------------------------------------------
-                        BACK FACE: PAGINATED POLAROID WALL (SAME FIXED PROPORTION)
+                        BACK FACE: PAGINATED POLAROID WALL (SAME FIXED HEIGHT)
                        ------------------------------------------------------------ */}
                     <div
-                        className={`card-flip-face card-flip-face-back col-start-1 row-start-1 bg-[#FBF8F1] rounded-3xl border-2 border-[#162A20] tactile-shadow-lg overflow-hidden flex flex-col md:h-[520px] ${
+                        className={`card-flip-face card-flip-face-back col-start-1 row-start-1 bg-[#FBF8F1] rounded-3xl border-2 border-[#162A20] tactile-shadow-lg overflow-hidden flex flex-col md:h-[580px] ${
                             !isFlipped ? 'pointer-events-none' : ''
                         }`}
                     >
@@ -447,7 +548,8 @@ export default function SpeciesCollectorCard({
                                 <Calendar size={14} className="text-[#C84B31]" />
                                 <span className="font-mono-tech text-[11px] font-extrabold uppercase tracking-wider text-[#162A20]">
                                     Seasonal Sightings ({allSpeciesEntries.length} Photo
-                                    {allSpeciesEntries.length === 1 ? '' : 's'})
+                                    {allSpeciesEntries.length === 1 ? '' : 's'}) · Click a
+                                    Polaroid to Inspect Stamps
                                 </span>
                             </div>
 
@@ -496,11 +598,27 @@ export default function SpeciesCollectorCard({
                                             return (
                                                 <div
                                                     key={entry.id || globalIdx}
-                                                    className={`relative bg-[#FBF8F1] p-2.5 pb-3 rounded-xl border-2 border-[#162A20] tactile-shadow transition-transform hover:rotate-0 hover:scale-[1.02] ${tiltClass}`}
+                                                    onClick={() =>
+                                                        setSelectedPolaroidIdx(globalIdx)
+                                                    }
+                                                    role="button"
+                                                    tabIndex={0}
+                                                    onKeyDown={(e) => {
+                                                        if (
+                                                            e.key === 'Enter' ||
+                                                            e.key === ' '
+                                                        ) {
+                                                            e.preventDefault();
+                                                            setSelectedPolaroidIdx(
+                                                                globalIdx
+                                                            );
+                                                        }
+                                                    }}
+                                                    className={`group relative bg-[#FBF8F1] p-2.5 pb-3 rounded-xl border-2 border-[#162A20] tactile-shadow transition-transform hover:rotate-0 hover:scale-[1.03] cursor-pointer text-left ${tiltClass}`}
                                                 >
                                                     <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-16 h-4 bg-[#F4DE9B]/90 border border-[#162A20]/50 rotate-1 shadow-xs pointer-events-none" />
 
-                                                    <div className="h-36 w-full bg-[#162A20] rounded-lg overflow-hidden border-2 border-[#162A20] relative">
+                                                    <div className="h-44 w-full bg-[#162A20] rounded-lg overflow-hidden border-2 border-[#162A20] relative">
                                                         {entry.imageUrl ? (
                                                             <img
                                                                 src={entry.imageUrl}
@@ -510,7 +628,9 @@ export default function SpeciesCollectorCard({
                                                         ) : (
                                                             <div className="w-full h-full flex flex-col items-center justify-center bg-[#F7F3E8] p-3">
                                                                 <img
-                                                                    src={speciesIconUrl(speciesName)}
+                                                                    src={speciesIconUrl(
+                                                                        speciesName
+                                                                    )}
                                                                     alt={speciesName}
                                                                     className="w-24 h-24 object-contain cutout-animal-art"
                                                                 />
@@ -519,8 +639,12 @@ export default function SpeciesCollectorCard({
                                                         <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-[#162A20]/85 text-[#F4DE9B] font-mono-tech text-[9px] font-extrabold uppercase border border-[#F4DE9B]/40">
                                                             #{globalIdx + 1}
                                                         </span>
+                                                        <span className="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-full bg-[#FBF8F1]/90 text-[#162A20] font-mono-tech text-[9px] font-extrabold uppercase border border-[#162A20] opacity-0 group-hover:opacity-100 transition-opacity">
+                                                            Inspect ↗
+                                                        </span>
                                                     </div>
 
+                                                    {/* Classic Polaroid Bottom Caption & Micro-Pin */}
                                                     <div className="mt-2 pt-1.5 border-t border-dashed border-[#162A20]/25 space-y-1">
                                                         <div className="flex items-center justify-between gap-1.5">
                                                             <span className="inline-block font-mono-tech text-[10px] font-extrabold uppercase tracking-wider text-[#C84B31] border border-[#C84B31] px-1.5 py-0.5 rounded bg-[#C84B31]/10 truncate">
@@ -529,7 +653,12 @@ export default function SpeciesCollectorCard({
                                                             {entry.verified && (
                                                                 <span className="font-mono-tech text-[9px] font-extrabold text-[#234733] flex items-center gap-0.5 shrink-0">
                                                                     <CheckCircle size={11} />
-                                                                    <span>ID</span>
+                                                                    <span>
+                                                                        {speciesInfo.category ===
+                                                                        'Introduced'
+                                                                            ? 'INV'
+                                                                            : 'NAT'}
+                                                                    </span>
                                                                 </span>
                                                             )}
                                                         </div>
@@ -538,22 +667,18 @@ export default function SpeciesCollectorCard({
                                                             <span>
                                                                 {new Date(
                                                                     entry.timestamp
-                                                                ).toLocaleDateString(undefined, {
-                                                                    month: 'short',
-                                                                    day: 'numeric',
-                                                                    year: 'numeric',
-                                                                })}
+                                                                ).toLocaleDateString(
+                                                                    undefined,
+                                                                    {
+                                                                        month: 'short',
+                                                                        day: 'numeric',
+                                                                        year: 'numeric',
+                                                                    }
+                                                                )}
                                                             </span>
-                                                            {entry.lat && entry.lng && (
-                                                                <Link
-                                                                    href="/map"
-                                                                    onClick={onClose}
-                                                                    className="font-extrabold text-[#162A20] hover:text-[#C84B31] underline flex items-center gap-0.5"
-                                                                >
-                                                                    <MapPin size={10} />
-                                                                    <span>Pin →</span>
-                                                                </Link>
-                                                            )}
+                                                            <span className="font-extrabold text-[#162A20] group-hover:text-[#C84B31]">
+                                                                Flip Back ↻
+                                                            </span>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -576,7 +701,9 @@ export default function SpeciesCollectorCard({
                                             <div className="flex items-center gap-2">
                                                 <button
                                                     onClick={() =>
-                                                        setPolaroidPage((p) => Math.max(0, p - 1))
+                                                        setPolaroidPage((p) =>
+                                                            Math.max(0, p - 1)
+                                                        )
                                                     }
                                                     disabled={safePage === 0}
                                                     className="px-2.5 py-1 rounded-full bg-[#FBF8F1] border border-[#162A20] text-[10px] font-mono-tech font-extrabold text-[#162A20] hover:bg-[#F4DE9B] disabled:opacity-40 flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed"
@@ -611,7 +738,10 @@ export default function SpeciesCollectorCard({
                                                 <button
                                                     onClick={() =>
                                                         setPolaroidPage((p) =>
-                                                            Math.min(totalPages - 1, p + 1)
+                                                            Math.min(
+                                                                totalPages - 1,
+                                                                p + 1
+                                                            )
                                                         )
                                                     }
                                                     disabled={safePage >= totalPages - 1}
@@ -668,7 +798,7 @@ export default function SpeciesCollectorCard({
             </div>
 
             {/* ============================================================
-                DETACHED COLLAPSIBLE FIELD REFERENCE DRAWER (NEVER CHANGES CARD SIZE)
+                DETACHED COLLAPSIBLE FIELD GUIDE DRAWER (4 TABS INCL. SOCIAL)
                ============================================================ */}
             <div className="bg-[#FBF8F1] rounded-2xl border-2 border-[#162A20] tactile-shadow overflow-hidden">
                 <div
@@ -713,11 +843,24 @@ export default function SpeciesCollectorCard({
                             <Dna size={14} />
                             <span>Taxonomy</span>
                         </button>
+                        <button
+                            onClick={() => toggleDrawerTab('social')}
+                            className={`py-1.5 px-3.5 rounded-full font-extrabold text-xs uppercase tracking-wider flex items-center gap-1.5 border-2 border-[#162A20] transition-all cursor-pointer ${
+                                openDrawerTab === 'social'
+                                    ? 'bg-[#E8B84B] text-[#162A20] tactile-shadow-sm'
+                                    : 'bg-[#FBF8F1] text-[#162A20] hover:bg-[#F4DE9B]'
+                            }`}
+                        >
+                            <Users size={14} />
+                            <span>Social</span>
+                        </button>
                     </div>
 
                     <button
                         onClick={() =>
-                            setOpenDrawerTab((prev) => (prev ? null : initialTab || 'where'))
+                            setOpenDrawerTab((prev) =>
+                                prev ? null : initialTab || 'where'
+                            )
                         }
                         className="px-2.5 py-1 rounded-full border border-[#162A20]/40 bg-[#FBF8F1] hover:bg-[#F4DE9B] text-[#162A20] font-mono-tech text-[10px] font-bold uppercase flex items-center gap-1 cursor-pointer"
                     >
@@ -727,13 +870,14 @@ export default function SpeciesCollectorCard({
                 </div>
 
                 {openDrawerTab === 'map' && (
-                    <div className="h-[360px] bg-[#FBF8F1]">
+                    <div className="h-[380px] bg-[#FBF8F1]">
                         {speciesInfo.taxonomy?.taxon_id ? (
                             <SpeciesMap
                                 taxonId={speciesInfo.taxonomy.taxon_id}
                                 userLat={location?.lat}
                                 userLng={location?.lng}
                                 animalName={speciesName}
+                                category={speciesInfo.category}
                                 observations={observations}
                             />
                         ) : (
@@ -807,7 +951,41 @@ export default function SpeciesCollectorCard({
                         </div>
                     </div>
                 )}
+
+                {openDrawerTab === 'social' && (
+                    <div className="p-6 bg-[#FBF8F1] flex flex-col sm:flex-row items-center gap-5">
+                        <img
+                            src="/mascot/pika-calling.png"
+                            alt="Calling Pika"
+                            className="w-20 h-20 object-contain shrink-0"
+                        />
+                        <div className="flex-1 text-center sm:text-left space-y-1.5">
+                            <span className="px-2.5 py-0.5 rounded-full bg-[#F4DE9B] border border-[#162A20] font-mono-tech text-[10px] font-extrabold uppercase tracking-wider text-[#162A20]">
+                                Ranger Field Log · Social Preview
+                            </span>
+                            <h3 className="font-editorial text-2xl text-[#162A20]">
+                                Shared {speciesName} Sightings &amp; Park Activity
+                            </h3>
+                            <p className="text-xs sm:text-sm text-[#5A655E]">
+                                Soon you&apos;ll see friend Polaroids spotted around your parks,
+                                compare seasonal checklists together, and celebrate rare field
+                                captures here.
+                            </p>
+                        </div>
+                    </div>
+                )}
             </div>
+
+            {/* Interactive Two-Layer Polaroid Lightbox */}
+            {selectedPolaroidIdx !== null && (
+                <PolaroidLightbox
+                    speciesInfo={speciesInfo}
+                    entries={allSpeciesEntries}
+                    initialIndex={selectedPolaroidIdx}
+                    parks={parks}
+                    onClose={() => setSelectedPolaroidIdx(null)}
+                />
+            )}
         </div>
     );
 }

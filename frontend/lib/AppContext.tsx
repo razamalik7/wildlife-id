@@ -12,6 +12,7 @@ export interface AnimalEntry {
     timestamp: Date;
     imageUrl?: string;
     verified?: boolean;
+    confidence?: number;
     taxonId?: number;
     lat?: number;
     lng?: number;
@@ -29,6 +30,10 @@ export interface SpeciesInfo {
     iucn?: string;
     ecosystem?: string;
     ecosystems?: string[];
+    encounter_tier?: string;
+    peak_season?: string;
+    activity_window?: string;
+    fun_facts?: string[];
     hotspots?: string[];
     taxonomy?: {
         kingdom?: string;
@@ -124,6 +129,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
                 timestamp: new Date(obs.observed_at),
                 imageUrl: obs.image_url,
                 verified: true,
+                confidence: obs.confidence,
                 taxonId: speciesTaxonIds[obs.species] || 0,
                 lat: obs.latitude,
                 lng: obs.longitude,

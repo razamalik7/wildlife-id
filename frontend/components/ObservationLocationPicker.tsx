@@ -6,47 +6,9 @@ import L from "leaflet";
 import { useState, useEffect } from "react";
 import { MapPin, Check, Search } from "lucide-react";
 import { ParkRecord } from "@/lib/ecosystems";
+import { createPikaLocationIcon } from "@/lib/pikaPin";
 
-const pinIcon = L.divIcon({
-    className: "custom-pin-icon",
-    html: `
-    <div style="
-      width: 42px;
-      height: 42px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-    ">
-      <div style="
-        position: absolute;
-        width: 58px;
-        height: 58px;
-        background: rgba(200, 75, 49, 0.25);
-        border-radius: 50%;
-        animation: pulse 2s infinite;
-      "></div>
-      <div style="
-        width: 22px;
-        height: 22px;
-        background: #C84B31;
-        border: 3px solid #FBF8F1;
-        outline: 2px solid #162A20;
-        border-radius: 50%;
-        box-shadow: 2px 2px 0px #162A20;
-      "></div>
-    </div>
-    <style>
-      @keyframes pulse {
-        0% { transform: scale(0.8); opacity: 1; }
-        50% { transform: scale(1.25); opacity: 0.45; }
-        100% { transform: scale(0.8); opacity: 1; }
-      }
-    </style>
-  `,
-    iconSize: [42, 42],
-    iconAnchor: [21, 21],
-});
+const pinIcon = createPikaLocationIcon(true);
 
 interface Props {
     initialLat?: number;

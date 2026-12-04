@@ -8,11 +8,12 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
+import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "api"))
 
-from geo_atlas import GEO_ATLAS  # noqa: E402
+from geo_atlas import GEO_ATLAS, _format_peak_months  # noqa: E402
 
 API_CFG_PATH = ROOT / "api" / "species_config.json"
 WEB_CFG_PATH = ROOT / "frontend" / "public" / "species_config.json"
@@ -147,6 +148,809 @@ PREFERRED_PARK_TYPES = (
     "state park",
 )
 
+FIELD_FACTS: dict[str, tuple[str, list[str]]] = {
+    "American Bison": (
+        "Diurnal",
+        [
+            "North America's heaviest land mammal, with bulls weighing up to 2,000 pounds.",
+            "Can sprint up to 35 mph and pivot quickly despite its massive shoulders.",
+            "Wallowing in dry dust bowls coats fur to deter biting insects.",
+        ],
+    ),
+    "American Black Bear": (
+        "Crepuscular",
+        [
+            "Coat colors range from jet black to cinnamon, blond, and rare glacier blue-gray.",
+            "Strong curved claws let adults and cubs climb tall trees in seconds.",
+            "Remember productive berry patches and nut groves across decades of foraging.",
+        ],
+    ),
+    "Grizzly Bear": (
+        "Crepuscular",
+        [
+            "Recognized by a prominent muscular shoulder hump used for digging roots and dens.",
+            "Serrated front claws grow up to 4 inches long for excavating marmots.",
+            "Gain hundreds of pounds in autumn hyperphagia before winter denning.",
+        ],
+    ),
+    "Moose": (
+        "Crepuscular",
+        [
+            "The largest member of the deer family; bulls regrow antlers spanning 6 feet wide.",
+            "Dive up to 18 feet underwater to graze aquatic pondweed in summer.",
+            "Hollow winter guard hairs trap insulating air for subzero survival.",
+        ],
+    ),
+    "White-tailed Deer": (
+        "Crepuscular",
+        [
+            "Flashes a bright white tail underside as an alarm flag when startled.",
+            "Fawns are born nearly scentless with camouflaged spots for their first months.",
+            "Four-chambered stomachs allow browsing tough winter twigs and acorns.",
+        ],
+    ),
+    "Mountain Lion": (
+        "Crepuscular",
+        [
+            "Can leap 18 feet vertically into trees and over 40 feet horizontally in one bound.",
+            "Unable to roar, adults communicate with eerie whistles, purrs, and chirps.",
+            "Caches large prey beneath leaves and pine needles to feed over several days.",
+        ],
+    ),
+    "Coyote": (
+        "Crepuscular",
+        [
+            "Yips and howls create a chorus effect that makes a pair sound like a full pack.",
+            "Highly adaptable omnivores thriving from desert washes to urban greenbelts.",
+            "Often hunt alongside badgers, catching rodents that flee from underground.",
+        ],
+    ),
+    "Bobcat": (
+        "Crepuscular",
+        [
+            "Named for its short, bobbed tail tipped with white above and black underneath.",
+            "Prominent facial ruffs funnel faint rustling sounds from prey into tufted ears.",
+            "Territorial ambush hunters patrolling rugged rock ledges and thickets.",
+        ],
+    ),
+    "Gray Wolf": (
+        "Crepuscular",
+        [
+            "Cooperative packs coordinate hunts using vocal howls audible several miles away.",
+            "Huge webbed paws act like snowshoes across deep northern powder.",
+            "Reintroductions restore riverside willows by keeping elk herds on the move.",
+        ],
+    ),
+    "Raccoon": (
+        "Nocturnal",
+        [
+            "Sensitive front paws contain four times more sensory receptors than hind feet.",
+            "Wetting food items softens outer shells and sharpens tactile nerve signals.",
+            "Agile hind ankles rotate 180 degrees so they can climb down trees headfirst.",
+        ],
+    ),
+    "North American Beaver": (
+        "Crepuscular",
+        [
+            "Continuously growing incisors are reinforced with iron-rich orange enamel.",
+            "Transparent eyelids act as swim goggles while hauling branches underwater.",
+            "Dammed ponds create rich wetland nurseries for amphibians, trout, and waterfowl.",
+        ],
+    ),
+    "Striped Skunk": (
+        "Nocturnal",
+        [
+            "Before spraying, skunks warn threats by stamping front feet and arching tails.",
+            "Their sulfur-based spray is accurate up to 10 feet and deters bears.",
+            "Dig conical pits across lawns and meadows while foraging for beetle grubs.",
+        ],
+    ),
+    "Virginia Opossum": (
+        "Nocturnal",
+        [
+            "North America's only native marsupial, raising tiny joeys inside a warm pouch.",
+            "Prehensile tail helps steady climbs along thin branches and carry nesting leaves.",
+            "Naturally resistant to snake venom and clears thousands of ticks each season.",
+        ],
+    ),
+    "Eastern Gray Squirrel": (
+        "Diurnal",
+        [
+            "Caches thousands of acorns individually using spatial memory to recover most.",
+            "Forgotten buried nuts regenerate oak and hickory forests across eastern parks.",
+            "Fluffy tail acts as a parachute during 15-foot leaps and a warm winter blanket.",
+        ],
+    ),
+    "Red Fox": (
+        "Crepuscular",
+        [
+            "Detects Earth's magnetic field to gauge high-arcing snow dives onto hidden mice.",
+            "Distinguished in any color morph by a bright white tail tip.",
+            "Retractable claw grips help scale sloping tree trunks to rest or scout.",
+        ],
+    ),
+    "Bald Eagle": (
+        "Diurnal",
+        [
+            "Builds the largest tree nests in North America, reusing sites for decades.",
+            "Full white head and tail plumage appear only at 4 to 5 years of age.",
+            "Locking talon tendons let eagles grip slick salmon firmly in midflight.",
+        ],
+    ),
+    "Red-tailed Hawk": (
+        "Diurnal",
+        [
+            "Its raspy descending scream is the signature raptor call heard across cinema.",
+            "Eyesight resolves small rodents clearly from over a hundred feet aloft.",
+            "Patrols highway edges and open prairie edges from high utility perches.",
+        ],
+    ),
+    "Great Blue Heron": (
+        "Diurnal",
+        [
+            "Special chest powder-down feathers crumble into powder to wipe off fish slime.",
+            "An S-curved neck snaps forward like a coiled spring to spear fish.",
+            "Nests high in wetland treetop colonies called rookeries.",
+        ],
+    ),
+    "Wild Turkey": (
+        "Diurnal",
+        [
+            "Despite their heavy build, turkeys burst into flight at speeds near 50 mph.",
+            "Roosts high on forest branches at dusk to stay safe from nighttime predators.",
+            "Males change bare head colors between red, white, and blue within seconds.",
+        ],
+    ),
+    "Canada Goose": (
+        "Diurnal",
+        [
+            "Flying in a V formation boosts flock range by cutting wind drag for followers.",
+            "Strong pair bonds often last for life, with both parents guarding goslings.",
+            "Stops over at coastal estuaries and wetlands during 2,000-mile migrations.",
+        ],
+    ),
+    "American Alligator": (
+        "Crepuscular",
+        [
+            "Egg nest temperature determines hatchling sex: warmer nests yield more males.",
+            "Digs deep wetland gator holes that hold water for wildlife during dry spells.",
+            "Replaces worn conical teeth continuously throughout life, cycling thousands.",
+        ],
+    ),
+    "Common Box Turtle": (
+        "Diurnal",
+        [
+            "A hinged lower shell snaps completely shut to seal head and legs from predators.",
+            "Many wild individuals remain within a few acres for lifespans past 50 years.",
+            "Tolerates toxic forest mushrooms, making its flesh unpalatable to attackers.",
+        ],
+    ),
+    "American Crocodile": (
+        "Nocturnal",
+        [
+            "Unlike alligators, a large fourth lower tooth stays visible when the jaw closes.",
+            "Specialized tongue glands excrete excess salt for coastal mangrove living.",
+            "Much shyer than alligators, inhabiting brackish South Florida lagoons and bays.",
+        ],
+    ),
+    "Burmese Python": (
+        "Nocturnal",
+        [
+            "Heat-sensing pits along the upper lip detect warm-blooded prey in pitch darkness.",
+            "An invasive South Florida apex predator capable of swimming miles in marsh water.",
+            "Reversible metabolic shifts triple heart and gut size when digesting big meals.",
+        ],
+    ),
+    "Green Iguana": (
+        "Diurnal",
+        [
+            "A translucent third eye atop the head senses overhead shadows from hawks.",
+            "Drops abruptly from canal trees into water to swim away from danger.",
+            "Cold snaps below 45°F temporarily stun basking iguanas into torpor.",
+        ],
+    ),
+    "Argentine Black and White Tegu": (
+        "Diurnal",
+        [
+            "Capable of raising body temperature up to 18°F above ambient air during breeding.",
+            "Intelligent opportunistic foragers that raid ground-nesting bird and reptile eggs.",
+            "Established as an invasive species in southern and central Florida habitats.",
+        ],
+    ),
+    "Cane Toad": (
+        "Nocturnal",
+        [
+            "Large shoulder glands secrete potent bufotoxin that can fatally poison pets.",
+            "Feeds aggressively on anything small enough to swallow, from beetles to frogs.",
+            "Adults often congregate under porch and street lights for easy insect meals.",
+        ],
+    ),
+    "European Starling": (
+        "Diurnal",
+        [
+            "Wheel in synchronized aerial murmurations of thousands of birds at dusk.",
+            "Skilled vocal mimics capable of copying hawks, frogs, and mechanical chimes.",
+            "All North American birds descend from roughly 100 released in New York in 1890.",
+        ],
+    ),
+    "House Sparrow": (
+        "Diurnal",
+        [
+            "Takes frequent dust baths to strip excess oil and parasites from feathers.",
+            "Introduced in the 1850s and now closely tied to towns, barns, and parks.",
+            "Males sport larger black throat bibs as a badge of social dominance.",
+        ],
+    ),
+    "Rock Pigeon": (
+        "Diurnal",
+        [
+            "Produces nutrient-rich crop milk to feed squabs during their first week.",
+            "Detects infrasound and geomagnetic cues to navigate hundreds of miles home.",
+            "Sips water continuously by suction rather than tilting the head back.",
+        ],
+    ),
+    "Monk Parakeet": (
+        "Diurnal",
+        [
+            "Unique among parrots for weaving giant multi-chamber stick condominium nests.",
+            "Insulated communal twig nests help escaped colonies survive northern winters.",
+            "Forms noisy green flocks along palm boulevards and coastal parks.",
+        ],
+    ),
+    "Wild Boar": (
+        "Nocturnal",
+        [
+            "Uses a tough disk-shaped snout to overturn forest turf in search of roots.",
+            "Dense coats and thick shoulder shields protect boars in dense thorn thickets.",
+            "Reproduces rapidly, creating severe erosion in Appalachian and Gulf ecosystems.",
+        ],
+    ),
+    "Nutria": (
+        "Crepuscular",
+        [
+            "Bright orange self-sharpening incisors chew through wetland marsh reeds nonstop.",
+            "Webbed hind feet make them swift swimmers along coastal bayous and ponds.",
+            "Heavy grazing strips root mats, accelerating marsh loss along the Gulf Coast.",
+        ],
+    ),
+    "Elk": (
+        "Crepuscular",
+        [
+            "Bulls bugle across alpine meadows each autumn in calls audible miles away.",
+            "Antlers can grow an inch per day in summer velvet, fueled by mineral intake.",
+            "Ivory-like upper canine teeth called ivories grow in both stags and cows.",
+        ],
+    ),
+    "Pronghorn": (
+        "Diurnal",
+        [
+            "Fastest land mammal in the Western Hemisphere, cruising above 50 mph.",
+            "Oversized windpipe, heart, and lungs deliver huge oxygen bursts on open plains.",
+            "Sheds outer horn sheaths annually around a permanent bony core.",
+        ],
+    ),
+    "Northern Cardinal": (
+        "Diurnal",
+        [
+            "Unlike most songbirds, both male and female cardinals sing complex melodies.",
+            "Brilliant crimson feathers come from carotenoid pigments in berries and seeds.",
+            "Does not migrate, brightening snowy woodland feeders all winter long.",
+        ],
+    ),
+    "American Bullfrog": (
+        "Nocturnal",
+        [
+            "Males emit deep bass jug-o-rum calls that carry half a mile across ponds.",
+            "Tadpoles often overwinter twice before metamorphosing into giant adults.",
+            "Ambush predators known to eat insects, mice, small turtles, and other frogs.",
+        ],
+    ),
+    "Gila Monster": (
+        "Diurnal",
+        [
+            "Stores backup fat inside a thick striped tail to survive lean desert seasons.",
+            "Venomous grooved lower teeth deliver toxin as it chews firmly onto prey.",
+            "Spends over 90% of its life sheltered in cool desert burrows.",
+        ],
+    ),
+    "Nine-banded Armadillo": (
+        "Crepuscular",
+        [
+            "Identical quadruplets are born in almost every litter from a single fertilized egg.",
+            "Can gulp air to float across creeks or hold its breath to walk along stream beds.",
+            "Startled armadillos leap straight upward three to four feet before bolting.",
+        ],
+    ),
+    "Bighorn Sheep": (
+        "Diurnal",
+        [
+            "Rams clash horns at combined speeds near 40 mph cushioned by honeycombed skulls.",
+            "Split rubbery hooves grip narrow granite ledges only two inches wide.",
+            "Annual growth rings on spiraling horns reveal a ram's age.",
+        ],
+    ),
+    "North American River Otter": (
+        "Crepuscular",
+        [
+            "Dense oiled fur of over 50,000 hairs per square inch keeps cold water out.",
+            "Slides down muddy riverbanks and snow slopes repeatedly for travel and play.",
+            "Sensitive facial whiskers detect fish turbulence inside murky water.",
+        ],
+    ),
+    "Polar Bear": (
+        "Diurnal",
+        [
+            "Hollow clear guard hairs scatter light to look white over heat-absorbing black skin.",
+            "Can swim continuously across open Arctic water for days searching for sea ice.",
+            "Detects seal breathing holes buried beneath three feet of wind-packed snow.",
+        ],
+    ),
+    "Arctic Fox": (
+        "Diurnal",
+        [
+            "Seasonal molts shift coats from slate-brown in summer to pure white in winter.",
+            "Thick fur coats even the paw pads, letting them tread across sea ice comfortably.",
+            "Follows polar bears across tundra and pack ice to scavenge leftover seals.",
+        ],
+    ),
+    "Caribou": (
+        "Diurnal",
+        [
+            "The only deer species where both bulls and cows regularly grow antlers.",
+            "Hollow-scooped hooves act as paddles in rivers and shovels for lichen under snow.",
+            "Barren-ground herds undertake the longest terrestrial migrations on Earth.",
+        ],
+    ),
+    "Thinhorn Sheep": (
+        "Diurnal",
+        [
+            "Encompasses snowy-white Dall sheep and dark slate-colored Stone sheep of the north.",
+            "Grazes steep subarctic alpine ridges where wolves cannot easily pursue.",
+            "Amber horns flare into wide translucent curls on mature northern rams.",
+        ],
+    ),
+    "Muskox": (
+        "Diurnal",
+        [
+            "Downy qiviut underwool is eight times warmer than sheep wool by weight.",
+            "Adults form an outward-facing horn ring around calves when wolves approach.",
+            "An Ice Age survivor adapted to windswept high-Arctic tundra.",
+        ],
+    ),
+    "Wolverine": (
+        "Diurnal",
+        [
+            "Covers up to 15 miles a day across rugged snowy mountains with ease.",
+            "Massive jaws crush frozen caribou bones and antlers buried in avalanches.",
+            "Huge flat furry paws distribute weight across deep mountain snowpack.",
+        ],
+    ),
+    "Spotted Salamander": (
+        "Nocturnal",
+        [
+            "Emerges en masse during warm early-spring rains to breed in vernal pools.",
+            "Egg masses host symbiotic green algae that supply embryos with extra oxygen.",
+            "Bright yellow dorsal spots warn predators of mildly toxic skin secretions.",
+        ],
+    ),
+    "Eastern Newt": (
+        "Diurnal",
+        [
+            "Passes through a bright orange land-dwelling red eft phase for up to seven years.",
+            "Vibrant eft coloration advertises potent tetrodotoxin skin defenses.",
+            "Returns to woodland ponds as an olive-green adult with keeled swimming tail.",
+        ],
+    ),
+    "Eastern Hellbender": (
+        "Nocturnal",
+        [
+            "North America's largest salamander, reaching over two feet in cool stony rivers.",
+            "Frilled skin folds absorb dissolved oxygen directly from fast, clean currents.",
+            "Bioindicator species whose presence signals healthy unpolluted mountain streams.",
+        ],
+    ),
+    "Snowy Owl": (
+        "Diurnal",
+        [
+            "Unlike most owls, hunts primarily by daylight across open tundra and dunes.",
+            "Dense feathering blankets legs and toes down to the curved black talons.",
+            "Irruptive winters send young owls south to coastal beaches and Great Lakes shores.",
+        ],
+    ),
+    "Peregrine Falcon": (
+        "Diurnal",
+        [
+            "Fastest animal on Earth, diving in hunting stoops exceeding 200 mph.",
+            "Cones inside nostrils break high-speed airflow so it can breathe mid-dive.",
+            "Nests equally well on high sea cliffs, canyon ledges, and tall city bridges.",
+        ],
+    ),
+    "Barn Owl": (
+        "Nocturnal",
+        [
+            "Heart-shaped facial disk funnels faint mouse rustles asymmetrically to each ear.",
+            "Can pinpoint and strike hidden vole prey in absolute darkness by sound alone.",
+            "Serrated wing leading edges silence wingbeats over open pastures.",
+        ],
+    ),
+    "Ring-necked Pheasant": (
+        "Diurnal",
+        [
+            "Native to Asia, now naturalized across North American grasslands and farm hedgerows.",
+            "Roosters deliver a sharp double squawk followed by loud wing-fluttering beats.",
+            "Prefers sprinting through dense tallgrass cover before bursting into flight.",
+        ],
+    ),
+    "Mute Swan": (
+        "Diurnal",
+        [
+            "Curved S-neck and orange-red bill with a black basal knob mark adults.",
+            "Aggressively defends wetland nesting territories by busking arched wings.",
+            "Upends head-first to pull submerged pond weeds up to three feet deep.",
+        ],
+    ),
+    "Brown Anole": (
+        "Diurnal",
+        [
+            "Rapidly extends an orange-red throat dewlap to claim sun-warmed fence posts.",
+            "Sticky toe pads hold millions of microscopic hairs for climbing slick leaves.",
+            "Highly successful introduced lizard now abundant across Florida yards.",
+        ],
+    ),
+    "Nile Monitor": (
+        "Diurnal",
+        [
+            "Strong laterally flattened tail acts as a rudder through brackish South Florida canals.",
+            "Capable predator that raids burrowing owl, gopher tortoise, and sea turtle nests.",
+            "Can remain submerged underwater for well over half an hour.",
+        ],
+    ),
+    "Axis Deer": (
+        "Crepuscular",
+        [
+            "Retains crisp white fawn spots across a golden-rufous coat throughout adulthood.",
+            "Introduced from India to Texas and Hawaii ranchlands in the 1930s.",
+            "Often associates beneath trees where monkeys or birds drop ripe fruit.",
+        ],
+    ),
+    "Blue Jay": (
+        "Diurnal",
+        [
+            "Bright blue plumage comes from light-scattering feather structures, not blue pigment.",
+            "Frequently mimics red-shouldered and red-tailed hawk screams to scatter competitors.",
+            "Buried caches help spread oak acorns far beyond parent woodland groves.",
+        ],
+    ),
+    "Harbor Seal": (
+        "Diurnal",
+        [
+            "Hauls out on tidal sandbars and kelp rocks in relaxed banana-shaped poses.",
+            "Lacks external ear flaps and bounces forward on its belly using short flippers.",
+            "Large dark eyes gather dim light cleanly during deep coastal dives.",
+        ],
+    ),
+    "California Sea Lion": (
+        "Diurnal",
+        [
+            "Distinctive barking chorus echoes across Pacific piers and rocky breakwaters.",
+            "Rotates hind flippers forward to walk and climb up steep coastal jetties.",
+            "Swims in dynamic bursts over 20 mph chasing schooling squid and sardines.",
+        ],
+    ),
+    "Walrus": (
+        "Diurnal",
+        [
+            "Elongated ivory tusks serve as ice picks for hauling heavy bodies onto floes.",
+            "Sensitive whisker beds feel out buried clams along murky Arctic seafloors.",
+            "Air sacs under the throat let sleeping walruses float upright at sea.",
+        ],
+    ),
+    "Northern Elephant Seal": (
+        "Diurnal",
+        [
+            "Bulls inflate bulbous snouts to amplify booming territorial bellows across beaches.",
+            "Routinely dives deeper than 4,000 feet for over an hour hunting deep squid.",
+            "Molts an entire outer layer of skin and fur in one dramatic annual haul-out.",
+        ],
+    ),
+    "Great Horned Owl": (
+        "Nocturnal",
+        [
+            "Talon crushing grip exerts over 300 pounds per square inch on large prey.",
+            "Prominent ear tufts are purely display feathers, not true ears.",
+            "One of the few wild predators capable of taking striped skunks regularly.",
+        ],
+    ),
+    "Veiled Chameleon": (
+        "Diurnal",
+        [
+            "Ballistic tongue shoots out faster than the human eye can track to snag insects.",
+            "Conical eyes rotate independently, giving near 360-degree visual awareness.",
+            "Reaches trees and backyard citrus groves across parts of southern Florida.",
+        ],
+    ),
+    "Tokay Gecko": (
+        "Nocturnal",
+        [
+            "Named for its loud territorial to-kay bark echoing across humid walls at night.",
+            "Adhesive toe pads stick effortlessly to vertical glass without sticky secretions.",
+            "Fierce insectivore thriving in warm subtropical Florida neighborhoods.",
+        ],
+    ),
+    "Eastern Chipmunk": (
+        "Diurnal",
+        [
+            "Stretchable cheek pouches expand to carry dozens of acorns per trip underground.",
+            "Excavates neat burrow entrances with zero dirt mound by carrying soil away.",
+            "Enters winter torpor inside burrows stuffed with pounds of stored nuts.",
+        ],
+    ),
+    "Osprey": (
+        "Diurnal",
+        [
+            "Reversible outer toe rotates backward to grip slippery trout two-by-two in talons.",
+            "Aligns caught fish head-first in flight to cut aerodynamic wind resistance.",
+            "Relies strictly on live fish, nesting atop channel markers and coastal snags.",
+        ],
+    ),
+    "Brown Pelican": (
+        "Diurnal",
+        [
+            "Plunge-dives dramatically from 60 feet aloft, scooping up gallons of fish water.",
+            "Air sacs beneath breast skin cushion high-speed impact with ocean waves.",
+            "Strains seawater cleanly through the bill edges before swallowing fish whole.",
+        ],
+    ),
+    "Western Diamondback Rattlesnake": (
+        "Crepuscular",
+        [
+            "Adds a new hollow keratin rattle segment with every skin molt throughout life.",
+            "Infrared pit organs between eye and nostril map warm rodent trails in darkness.",
+            "Coils along desert boulders and canyon trails to warm up in mild sun.",
+        ],
+    ),
+    "Common Garter Snake": (
+        "Diurnal",
+        [
+            "Thousands gather in limestone sinkhole dens across Manitoba each spring.",
+            "Produces mild saliva toxin and resists deadly newt skin poisons.",
+            "Bears dozens of live young rather than laying leathery eggs.",
+        ],
+    ),
+    "Eastern Copperhead": (
+        "Crepuscular",
+        [
+            "Hourglass-shaped crossbands blend invisibly into dry autumn oak leaf litter.",
+            "Young copperheads sport bright sulfur-yellow tails used to lure frogs.",
+            "Relies on stillness first when approached, vibrating tails sharply in dry leaves.",
+        ],
+    ),
+    "Domestic Cat": (
+        "Crepuscular",
+        [
+            "Flexible collarbones let cats squeeze cleanly through any gap their head fits.",
+            "Specialized tongue papillae comb fur and strip meat cleanly off small prey.",
+            "Keeping cats indoors protects billions of native songbirds and lizards yearly.",
+        ],
+    ),
+    "Domestic Dog": (
+        "Diurnal",
+        [
+            "Olfactory bulb covers roughly 300 million scent receptors across canine breeds.",
+            "Shared thousands of years of trail companionship across diverse human habitats.",
+            "Leashing dogs in parks prevents stress to nesting shorebirds and deer.",
+        ],
+    ),
+    "Common Snapping Turtle": (
+        "Diurnal",
+        [
+            "Cannot tuck fully into its shell, defending itself on land with swift lunges.",
+            "Rests calmly in shallow pond muck with only nostrils and eyes above water.",
+            "Can breathe minimally underwater through vascular throat membranes while brumating.",
+        ],
+    ),
+    "Painted Turtle": (
+        "Diurnal",
+        [
+            "Stacks neatly on sunlit pond logs, absorbing warmth for digestion and basking.",
+            "Cold-tolerant hatchlings freeze lightly inside shallow winter nests and thaw alive.",
+            "Red and yellow carapace markings identify eastern, midland, and western forms.",
+        ],
+    ),
+    "Eastern Cottontail": (
+        "Crepuscular",
+        [
+            "Zigzags sharply in short bursts to break pursuit by hawks and foxes.",
+            "Flashes a snowy white powder-puff tail while bounding into briar cover.",
+            "Freezes motionless in clover lawns relying on camouflage until almost stepped on.",
+        ],
+    ),
+    "American Mink": (
+        "Nocturnal",
+        [
+            "Glossy chocolate fur stays sleek and water-repellent during icy stream dives.",
+            "Agile semi-aquatic hunters stalking crayfish, frogs, muskrats, and shore fish.",
+            "Marks riverside boulders with strong musky scent glands along territory lines.",
+        ],
+    ),
+    "Black-tailed Prairie Dog": (
+        "Diurnal",
+        [
+            "Calls encode specific predator shape, size, color, and travel speed to neighbors.",
+            "Raised volcano-rim burrow mounds pull cooling breezes smoothly underground.",
+            "Keystone grazer supporting burrowing owls, hawks, and black-footed ferrets.",
+        ],
+    ),
+    "North American Porcupine": (
+        "Nocturnal",
+        [
+            "Carries roughly 30,000 barbed quills coated with natural antibacterial fatty acids.",
+            "Craves salt strongly, famously gnawing sweaty wooden tool handles and boots.",
+            "Clambers patiently up conifers to strip sweet inner cambium bark in winter.",
+        ],
+    ),
+    "Jaguar": (
+        "Crepuscular",
+        [
+            "Possesses the strongest relative bite force among big cats, piercing turtle shells.",
+            "Rare wandering males from Mexico occasionally patrol southern Arizona sky islands.",
+            "Distinctive dark rosettes hold small central spots unlike any African leopard.",
+        ],
+    ),
+    "Eastern Fox Squirrel": (
+        "Diurnal",
+        [
+            "North America's largest tree squirrel, favoring open savanna oaks and park edges.",
+            "Coat patterns vary sharply from rusty orange-bellied gray to silver or solid black.",
+            "Balances confidently along thin oak branches gathering hickory nuts.",
+        ],
+    ),
+    "American Red Squirrel": (
+        "Diurnal",
+        [
+            "Scolds intruders with loud rattling buzzes from spruce-cone middens.",
+            "Defends central pinecone hoards containing thousands of stored winter seeds.",
+            "Roughly half the size of gray squirrels with crisp white eye rings.",
+        ],
+    ),
+    "Groundhog": (
+        "Diurnal",
+        [
+            "True deep hibernator whose heart rate plunges from 80 beats to 5 per minute.",
+            "Multi-exit hillside tunnels provide escape routes and shelter foxes later.",
+            "Whistles sharply before diving down burrows, earning the name whistle-pig.",
+        ],
+    ),
+    "Yellow-bellied Marmot": (
+        "Diurnal",
+        [
+            "Spends nearly eight months hibernating beneath alpine talus snowdrifts.",
+            "Posts sentries atop sunlit boulders to chirp warnings when golden eagles pass.",
+            "Basks spread-eagle on granite rocks each morning after freezing mountain nights.",
+        ],
+    ),
+    "Desert Tortoise": (
+        "Diurnal",
+        [
+            "Excavates deep cooling tunnels spanning up to 30 feet underground in hardpan.",
+            "Stores months of precious desert rainwater inside an expandable bladder.",
+            "Spends nearly 95% of the year underground avoiding scorching Mojave heat.",
+        ],
+    ),
+    "Rhesus Macaque": (
+        "Diurnal",
+        [
+            "Small troop thrives along Florida's Silver River cypress swamps after 1930s release.",
+            "Skilled swimmers that leap from cypress limbs cleanly across river bends.",
+            "Communicates hierarchy with rapid silent lip-smacks and brow flashes.",
+        ],
+    ),
+    "American Badger": (
+        "Nocturnal",
+        [
+            "Plows straight into hard prairie dirt with massive curved foreclaws chasing gophers.",
+            "Loose tough neck hide lets a cornered badger twist around inside its skin.",
+            "Frequently teams up alongside coyotes to trap escaping ground squirrels.",
+        ],
+    ),
+    "American Marten": (
+        "Crepuscular",
+        [
+            "Slender golden-throated tree weasel that chases red squirrels through spruce crowns.",
+            "Large furry paws support agile winter travel over soft deep snowpack.",
+            "Denning sites depend on old-growth snags and fallen hollow conifer logs.",
+        ],
+    ),
+    "Ocelot": (
+        "Nocturnal",
+        [
+            "Endangered wild cat with chain-like coat spots persisting in dense Texas thornscrub.",
+            "Fewer than 100 wild ocelots remain north of the Rio Grande in coastal thickets.",
+            "Nimble climbers that hunt rats, rabbits, and birds cleanly under brush canopies.",
+        ],
+    ),
+    "Gemsbok": (
+        "Diurnal",
+        [
+            "Blood vessels cool hot arterial blood inside the nasal sinus before reaching brain.",
+            "Straight spear-like horns up to three feet long deter lions and desert predators.",
+            "Introduced to New Mexico's Tularosa Basin grasslands in the late 1960s.",
+        ],
+    ),
+    "Gray Fox": (
+        "Nocturnal",
+        [
+            "One of the only canines on Earth able to scale vertical tree trunks easily.",
+            "Semi-retractable hooked claws help grip rough oak bark and dodge coyotes.",
+            "Salt-and-pepper pelage sports a bold black stripe running down the tail top.",
+        ],
+    ),
+    "Black-footed Ferret": (
+        "Nocturnal",
+        [
+            "Once declared extinct in the wild until 18 survivors were found in Wyoming.",
+            "Depends almost exclusively on prairie dog towns for both food and burrow shelter.",
+            "Elongated slim body slips through underground tunnels chasing sleeping prey.",
+        ],
+    ),
+    "Sea Otter": (
+        "Diurnal",
+        [
+            "Boasts the densest fur on Earth, packing up to one million hairs per square inch.",
+            "Cracks hard clams on chest anvils using favorite stones tucked in armpit pouches.",
+            "Wraps inside floating kelp fronds while sleeping so tides never drift them offshore.",
+        ],
+    ),
+    "American Flamingo": (
+        "Diurnal",
+        [
+            "Pink hue comes from pigments in brine shrimp and algae strained by its bill.",
+            "Balances gracefully on one tucked leg to cut body heat loss in cool flats.",
+            "Hurricane winds periodically sweep Caribbean flamingos onto South Florida bays.",
+        ],
+    ),
+    "Green Anole": (
+        "Diurnal",
+        [
+            "Shifts between vibrant emerald green and warm bark brown depending on temperature.",
+            "Males inflate bright pink throat fans during spring push-up territory displays.",
+            "Often perches high in foliage while invasive brown anoles occupy lower ground.",
+        ],
+    ),
+    "Whooping Crane": (
+        "Diurnal",
+        [
+            "Tallest bird in North America, standing five feet tall with a seven-foot wingspan.",
+            "Rebounded from just 15 wild migrating individuals in 1941 through strict protection.",
+            "Coiled windpipes inside the breastbone produce trumpeting bugles audible two miles away.",
+        ],
+    ),
+    "Mountain Goat": (
+        "Diurnal",
+        [
+            "Cloven hooves combine hard rim edges with grippy concave pads for sheer ice.",
+            "Shaggy double wool coat sheds wind above 10,000 feet through alpine blizzards.",
+            "Leaps effortlessly across terrifying cliff ledges to lick mineral salt seams.",
+        ],
+    ),
+    "Snowshoe Hare": (
+        "Crepuscular",
+        [
+            "Huge splayed furry hind feet spread weight cleanly atop deep winter snow.",
+            "Seasonal molts turn coats snow-white each autumn, leaving only black ear tips.",
+            "Ten-year population surges directly drive northern Canada lynx boom cycles.",
+        ],
+    ),
+    "Mallard": (
+        "Diurnal",
+        [
+            "Males gleam in iridescent emerald green heads, while hens wear mottled camouflage.",
+            "Dabbling feeders tip tails skyward to strain submerged seeds and water insects.",
+            "Wild and feral mallards form the ancestral lineage behind most domestic ducks.",
+        ],
+    ),
+}
+
 
 def _format_hotspot(park: dict) -> str:
     name = park["name"]
@@ -199,6 +1003,42 @@ def _pick_empirical_hotspots(taxon_id: int | None) -> list[str]:
     return chosen
 
 
+def _compute_empirical_stats(sp: dict) -> tuple[str, str]:
+    """Derive continent-wide Encounter Tier and empirical Peak Season from GeoAtlas grid."""
+    tid = sp.get("taxonomy", {}).get("taxon_id")
+    iucn = sp.get("iucn", "")
+    category = sp.get("category", "Native")
+    gidx = GEO_ATLAS.taxon_to_grid_idx.get(int(tid)) if tid else None
+    sp_cells = GEO_ATLAS.species_cells.get(gidx, {}) if gidx is not None else {}
+
+    if not sp_cells:
+        if category == "Domestic":
+            return "Familiar", "Year-Round"
+        return "Rare Sighting", "Year-Round"
+
+    total_vec = np.zeros(12, dtype=np.float32)
+    for v in sp_cells.values():
+        total_vec += v
+    total_obs = float(total_vec.sum())
+    n_cells = len(sp_cells)
+    peak_season = _format_peak_months(total_vec)
+
+    if category == "Domestic" or (
+        total_obs >= 45000
+        and n_cells >= 400
+        and iucn not in ("Vulnerable", "Endangered", "Critically Endangered")
+    ):
+        tier = "Familiar"
+    elif iucn in ("Endangered", "Critically Endangered") or total_obs < 1200 or n_cells < 45:
+        tier = "Rare Sighting"
+    elif iucn == "Vulnerable" or total_obs < 8000 or n_cells < 180:
+        tier = "Elusive"
+    else:
+        tier = "Occasional"
+
+    return tier, peak_season
+
+
 def main() -> None:
     cfg = json.loads(API_CFG_PATH.read_text(encoding="utf-8"))
     cfg_names = {s["name"] for s in cfg}
@@ -207,12 +1047,24 @@ def main() -> None:
     if missing or extra:
         raise RuntimeError(f"BIOME_TABLE mismatch: missing={missing}, extra={extra}")
 
+    missing_facts = cfg_names - set(FIELD_FACTS.keys())
+    extra_facts = set(FIELD_FACTS.keys()) - cfg_names
+    if missing_facts or extra_facts:
+        raise RuntimeError(f"FIELD_FACTS mismatch: missing={missing_facts}, extra={extra_facts}")
+
     replaced_count = 0
     for sp in cfg:
         name = sp["name"]
         primary, multi = BIOME_TABLE[name]
         sp["ecosystem"] = primary
         sp["ecosystems"] = list(multi)
+
+        tier, peak_season = _compute_empirical_stats(sp)
+        activity_window, facts = FIELD_FACTS[name]
+        sp["encounter_tier"] = tier
+        sp["peak_season"] = peak_season
+        sp["activity_window"] = activity_window
+        sp["fun_facts"] = list(facts)
 
         if name in EXPLICIT_HOTSPOTS:
             sp["hotspots"] = list(EXPLICIT_HOTSPOTS[name])

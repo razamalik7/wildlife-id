@@ -2,15 +2,10 @@
 
 import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
-import L from "leaflet";
 import { useState, useEffect } from "react";
+import { createPikaLocationIcon } from "@/lib/pikaPin";
 
-const icon = L.icon({
-  iconUrl: "https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon.png",
-  shadowUrl: "https://unpkg.com/leaflet@1.7.1/dist/images/marker-shadow.png",
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-});
+const icon = createPikaLocationIcon(false);
 
 interface Props {
   onLocationSelect: (lat: number, lng: number) => void;

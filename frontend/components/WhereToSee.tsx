@@ -200,6 +200,7 @@ export default function WhereToSee({
                 return 'bg-[#234733] text-[#F4DE9B]';
             case 'Common':
                 return 'bg-[#F4DE9B] text-[#162A20]';
+            case 'Occasional':
             case 'Uncommon':
                 return 'bg-[#EAE3D2] text-[#162A20]';
             default:
