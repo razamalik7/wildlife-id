@@ -822,7 +822,7 @@ function AnidexContent() {
                                         />
 
                                         <div className="absolute inset-0 py-1.5 px-3 flex items-center justify-center pointer-events-none z-10">
-                                            <div className="w-[90%] h-[90%] flex items-center justify-center">
+                                            <div className="w-[85%] h-[85%] flex items-center justify-center">
                                                 <img
                                                     src={speciesThumbUrl(species.name)}
                                                     alt={species.name}
@@ -927,7 +927,7 @@ function AnidexContent() {
                                 </div>
 
                                 <div className="relative mx-2.5 h-32 rounded-xl border border-dashed border-[#162A20]/40 bg-[#EAE3D2]/60 flex items-center justify-center py-1.5 px-3 overflow-hidden">
-                                    <div className="w-[90%] h-[90%] flex items-center justify-center">
+                                    <div className="w-[85%] h-[85%] flex items-center justify-center">
                                         <img
                                             src={speciesSilhouetteUrl(species.name)}
                                             alt={species.name}
