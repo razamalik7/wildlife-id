@@ -603,25 +603,29 @@ function AnidexContent() {
                                         />
 
                                         <div className="absolute inset-0 p-1.5 flex items-center justify-center pointer-events-none z-10">
-                                            <img
-                                                src={speciesThumbUrl(species.name)}
-                                                alt={species.name}
-                                                loading="lazy"
-                                                decoding="async"
+                                            <div
                                                 style={{
-                                                    maxHeight: `${tilePct}%`,
-                                                    maxWidth: `${Math.min(94, tilePct + 2)}%`,
+                                                    width: `${Math.min(94, tilePct + 2)}%`,
+                                                    height: `${tilePct}%`,
                                                 }}
-                                                className="h-full w-auto object-contain cutout-animal-art group-hover:scale-105 transition-transform duration-300"
-                                                onError={(e) => {
-                                                    const img = e.target as HTMLImageElement;
-                                                    if (!img.src.includes('/icons/web/')) {
-                                                        img.src = speciesIconUrl(species.name);
-                                                    } else if (!img.src.endsWith('/icons/default.png')) {
-                                                        img.src = '/icons/default.png';
-                                                    }
-                                                }}
-                                            />
+                                                className="flex items-center justify-center"
+                                            >
+                                                <img
+                                                    src={speciesThumbUrl(species.name)}
+                                                    alt={species.name}
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                    className="w-full h-full object-contain cutout-animal-art group-hover:scale-105 transition-transform duration-300"
+                                                    onError={(e) => {
+                                                        const img = e.target as HTMLImageElement;
+                                                        if (!img.src.includes('/icons/web/')) {
+                                                            img.src = speciesIconUrl(species.name);
+                                                        } else if (!img.src.endsWith('/icons/default.png')) {
+                                                            img.src = '/icons/default.png';
+                                                        }
+                                                    }}
+                                                />
+                                            </div>
                                         </div>
                                     </div>
 
@@ -710,26 +714,30 @@ function AnidexContent() {
                                 </div>
 
                                 <div className="relative mx-2.5 h-32 rounded-xl border border-dashed border-[#162A20]/40 bg-[#EAE3D2]/60 flex items-center justify-center p-1.5 overflow-hidden">
-                                    <img
-                                        src={speciesSilhouetteUrl(species.name)}
-                                        alt={species.name}
-                                        loading="lazy"
-                                        decoding="async"
+                                    <div
                                         style={{
-                                            maxHeight: `${tilePct}%`,
-                                            maxWidth: `${Math.min(94, tilePct + 2)}%`,
+                                            width: `${Math.min(94, tilePct + 2)}%`,
+                                            height: `${tilePct}%`,
                                         }}
-                                        className="h-full w-auto object-contain group-hover:scale-105 transition-transform"
-                                        onError={(e) => {
-                                            const img = e.target as HTMLImageElement;
-                                            if (!img.src.includes('/icons/web/')) {
-                                                img.src = speciesIconUrl(species.name);
-                                                img.classList.add('woodcut-ghost-art');
-                                            } else if (!img.src.endsWith('/icons/default.png')) {
-                                                img.src = '/icons/default.png';
-                                            }
-                                        }}
-                                    />
+                                        className="flex items-center justify-center"
+                                    >
+                                        <img
+                                            src={speciesSilhouetteUrl(species.name)}
+                                            alt={species.name}
+                                            loading="lazy"
+                                            decoding="async"
+                                            className="w-full h-full object-contain group-hover:scale-105 transition-transform"
+                                            onError={(e) => {
+                                                const img = e.target as HTMLImageElement;
+                                                if (!img.src.includes('/icons/web/')) {
+                                                    img.src = speciesIconUrl(species.name);
+                                                    img.classList.add('woodcut-ghost-art');
+                                                } else if (!img.src.endsWith('/icons/default.png')) {
+                                                    img.src = '/icons/default.png';
+                                                }
+                                            }}
+                                        />
+                                    </div>
                                     <div className="absolute bottom-1.5 right-1.5 flex items-center gap-1">
                                         {ecosystems.map((eMeta) => (
                                             <BiomeIconBadge

@@ -16,8 +16,8 @@ WEB_DIR = ROOT / "frontend" / "public" / "icons" / "web"
 THUMB_DIR = ROOT / "frontend" / "public" / "icons" / "thumb"
 SIL_DIR = ROOT / "frontend" / "public" / "icons" / "sil"
 
-CANVAS_PX = 256
-TARGET_MAX_PX = 240
+CANVAS_MAX_PX = 256
+PAD_PX = 6
 
 
 def _tight_center(src: Path, dst: Path) -> None:
@@ -32,16 +32,14 @@ def _tight_center(src: Path, dst: Path) -> None:
 
     cropped = im.crop(bbox)
     cw, ch = cropped.size
-    scale = TARGET_MAX_PX / float(max(cw, ch))
+    scale = CANVAS_MAX_PX / float(max(cw, ch))
     nw = max(1, int(round(cw * scale)))
     nh = max(1, int(round(ch * scale)))
     resized = cropped.resize((nw, nh), Image.Resampling.LANCZOS)
 
-    canvas = Image.new("RGBA", (CANVAS_PX, CANVAS_PX), (0, 0, 0, 0))
-    ox = (CANVAS_PX - nw) // 2
-    oy = (CANVAS_PX - nh) // 2
-    canvas.paste(resized, (ox, oy), resized)
-    canvas.save(dst, "WEBP", quality=88, method=6)
+    canvas = Image.new("RGBA", (nw + PAD_PX * 2, nh + PAD_PX * 2), (0, 0, 0, 0))
+    canvas.paste(resized, (PAD_PX, PAD_PX), resized)
+    canvas.save(dst, "WEBP", quality=88, method=4)
 
 
 def main() -> None:
@@ -52,7 +50,7 @@ def main() -> None:
         _tight_center(WEB_DIR / f"{slug}.webp", THUMB_DIR / f"{slug}.webp")
         _tight_center(SIL_DIR / f"{slug}.webp", SIL_DIR / f"{slug}.webp")
         count += 1
-    print(f"Normalized thumb/ and sil/ icons for {count} species ({TARGET_MAX_PX}px in {CANVAS_PX}px).")
+    print(f"Aspect-cropped thumb/ and sil/ icons for {count} species (max {CANVAS_MAX_PX}px + {PAD_PX}px pad).")
 
 
 if __name__ == "__main__":
