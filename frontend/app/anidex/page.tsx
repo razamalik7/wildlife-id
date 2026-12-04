@@ -744,7 +744,6 @@ function AnidexContent() {
                         const eco = getSpeciesEcosystem(species);
                         const ecosystems = getSpeciesEcosystems(species);
                         const placeSpot = placeFilter ? placeSpeciesMap?.[species.name] : undefined;
-                        const tilePct = Math.round((species.tile_scale ?? 0.76) * 100);
                         const primaryHotspot =
                             species.hotspots && species.hotspots.length > 0
                                 ? species.hotspots[0]
@@ -817,13 +816,7 @@ function AnidexContent() {
                                         />
 
                                         <div className="absolute inset-0 py-1.5 px-3 flex items-center justify-center pointer-events-none z-10">
-                                            <div
-                                                style={{
-                                                    width: `${Math.min(94, tilePct + 2)}%`,
-                                                    height: `${tilePct}%`,
-                                                }}
-                                                className="flex items-center justify-center"
-                                            >
+                                            <div className="w-[90%] h-[90%] flex items-center justify-center">
                                                 <img
                                                     src={speciesThumbUrl(species.name)}
                                                     alt={species.name}
@@ -928,13 +921,7 @@ function AnidexContent() {
                                 </div>
 
                                 <div className="relative mx-2.5 h-32 rounded-xl border border-dashed border-[#162A20]/40 bg-[#EAE3D2]/60 flex items-center justify-center py-1.5 px-3 overflow-hidden">
-                                    <div
-                                        style={{
-                                            width: `${Math.min(94, tilePct + 2)}%`,
-                                            height: `${tilePct}%`,
-                                        }}
-                                        className="flex items-center justify-center"
-                                    >
+                                    <div className="w-[90%] h-[90%] flex items-center justify-center">
                                         <img
                                             src={speciesSilhouetteUrl(species.name)}
                                             alt={species.name}
