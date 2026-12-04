@@ -541,7 +541,7 @@ export default function SpeciesCollectorCard({
 
                             <div className="flex items-center gap-2">
                                 <Link
-                                    href="/"
+                                    href="/spot"
                                     onClick={onClose}
                                     className="tactile-btn px-3 py-1.5 rounded-full bg-[#C84B31] text-[#FBF8F1] text-[11px] font-extrabold uppercase tracking-wider flex items-center gap-1"
                                 >
@@ -834,7 +834,7 @@ export default function SpeciesCollectorCard({
                                     </p>
                                     <div className="flex flex-col sm:flex-row gap-2 justify-center pt-1">
                                         <Link
-                                            href="/"
+                                            href="/spot"
                                             onClick={onClose}
                                             className="tactile-btn px-4 py-2 rounded-full bg-[#C84B31] text-[#FBF8F1] text-xs font-extrabold uppercase tracking-wider"
                                         >

@@ -974,7 +974,7 @@ export default function YouPage() {
                             </h2>
                         </div>
                         <Link
-                            href="/"
+                            href="/spot"
                             className="tactile-btn px-3.5 py-2 rounded-full bg-[#C84B31] text-[#FBF8F1] font-mono-tech text-[10px] font-extrabold uppercase tracking-wider shrink-0"
                         >
                             + Log New Sighting

@@ -13,6 +13,8 @@ import {
     X,
     ExternalLink,
     Compass,
+    Users,
+    Camera,
 } from 'lucide-react';
 import AppHeader from '@/components/AppHeader';
 import { BiomeIcon, ClassIcon } from '@/components/FieldIcons';
@@ -93,6 +95,18 @@ function MapPageContent() {
     >([]);
     const [checklistLoading, setChecklistLoading] = useState(false);
     const [checklistFilter, setChecklistFilter] = useState<'all' | 'uninked' | 'inked'>('all');
+    const [placePanelTab, setPlacePanelTab] = useState<'checklist' | 'guestbook'>('checklist');
+    const [communityPlaceObs, setCommunityPlaceObs] = useState<
+        Array<{
+            id: string;
+            species: string;
+            image_url?: string;
+            observed_at: string;
+            username: string;
+            avatar_pika: string;
+            note?: string;
+        }>
+    >([]);
     const [flyTarget, setFlyTarget] = useState<{
         lat: number;
         lng: number;
@@ -436,6 +450,86 @@ function MapPageContent() {
         };
     }, [selectedPlace]);
 
+    // Fetch public community sightings near selectedPlace for Park Guestbook (Trail Register)
+    useEffect(() => {
+        if (!selectedPlace) {
+            setCommunityPlaceObs([]);
+            return;
+        }
+        let cancelled = false;
+        async function loadGuestbook() {
+            try {
+                const { data: rows } = await supabase
+                    .from('observations')
+                    .select('id, user_id, species, image_url, observed_at, created_at, latitude, longitude, note')
+                    .gte('latitude', selectedPlace!.lat - 0.5)
+                    .lte('latitude', selectedPlace!.lat + 0.5)
+                    .gte('longitude', selectedPlace!.lng - 0.6)
+                    .lte('longitude', selectedPlace!.lng + 0.6)
+                    .order('created_at', { ascending: false })
+                    .limit(18);
+                if (!rows || cancelled) return;
+
+                const uids = Array.from(new Set(rows.map((r: any) => r.user_id).filter(Boolean)));
+                const { data: profs } =
+                    uids.length > 0
+                        ? await supabase
+                              .from('profiles')
+                              .select('id, username, avatar_pika')
+                              .in('id', uids)
+                        : { data: [] as any[] };
+                const pMap = new Map<string, any>();
+                for (const p of profs || []) pMap.set(p.id, p);
+
+                if (!cancelled) {
+                    setCommunityPlaceObs(
+                        rows.map((r: any) => {
+                            const prof = pMap.get(r.user_id);
+                            return {
+                                id: r.id,
+                                species: r.species,
+                                image_url: r.image_url,
+                                observed_at: r.observed_at || r.created_at,
+                                username:
+                                    prof?.username ||
+                                    `ranger_${String(r.user_id || '').slice(0, 5)}`,
+                                avatar_pika: prof?.avatar_pika || 'pika-face-friendly.png',
+                                note: r.note,
+                            };
+                        })
+                    );
+                }
+            } catch {
+                if (!cancelled) setCommunityPlaceObs([]);
+            }
+        }
+        loadGuestbook();
+        return () => {
+            cancelled = true;
+        };
+    }, [selectedPlace]);
+
+    const guestbookEntries = useMemo(() => {
+        const merged = [...communityPlaceObs];
+        for (const o of selectedPlaceObs) {
+            if (!merged.some((m) => String(m.id) === String(o.id))) {
+                merged.push({
+                    id: String(o.id),
+                    species: o.common_name || o.species,
+                    image_url: o.image_url || o.imageUrl,
+                    observed_at: o.observed_at || o.created_at,
+                    username: isDemoUser ? 'demo_ranger' : 'you',
+                    avatar_pika: 'pika-face-friendly.png',
+                    note: o.note,
+                });
+            }
+        }
+        return merged.sort(
+            (a, b) =>
+                new Date(b.observed_at).getTime() - new Date(a.observed_at).getTime()
+        );
+    }, [communityPlaceObs, selectedPlaceObs, isDemoUser]);
+
     // Known species in selected park / state / county / city (fallback if backend offline)
     const selectedPlaceKnownSpecies = useMemo(() => {
         if (!selectedPlace) return [];
@@ -688,8 +782,90 @@ function MapPageContent() {
                                 </div>
                             </div>
 
-                            {/* Playable Park / Region Field Checklist */}
-                            {checklistLoading ? (
+                            {/* Panel View Toggle: Field Checklist vs Park Guestbook */}
+                            <div className="grid grid-cols-2 gap-1.5 bg-[#EAE3D2] p-1 rounded-full border border-[#162A20]">
+                                <button
+                                    type="button"
+                                    onClick={() => setPlacePanelTab('checklist')}
+                                    className={`py-1 px-2.5 rounded-full font-mono-tech text-[10px] font-extrabold uppercase tracking-wider cursor-pointer transition-colors ${
+                                        placePanelTab === 'checklist'
+                                            ? 'bg-[#162A20] text-[#F4DE9B]'
+                                            : 'text-[#162A20] hover:bg-[#FBF8F1]/60'
+                                    }`}
+                                >
+                                    Checklist
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setPlacePanelTab('guestbook')}
+                                    className={`py-1 px-2.5 rounded-full font-mono-tech text-[10px] font-extrabold uppercase tracking-wider cursor-pointer transition-colors ${
+                                        placePanelTab === 'guestbook'
+                                            ? 'bg-[#C84B31] text-[#FBF8F1]'
+                                            : 'text-[#162A20] hover:bg-[#FBF8F1]/60'
+                                    }`}
+                                >
+                                    Guestbook ({guestbookEntries.length})
+                                </button>
+                            </div>
+
+                            {placePanelTab === 'guestbook' ? (
+                                guestbookEntries.length > 0 ? (
+                                    <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
+                                        {guestbookEntries.map((g) => (
+                                            <Link
+                                                key={g.id}
+                                                href={`/anidex?species=${encodeURIComponent(g.species)}`}
+                                                className="flex items-center gap-2.5 p-2 rounded-xl bg-[#F7F3E8] hover:bg-[#F4DE9B]/45 border border-[#162A20] transition-colors"
+                                            >
+                                                <img
+                                                    src={g.image_url || speciesThumbUrl(g.species)}
+                                                    alt={g.species}
+                                                    className="w-11 h-11 rounded-lg object-cover border border-[#162A20] bg-[#EAE3D2] shrink-0"
+                                                />
+                                                <div className="min-w-0 flex-1">
+                                                    <div className="flex items-center justify-between gap-1">
+                                                        <p className="text-xs font-extrabold text-[#162A20] truncate">
+                                                            {g.species}
+                                                        </p>
+                                                        <span className="font-mono-tech text-[9px] text-[#5A655E] shrink-0">
+                                                            {new Date(g.observed_at).toLocaleDateString(undefined, {
+                                                                month: 'short',
+                                                                day: 'numeric',
+                                                            })}
+                                                        </span>
+                                                    </div>
+                                                    <p className="font-mono-tech text-[10px] font-bold text-[#C84B31] flex items-center gap-1">
+                                                        <Users size={9} />
+                                                        <span>@{g.username}</span>
+                                                    </p>
+                                                    {g.note && (
+                                                        <p className="text-[10px] italic text-[#5A655E] truncate">
+                                                            &ldquo;{g.note}&rdquo;
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            </Link>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <div className="bg-[#F7F3E8] rounded-xl border border-dashed border-[#162A20]/35 p-4 text-center space-y-2">
+                                        <p className="text-xs font-bold text-[#162A20]">
+                                            No Trail Register entries here yet
+                                        </p>
+                                        <p className="text-[11px] text-[#5A655E]">
+                                            Be the first Ranger to stamp a sighting in{' '}
+                                            {selectedPlace.name}.
+                                        </p>
+                                        <Link
+                                            href="/spot"
+                                            className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#C84B31] text-[#FBF8F1] font-mono-tech text-[10px] font-extrabold uppercase"
+                                        >
+                                            <Camera size={11} />
+                                            <span>Spot Here</span>
+                                        </Link>
+                                    </div>
+                                )
+                            ) : checklistLoading ? (
                                 <div className="py-4 text-center font-mono-tech text-[11px] text-[#5A655E] flex items-center justify-center gap-2">
                                     <Loader2 size={14} className="animate-spin text-[#C84B31]" />
                                     <span>Loading seasonal field checklist...</span>

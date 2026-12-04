@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Camera, BookOpen, Map, User } from 'lucide-react';
+import { Compass, Camera, BookOpen, Map, User } from 'lucide-react';
 import UserHeader from './UserHeader';
 import { useApp } from '@/lib/AppContext';
 
@@ -16,7 +16,8 @@ export default function AppHeader({ observedCount, totalCount, filter }: AppHead
     const pathname = usePathname();
     const { allSpecies, isUnlocked } = useApp();
 
-    const isIdentify = pathname === '/';
+    const isTrailhead = pathname === '/';
+    const isSpot = pathname?.startsWith('/spot');
     const isAnidex = pathname?.startsWith('/anidex');
     const isMap = pathname === '/map';
     const isYou = pathname?.startsWith('/you');
@@ -25,11 +26,11 @@ export default function AppHeader({ observedCount, totalCount, filter }: AppHead
     const speciesTotal = totalCount ?? (allSpecies.length || 100);
 
     return (
-        <header className="bg-[#F7F3E8] text-[#162A20] px-4 sm:px-8 lg:px-12 py-3 sticky top-0 z-50 border-b-2 border-[#162A20]">
+        <header className="bg-[#F7F3E8] text-[#162A20] px-4 sm:px-8 lg:px-10 py-3 sticky top-0 z-50 border-b-2 border-[#162A20]">
             <div className="flex justify-between md:grid md:grid-cols-[1fr_auto_1fr] items-center w-full gap-4">
                 {/* Brand Mark — Left Column */}
                 <Link href="/" className="flex items-center gap-2.5 group md:justify-self-start">
-                    <div className="w-[52px] h-[52px] -my-1 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <div className="w-[50px] h-[50px] -my-1 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                         <img
                             src="/mascot/pika-hero.png"
                             alt="rustle.life Pika Mascot"
@@ -38,41 +39,41 @@ export default function AppHeader({ observedCount, totalCount, filter }: AppHead
                     </div>
                     <div className="flex flex-col leading-none">
                         <div className="flex items-baseline gap-1">
-                            <span className="font-brand text-[30px] sm:text-[33px] font-black tracking-[-0.02em] text-[#162A20] leading-none">
+                            <span className="font-brand text-[28px] sm:text-[31px] font-black tracking-[-0.02em] text-[#162A20] leading-none">
                                 rustle
                             </span>
                             <span className="font-mono-tech text-xs sm:text-[13px] font-extrabold tracking-wide text-[#C84B31]">
                                 .life
                             </span>
                         </div>
-                        <p className="text-[9.5px] 2xl:text-[10px] text-[#5A655E] font-mono-tech font-bold tracking-[0.02em] 2xl:tracking-wider whitespace-nowrap mt-0.5 hidden sm:block">
+                        <p className="text-[9.5px] 2xl:text-[10px] text-[#5A655E] font-mono-tech font-bold tracking-[0.02em] 2xl:tracking-wider whitespace-nowrap mt-0.5 hidden xl:block">
                             SPOT • STAMP • COLLECT NORTH AMERICAN WILDLIFE
                         </p>
                     </div>
                 </Link>
 
-                {/* Desktop Tactile 3-Tab Pill Navigation — True Dead-Center */}
-                <nav className="hidden md:flex items-center gap-2.5 md:justify-self-center">
+                {/* Desktop Tactile 5-Tab Pill Navigation — True Dead-Center */}
+                <nav className="hidden md:flex items-center gap-2 md:justify-self-center">
                     <Link
                         href="/"
-                        className={`tactile-btn px-4 py-2 rounded-full text-xs font-extrabold uppercase tracking-wider flex items-center gap-2 ${
-                            isIdentify
-                                ? 'bg-[#C84B31] text-[#FBF8F1]'
+                        className={`tactile-btn px-3.5 py-2 rounded-full text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 ${
+                            isTrailhead
+                                ? 'bg-[#162A20] text-[#F4DE9B]'
                                 : 'bg-[#FBF8F1] text-[#162A20] hover:bg-[#F4DE9B]'
                         }`}
                     >
-                        <Camera size={15} />
-                        <span>Identify</span>
+                        <Compass size={14} />
+                        <span>Trailhead</span>
                     </Link>
                     <Link
                         href="/anidex"
-                        className={`tactile-btn px-4 py-2 rounded-full text-xs font-extrabold uppercase tracking-wider flex items-center gap-2 ${
+                        className={`tactile-btn px-3.5 py-2 rounded-full text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 ${
                             isAnidex
                                 ? 'bg-[#162A20] text-[#F4DE9B]'
                                 : 'bg-[#FBF8F1] text-[#162A20] hover:bg-[#F4DE9B]'
                         }`}
                     >
-                        <BookOpen size={15} />
+                        <BookOpen size={14} />
                         <span>AniDex</span>
                         <span
                             className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono-tech ${
@@ -85,25 +86,36 @@ export default function AppHeader({ observedCount, totalCount, filter }: AppHead
                         </span>
                     </Link>
                     <Link
+                        href="/spot"
+                        className={`tactile-btn px-4 py-2 rounded-full text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 ${
+                            isSpot
+                                ? 'bg-[#C84B31] text-[#FBF8F1] ring-2 ring-[#F4DE9B]'
+                                : 'bg-[#C84B31] text-[#FBF8F1] hover:bg-[#b23f27]'
+                        }`}
+                    >
+                        <Camera size={14} />
+                        <span>Spot</span>
+                    </Link>
+                    <Link
                         href="/map"
-                        className={`tactile-btn px-4 py-2 rounded-full text-xs font-extrabold uppercase tracking-wider flex items-center gap-2 ${
+                        className={`tactile-btn px-3.5 py-2 rounded-full text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 ${
                             isMap
                                 ? 'bg-[#E8B84B] text-[#162A20]'
                                 : 'bg-[#FBF8F1] text-[#162A20] hover:bg-[#F4DE9B]'
                         }`}
                     >
-                        <Map size={15} />
-                        <span>Park & Pin Atlas</span>
+                        <Map size={14} />
+                        <span>Atlas</span>
                     </Link>
                     <Link
                         href="/you"
-                        className={`tactile-btn px-4 py-2 rounded-full text-xs font-extrabold uppercase tracking-wider flex items-center gap-2 ${
+                        className={`tactile-btn px-3.5 py-2 rounded-full text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 ${
                             isYou
                                 ? 'bg-[#234733] text-[#F4DE9B]'
                                 : 'bg-[#FBF8F1] text-[#162A20] hover:bg-[#F4DE9B]'
                         }`}
                     >
-                        <User size={15} />
+                        <User size={14} />
                         <span>You</span>
                     </Link>
                 </nav>
