@@ -24,6 +24,7 @@ import { useApp, SpeciesInfo } from '@/lib/AppContext';
 import SpotInkBackdrop from '@/components/SpotInkBackdrop';
 import WhereToSee from '@/components/WhereToSee';
 import PolaroidLightbox from '@/components/PolaroidLightbox';
+import SpeciesSocialTab from '@/components/SpeciesSocialTab';
 import { BiomeIcon } from '@/components/FieldIcons';
 import { computeSpeciesMastery } from '@/lib/mastery';
 import { speciesIconUrl } from '@/lib/species';
@@ -1046,26 +1047,7 @@ export default function SpeciesCollectorCard({
                 )}
 
                 {openDrawerTab === 'social' && (
-                    <div className="p-6 bg-[#FBF8F1] flex flex-col sm:flex-row items-center gap-5">
-                        <img
-                            src="/mascot/pika-calling.png"
-                            alt="Calling Pika"
-                            className="w-20 h-20 object-contain shrink-0"
-                        />
-                        <div className="flex-1 text-center sm:text-left space-y-1.5">
-                            <span className="px-2.5 py-0.5 rounded-full bg-[#F4DE9B] border border-[#162A20] font-mono-tech text-[10px] font-extrabold uppercase tracking-wider text-[#162A20]">
-                                Ranger Field Log · Social Preview
-                            </span>
-                            <h3 className="font-editorial text-2xl text-[#162A20]">
-                                Shared {speciesName} Sightings &amp; Park Activity
-                            </h3>
-                            <p className="text-xs sm:text-sm text-[#5A655E]">
-                                Soon you&apos;ll see friend Polaroids spotted around your parks,
-                                compare seasonal checklists together, and celebrate rare field
-                                captures here.
-                            </p>
-                        </div>
-                    </div>
+                    <SpeciesSocialTab speciesInfo={speciesInfo} parks={parks} />
                 )}
             </div>
 

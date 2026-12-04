@@ -13,7 +13,12 @@ import {
     ChevronRight,
     LogOut,
     Shield,
+    Users,
+    UserPlus,
+    Check,
+    X,
 } from 'lucide-react';
+import { supabase } from '@/lib/supabase';
 import AppHeader from '@/components/AppHeader';
 import AuthModal from '@/components/AuthModal';
 import FieldFooter from '@/components/FieldFooter';
@@ -150,12 +155,292 @@ export default function YouPage() {
         initialIndex: number;
     } | null>(null);
 
+    // Ranger Profile & Campfire Friends state
+    const PIKA_AVATARS = [
+        'pika-face-friendly.png',
+        'pika-face-excited.png',
+        'pika-face-curious.png',
+        'pika-face-side.png',
+    ];
+    const [username, setUsername] = useState('');
+    const [displayName, setDisplayName] = useState('');
+    const [avatarPika, setAvatarPika] = useState('pika-face-friendly.png');
+    const [profileSaving, setProfileSaving] = useState(false);
+    const [profileMsg, setProfileMsg] = useState<string | null>(null);
+
+    const [friendHandleInput, setFriendHandleInput] = useState('');
+    const [friendStatusMsg, setFriendStatusMsg] = useState<string | null>(null);
+    const [friendships, setFriendships] = useState<
+        Array<{
+            id: string;
+            peerId: string;
+            username: string;
+            displayName: string;
+            avatarPika: string;
+            status: 'pending' | 'accepted';
+            direction: 'incoming' | 'outgoing';
+        }>
+    >([]);
+
     useEffect(() => {
         fetch('/parks.json')
             .then((r) => r.json())
             .then((data: ParkRecord[]) => setParks(data))
             .catch(() => {});
     }, []);
+
+    // Load Ranger profile + Campfire friends
+    useEffect(() => {
+        if (!user) return;
+        if (isDemoUser) {
+            try {
+                const saved = localStorage.getItem('rustle_demo_profile');
+                if (saved) {
+                    const p = JSON.parse(saved);
+                    setUsername(p.username || 'demo_ranger');
+                    setDisplayName(p.displayName || 'Demo Ranger');
+                    setAvatarPika(p.avatarPika || 'pika-face-friendly.png');
+                } else {
+                    setUsername('demo_ranger');
+                    setDisplayName('Demo Ranger');
+                }
+            } catch {}
+            setFriendships([
+                {
+                    id: 'demo-fr-1',
+                    peerId: 'demo-friend-maya',
+                    username: 'trail_maya',
+                    displayName: 'Maya R.',
+                    avatarPika: 'pika-face-excited.png',
+                    status: 'accepted',
+                    direction: 'incoming',
+                },
+                {
+                    id: 'demo-fr-2',
+                    peerId: 'demo-friend-leo',
+                    username: 'alpine_leo',
+                    displayName: 'Leo K.',
+                    avatarPika: 'pika-face-curious.png',
+                    status: 'accepted',
+                    direction: 'outgoing',
+                },
+            ]);
+            return;
+        }
+
+        let cancelled = false;
+        async function loadProfileAndFriends() {
+            const defaultHandle = (user?.email?.split('@')[0] || 'ranger')
+                .toLowerCase()
+                .replace(/[^a-z0-9_]/g, '_');
+
+            const { data: prof } = await supabase
+                .from('profiles')
+                .select('*')
+                .eq('id', user!.id)
+                .maybeSingle();
+
+            if (!cancelled) {
+                if (prof) {
+                    setUsername(prof.username || defaultHandle);
+                    setDisplayName(prof.display_name || '');
+                    setAvatarPika(prof.avatar_pika || 'pika-face-friendly.png');
+                } else {
+                    setUsername(defaultHandle);
+                    setDisplayName(
+                        user?.user_metadata?.full_name ||
+                            user?.email?.split('@')[0] ||
+                            'Field Ranger'
+                    );
+                }
+            }
+
+            const { data: fRows } = await supabase
+                .from('friendships')
+                .select('id, requester_id, addressee_id, status')
+                .or(`requester_id.eq.${user!.id},addressee_id.eq.${user!.id}`);
+
+            if (!fRows || cancelled) return;
+
+            const peerIds = fRows.map((r: any) =>
+                r.requester_id === user!.id ? r.addressee_id : r.requester_id
+            );
+            const { data: peerProfs } =
+                peerIds.length > 0
+                    ? await supabase
+                          .from('profiles')
+                          .select('id, username, display_name, avatar_pika')
+                          .in('id', peerIds)
+                    : { data: [] as any[] };
+
+            const peerMap = new Map<string, any>();
+            for (const p of peerProfs || []) peerMap.set(p.id, p);
+
+            if (!cancelled) {
+                setFriendships(
+                    fRows.map((r: any) => {
+                        const peerId =
+                            r.requester_id === user!.id ? r.addressee_id : r.requester_id;
+                        const p = peerMap.get(peerId);
+                        return {
+                            id: r.id,
+                            peerId,
+                            username: p?.username || `ranger_${String(peerId).slice(0, 5)}`,
+                            displayName: p?.display_name || p?.username || 'Field Ranger',
+                            avatarPika: p?.avatar_pika || 'pika-face-friendly.png',
+                            status: r.status,
+                            direction:
+                                r.requester_id === user!.id ? 'outgoing' : 'incoming',
+                        };
+                    })
+                );
+            }
+        }
+
+        loadProfileAndFriends();
+        return () => {
+            cancelled = true;
+        };
+    }, [user?.id, isDemoUser]);
+
+    const handleSaveProfile = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!user) return;
+        const cleanUser = username
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9_]/g, '_');
+        if (!cleanUser) return;
+        setProfileSaving(true);
+        setProfileMsg(null);
+
+        try {
+            if (isDemoUser) {
+                localStorage.setItem(
+                    'rustle_demo_profile',
+                    JSON.stringify({
+                        username: cleanUser,
+                        displayName: displayName.trim() || 'Demo Ranger',
+                        avatarPika,
+                    })
+                );
+                setUsername(cleanUser);
+                setProfileMsg('Demo profile updated locally!');
+                return;
+            }
+
+            const { error } = await supabase.from('profiles').upsert({
+                id: user.id,
+                username: cleanUser,
+                display_name: displayName.trim() || cleanUser,
+                avatar_pika: avatarPika,
+            });
+            if (error) {
+                setProfileMsg(error.message);
+            } else {
+                setUsername(cleanUser);
+                setProfileMsg('Ranger Pass saved!');
+            }
+        } finally {
+            setProfileSaving(false);
+        }
+    };
+
+    const handleSendFriendRequest = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!user) return;
+        const targetHandle = friendHandleInput
+            .trim()
+            .replace(/^@/, '')
+            .toLowerCase();
+        if (!targetHandle) return;
+        setFriendStatusMsg(null);
+
+        if (isDemoUser) {
+            if (targetHandle === username) {
+                setFriendStatusMsg("That's your own handle!");
+                return;
+            }
+            setFriendships((prev) => [
+                ...prev,
+                {
+                    id: `demo-fr-${Date.now()}`,
+                    peerId: `demo-${targetHandle}`,
+                    username: targetHandle,
+                    displayName: targetHandle,
+                    avatarPika: 'pika-face-side.png',
+                    status: 'pending',
+                    direction: 'outgoing',
+                },
+            ]);
+            setFriendHandleInput('');
+            setFriendStatusMsg(`Sent demo request to @${targetHandle}`);
+            return;
+        }
+
+        const { data: targetProf } = await supabase
+            .from('profiles')
+            .select('id, username, display_name, avatar_pika')
+            .eq('username', targetHandle)
+            .maybeSingle();
+
+        if (!targetProf) {
+            setFriendStatusMsg(`No Ranger found with handle @${targetHandle}.`);
+            return;
+        }
+        if (targetProf.id === user.id) {
+            setFriendStatusMsg("You can't add yourself!");
+            return;
+        }
+
+        const { data: inserted, error } = await supabase
+            .from('friendships')
+            .insert({
+                requester_id: user.id,
+                addressee_id: targetProf.id,
+                status: 'pending',
+            })
+            .select()
+            .single();
+
+        if (error) {
+            setFriendStatusMsg(error.message);
+        } else if (inserted) {
+            setFriendships((prev) => [
+                ...prev,
+                {
+                    id: inserted.id,
+                    peerId: targetProf.id,
+                    username: targetProf.username,
+                    displayName: targetProf.display_name || targetProf.username,
+                    avatarPika: targetProf.avatar_pika || 'pika-face-friendly.png',
+                    status: 'pending',
+                    direction: 'outgoing',
+                },
+            ]);
+            setFriendHandleInput('');
+            setFriendStatusMsg(`Friend request sent to @${targetProf.username}!`);
+        }
+    };
+
+    const handleAcceptFriend = async (frId: string) => {
+        setFriendships((prev) =>
+            prev.map((f) => (f.id === frId ? { ...f, status: 'accepted' } : f))
+        );
+        if (!isDemoUser) {
+            await supabase
+                .from('friendships')
+                .update({ status: 'accepted' })
+                .eq('id', frId);
+        }
+    };
+
+    const handleRemoveFriend = async (frId: string) => {
+        setFriendships((prev) => prev.filter((f) => f.id !== frId));
+        if (!isDemoUser) {
+            await supabase.from('friendships').delete().eq('id', frId);
+        }
+    };
 
     const unlockedSpecies = useMemo(
         () => allSpecies.filter((s) => isUnlocked(s.name)),
@@ -739,7 +1024,191 @@ export default function YouPage() {
                     )}
                 </section>
 
-                {/* 4. ACCOUNT & LEGAL SETTINGS CARD */}
+                {/* 4. RANGER HANDLE & CAMPFIRE FRIENDS */}
+                {user && (
+                    <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        {/* Ranger Handle & Avatar */}
+                        <form
+                            onSubmit={handleSaveProfile}
+                            className="bg-[#FBF8F1] rounded-3xl border-2 border-[#162A20] tactile-shadow p-5 sm:p-6 space-y-4"
+                        >
+                            <div className="border-b-2 border-[#162A20]/15 pb-3">
+                                <span className="font-mono-tech text-[10px] font-extrabold uppercase tracking-widest text-[#C84B31] block">
+                                    RANGER HANDLE &amp; PIKA SEAL
+                                </span>
+                                <h2 className="font-editorial text-2xl text-[#162A20] leading-none mt-1">
+                                    Your Campfire Identity
+                                </h2>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label className="block font-mono-tech text-[10px] font-extrabold uppercase tracking-wider text-[#5A655E] mb-1">
+                                        @Username
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={username}
+                                        onChange={(e) => setUsername(e.target.value)}
+                                        placeholder="trail_ranger"
+                                        className="w-full px-3 py-2 bg-[#F7F3E8] border-2 border-[#162A20] rounded-xl text-xs font-bold text-[#162A20] focus:outline-none focus:bg-white"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block font-mono-tech text-[10px] font-extrabold uppercase tracking-wider text-[#5A655E] mb-1">
+                                        Display Name
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={displayName}
+                                        onChange={(e) => setDisplayName(e.target.value)}
+                                        placeholder="Field Ranger"
+                                        className="w-full px-3 py-2 bg-[#F7F3E8] border-2 border-[#162A20] rounded-xl text-xs font-bold text-[#162A20] focus:outline-none focus:bg-white"
+                                    />
+                                </div>
+                            </div>
+
+                            <div>
+                                <span className="block font-mono-tech text-[10px] font-extrabold uppercase tracking-wider text-[#5A655E] mb-1.5">
+                                    Avatar Pika
+                                </span>
+                                <div className="flex items-center gap-2.5">
+                                    {PIKA_AVATARS.map((av) => (
+                                        <button
+                                            key={av}
+                                            type="button"
+                                            onClick={() => setAvatarPika(av)}
+                                            className={`w-12 h-12 rounded-2xl border-2 p-1 cursor-pointer transition-all ${
+                                                avatarPika === av
+                                                    ? 'bg-[#F4DE9B] border-[#162A20] tactile-shadow-sm scale-105'
+                                                    : 'bg-[#F7F3E8] border-[#162A20]/30 hover:border-[#162A20]'
+                                            }`}
+                                        >
+                                            <img
+                                                src={`/mascot/${av}`}
+                                                alt={av}
+                                                className="w-full h-full object-contain"
+                                            />
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="flex items-center justify-between gap-2 pt-1">
+                                <button
+                                    type="submit"
+                                    disabled={profileSaving}
+                                    className="tactile-btn px-5 py-2 rounded-full bg-[#162A20] text-[#F4DE9B] text-xs font-extrabold uppercase tracking-wider cursor-pointer disabled:opacity-50"
+                                >
+                                    {profileSaving ? 'Saving...' : 'Save Handle'}
+                                </button>
+                                {profileMsg && (
+                                    <span className="font-mono-tech text-[11px] font-bold text-[#234733]">
+                                        {profileMsg}
+                                    </span>
+                                )}
+                            </div>
+                        </form>
+
+                        {/* Campfire Friends */}
+                        <div className="bg-[#FBF8F1] rounded-3xl border-2 border-[#162A20] tactile-shadow p-5 sm:p-6 space-y-4">
+                            <div className="border-b-2 border-[#162A20]/15 pb-3">
+                                <span className="font-mono-tech text-[10px] font-extrabold uppercase tracking-widest text-[#C84B31] flex items-center gap-1.5">
+                                    <Users size={12} />
+                                    <span>CAMPFIRE CIRCLE</span>
+                                </span>
+                                <h2 className="font-editorial text-2xl text-[#162A20] leading-none mt-1">
+                                    Trail Friends ({friendships.filter((f) => f.status === 'accepted').length})
+                                </h2>
+                            </div>
+
+                            <form onSubmit={handleSendFriendRequest} className="flex gap-2">
+                                <input
+                                    type="text"
+                                    value={friendHandleInput}
+                                    onChange={(e) => setFriendHandleInput(e.target.value)}
+                                    placeholder="Add Ranger by @username..."
+                                    className="flex-1 px-3 py-2 bg-[#F7F3E8] border-2 border-[#162A20] rounded-xl text-xs font-bold text-[#162A20] focus:outline-none focus:bg-white"
+                                />
+                                <button
+                                    type="submit"
+                                    className="tactile-btn px-4 py-2 rounded-xl bg-[#C84B31] text-[#FBF8F1] text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer shrink-0"
+                                >
+                                    <UserPlus size={13} />
+                                    <span>Add</span>
+                                </button>
+                            </form>
+
+                            {friendStatusMsg && (
+                                <p className="font-mono-tech text-[11px] font-bold text-[#234733]">
+                                    {friendStatusMsg}
+                                </p>
+                            )}
+
+                            <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
+                                {friendships.length === 0 ? (
+                                    <p className="text-xs text-[#5A655E] py-3">
+                                        No Campfire friends yet. Share your @username so friends can compare Polaroids on Species Cards!
+                                    </p>
+                                ) : (
+                                    friendships.map((fr) => (
+                                        <div
+                                            key={fr.id}
+                                            className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F7F3E8] border border-[#162A20]"
+                                        >
+                                            <div className="flex items-center gap-2.5 min-w-0">
+                                                <img
+                                                    src={`/mascot/${fr.avatarPika}`}
+                                                    alt={fr.displayName}
+                                                    className="w-8 h-8 rounded-full bg-[#F4DE9B] border border-[#162A20] p-0.5 object-contain shrink-0"
+                                                />
+                                                <div className="min-w-0">
+                                                    <p className="text-xs font-extrabold text-[#162A20] truncate">
+                                                        {fr.displayName}
+                                                    </p>
+                                                    <p className="font-mono-tech text-[10px] text-[#5A655E]">
+                                                        @{fr.username} ·{' '}
+                                                        {fr.status === 'accepted'
+                                                            ? 'Campfire Friend'
+                                                            : fr.direction === 'incoming'
+                                                            ? 'Incoming Request'
+                                                            : 'Pending'}
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            <div className="flex items-center gap-1.5 shrink-0">
+                                                {fr.status === 'pending' &&
+                                                    fr.direction === 'incoming' && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                handleAcceptFriend(fr.id)
+                                                            }
+                                                            className="px-2.5 py-1 rounded-full bg-[#234733] text-[#F4DE9B] font-mono-tech text-[10px] font-extrabold uppercase flex items-center gap-1 cursor-pointer"
+                                                        >
+                                                            <Check size={11} />
+                                                            <span>Accept</span>
+                                                        </button>
+                                                    )}
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleRemoveFriend(fr.id)}
+                                                    aria-label="Remove friend"
+                                                    className="w-6 h-6 rounded-full border border-[#162A20]/30 hover:bg-[#F5DFD8] text-[#C84B31] flex items-center justify-center cursor-pointer"
+                                                >
+                                                    <X size={11} />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))
+                                )}
+                            </div>
+                        </div>
+                    </section>
+                )}
+
+                {/* 5. ACCOUNT & LEGAL SETTINGS CARD */}
                 <section className="bg-[#FBF8F1] rounded-3xl border-2 border-[#162A20] tactile-shadow p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl bg-[#EAE3D2] border-2 border-[#162A20] flex items-center justify-center shrink-0">
