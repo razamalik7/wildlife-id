@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Camera, BookOpen, Map } from 'lucide-react';
+import { Camera, BookOpen, Map, User } from 'lucide-react';
 import UserHeader from './UserHeader';
 import { useApp } from '@/lib/AppContext';
 
@@ -19,6 +19,7 @@ export default function AppHeader({ observedCount, totalCount, filter }: AppHead
     const isIdentify = pathname === '/';
     const isAnidex = pathname?.startsWith('/anidex');
     const isMap = pathname === '/map';
+    const isYou = pathname?.startsWith('/you');
 
     const unlockedTotal = observedCount ?? allSpecies.filter((s) => isUnlocked(s.name)).length;
     const speciesTotal = totalCount ?? (allSpecies.length || 100);
@@ -93,6 +94,17 @@ export default function AppHeader({ observedCount, totalCount, filter }: AppHead
                     >
                         <Map size={15} />
                         <span>Park & Pin Atlas</span>
+                    </Link>
+                    <Link
+                        href="/you"
+                        className={`tactile-btn px-4 py-2 rounded-full text-xs font-extrabold uppercase tracking-wider flex items-center gap-2 ${
+                            isYou
+                                ? 'bg-[#234733] text-[#F4DE9B]'
+                                : 'bg-[#FBF8F1] text-[#162A20] hover:bg-[#F4DE9B]'
+                        }`}
+                    >
+                        <User size={15} />
+                        <span>You</span>
                     </Link>
                 </nav>
 

@@ -86,6 +86,8 @@ function MapPageContent() {
             class: string;
             count: number;
             spotability: string;
+            rare_location?: boolean;
+            rare_season?: boolean;
             peakMonths: string;
         }>
     >([]);
@@ -720,7 +722,7 @@ function MapPageContent() {
                                             return (
                                                 <Link
                                                     key={sp.name}
-                                                    href={`/anidex/${encodeURIComponent(sp.name)}`}
+                                                    href={`/anidex?species=${encodeURIComponent(sp.name)}`}
                                                     className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border border-[#162A20] transition-colors ${
                                                         unl
                                                             ? 'bg-[#F4DE9B] text-[#162A20]'
@@ -743,19 +745,19 @@ function MapPageContent() {
                                                                 {sp.name}
                                                             </p>
                                                             <p className="text-[9px] font-mono-tech text-[#5A655E]">
-                                                                Peak: {sp.peakMonths}
+                                                                {sp.count} logged nearby
                                                             </p>
                                                         </div>
                                                     </div>
-                                                    <span
-                                                        className={`px-1.5 py-0.5 rounded font-mono-tech text-[9px] font-extrabold uppercase shrink-0 border border-[#162A20]/40 ${
-                                                            sp.spotability === 'Abundant'
-                                                                ? 'bg-[#234733] text-[#F4DE9B]'
-                                                                : 'bg-[#FBF8F1] text-[#162A20]'
-                                                        }`}
-                                                    >
-                                                        {sp.spotability}
-                                                    </span>
+                                                    {sp.rare_location ? (
+                                                        <span className="px-1.5 py-0.5 rounded font-mono-tech text-[9px] font-extrabold uppercase shrink-0 border border-[#C84B31] bg-[#F5DFD8] text-[#A83820]">
+                                                            Rare Here
+                                                        </span>
+                                                    ) : (
+                                                        <span className="px-1.5 py-0.5 rounded font-mono-tech text-[9px] font-extrabold uppercase shrink-0 border border-[#162A20]/40 bg-[#234733] text-[#F4DE9B]">
+                                                            In Range
+                                                        </span>
+                                                    )}
                                                 </Link>
                                             );
                                         })}
@@ -772,7 +774,7 @@ function MapPageContent() {
                                             return (
                                                 <Link
                                                     key={sp.name}
-                                                    href={`/anidex/${encodeURIComponent(sp.name)}`}
+                                                    href={`/anidex?species=${encodeURIComponent(sp.name)}`}
                                                     className={`px-2.5 py-1 rounded-full border border-[#162A20] text-[11px] font-extrabold flex items-center gap-1.5 ${
                                                         unl
                                                             ? 'bg-[#F4DE9B] text-[#162A20]'

@@ -114,15 +114,15 @@ def _neighbor_cells(la: int, lo: int) -> list[tuple[int, float]]:
 
 def _spotability_tier(score: float, max_score: float) -> str:
     if max_score <= 0 or score <= 0:
-        return "Rare"
+        return "Scarce"
     ratio = score / max_score
     if ratio >= 0.45 or score >= 40:
         return "Abundant"
     if ratio >= 0.18 or score >= 12:
-        return "Common"
-    if ratio >= 0.05 or score >= 3:
         return "Sporadic"
-    return "Rare"
+    if ratio >= 0.05 or score >= 3:
+        return "Elusive"
+    return "Scarce"
 
 
 def _format_peak_months(month_counts: np.ndarray) -> str:
@@ -365,6 +365,13 @@ class GeoAtlasEngine:
             sp = self.grid_idx_to_species.get(gidx)
             if not sp:
                 continue
+            annual_cell_total = float(vec.sum())
+            rare_location = bool(sc < 5.0 or (max_sc > 0 and (sc / max_sc) < 0.04))
+            rare_season = bool(
+                m_idx is not None
+                and annual_cell_total >= 3.0
+                and (float(vec[m_idx]) / annual_cell_total) < 0.03
+            )
             checklist.append(
                 {
                     "name": sp["name"],
@@ -373,6 +380,8 @@ class GeoAtlasEngine:
                     "class": sp.get("taxonomy", {}).get("class", "Unknown"),
                     "count": max(1, int(round(sc))),
                     "spotability": _spotability_tier(sc, max_sc),
+                    "rare_location": rare_location,
+                    "rare_season": rare_season,
                     "peakMonths": _format_peak_months(vec),
                 }
             )

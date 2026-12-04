@@ -23,6 +23,7 @@ import { useApp, SpeciesInfo } from '@/lib/AppContext';
 import SpotInkBackdrop from '@/components/SpotInkBackdrop';
 import WhereToSee from '@/components/WhereToSee';
 import PolaroidLightbox from '@/components/PolaroidLightbox';
+import ScaleSilhouette from '@/components/ScaleSilhouette';
 import { BiomeIcon } from '@/components/FieldIcons';
 import { speciesIconUrl } from '@/lib/species';
 import {
@@ -163,8 +164,8 @@ export default function SpeciesCollectorCard({
             ? [speciesInfo.description]
             : [];
 
-    const encounterTier = speciesInfo.encounter_tier || 'Familiar';
-    const peakSeason = speciesInfo.peak_season || 'Year-Round';
+    const encounterTier = speciesInfo.encounter_tier || 'Abundant';
+    const zoneLabel = speciesInfo.zone || 'Forest Floor';
     const activityWindow = speciesInfo.activity_window || 'Diurnal';
 
     const getIUCNStyle = (status?: string) => {
@@ -239,7 +240,7 @@ export default function SpeciesCollectorCard({
                         FRONT FACE: SPECIMEN PLATE & FIELD DOSSIER
                        ------------------------------------------------------------ */}
                     <div
-                        className={`card-flip-face col-start-1 row-start-1 bg-[#FBF8F1] rounded-3xl border-2 border-[#162A20] tactile-shadow-lg overflow-hidden flex flex-col md:h-[580px] ${
+                        className={`card-flip-face col-start-1 row-start-1 bg-[#FBF8F1] rounded-3xl border-2 border-[#162A20] tactile-shadow-lg overflow-hidden flex flex-col md:h-[600px] ${
                             isFlipped ? 'pointer-events-none' : ''
                         }`}
                     >
@@ -384,21 +385,30 @@ export default function SpeciesCollectorCard({
                                         ))}
                                     </div>
 
-                                    {/* Species Title + Scientific Name */}
-                                    <h1 className="font-editorial text-3xl sm:text-4xl text-[#162A20] leading-none">
-                                        {speciesName}
-                                    </h1>
-                                    {speciesInfo.scientific_name && (
-                                        <p className="font-mono-tech text-xs sm:text-sm italic text-[#C84B31] font-bold mt-1">
-                                            {speciesInfo.scientific_name}
-                                        </p>
-                                    )}
+                                    {/* Species Title + Scientific Name beside 6 ft Scale Reference */}
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div className="min-w-0">
+                                            <h1 className="font-editorial text-3xl sm:text-4xl text-[#162A20] leading-none">
+                                                {speciesName}
+                                            </h1>
+                                            {speciesInfo.scientific_name && (
+                                                <p className="font-mono-tech text-xs sm:text-sm italic text-[#C84B31] font-bold mt-1">
+                                                    {speciesInfo.scientific_name}
+                                                </p>
+                                            )}
+                                        </div>
+                                        <ScaleSilhouette
+                                            speciesName={speciesName}
+                                            scaleFt={speciesInfo.scale_ft}
+                                            scaleLabel={speciesInfo.scale_label}
+                                        />
+                                    </div>
 
                                     {/* Field Pulse Strip (3 Mini Stats Directly Below Name Lines) */}
-                                    <div className="grid grid-cols-3 gap-2 mt-3.5">
+                                    <div className="grid grid-cols-3 gap-2 mt-3">
                                         <div className="bg-[#F7F3E8] border-2 border-[#162A20] rounded-xl px-3 py-2 tactile-shadow-sm">
                                             <span className="font-mono-tech text-[9px] font-extrabold uppercase tracking-widest text-[#5A655E] block">
-                                                Encounter
+                                                Rarity
                                             </span>
                                             <span
                                                 className={`inline-block mt-1 px-2 py-0.5 rounded-full border font-mono-tech text-[10px] font-extrabold uppercase tracking-wider ${getEncounterTierBadgeClass(
@@ -411,10 +421,10 @@ export default function SpeciesCollectorCard({
 
                                         <div className="bg-[#F7F3E8] border-2 border-[#162A20] rounded-xl px-3 py-2 tactile-shadow-sm">
                                             <span className="font-mono-tech text-[9px] font-extrabold uppercase tracking-widest text-[#5A655E] block">
-                                                Peak Season
+                                                Zone
                                             </span>
                                             <span className="font-mono-tech text-xs font-extrabold text-[#162A20] block mt-0.5 truncate">
-                                                {peakSeason}
+                                                {zoneLabel}
                                             </span>
                                         </div>
 
@@ -493,7 +503,7 @@ export default function SpeciesCollectorCard({
                         BACK FACE: PAGINATED POLAROID WALL (SAME FIXED HEIGHT)
                        ------------------------------------------------------------ */}
                     <div
-                        className={`card-flip-face card-flip-face-back col-start-1 row-start-1 bg-[#FBF8F1] rounded-3xl border-2 border-[#162A20] tactile-shadow-lg overflow-hidden flex flex-col md:h-[580px] ${
+                        className={`card-flip-face card-flip-face-back col-start-1 row-start-1 bg-[#FBF8F1] rounded-3xl border-2 border-[#162A20] tactile-shadow-lg overflow-hidden flex flex-col md:h-[600px] ${
                             !isFlipped ? 'pointer-events-none' : ''
                         }`}
                     >

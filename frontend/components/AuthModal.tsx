@@ -199,6 +199,16 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
                         {isLogin ? 'Sign Up' : 'Sign In'}
                     </button>
                 </p>
+
+                <p className="text-center font-mono-tech text-[10px] text-[#5A655E] mt-3 pt-3 border-t border-[#162A20]/10">
+                    <a href="/privacy" className="underline hover:text-[#162A20]">
+                        Privacy Policy
+                    </a>
+                    {' · '}
+                    <a href="/terms" className="underline hover:text-[#162A20]">
+                        Terms of Service
+                    </a>
+                </p>
             </div>
         </div>
     );

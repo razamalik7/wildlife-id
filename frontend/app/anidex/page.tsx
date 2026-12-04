@@ -4,6 +4,7 @@ import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useApp, SpeciesInfo } from '@/lib/AppContext';
 import AppHeader from '@/components/AppHeader';
+import FieldFooter from '@/components/FieldFooter';
 import SpotInkBackdrop from '@/components/SpotInkBackdrop';
 import SpeciesCollectorCard from '@/components/SpeciesCollectorCard';
 import { BiomeIcon, BiomeIconBadge, ClassIcon } from '@/components/FieldIcons';
@@ -52,7 +53,13 @@ function AnidexContent() {
     const [parks, setParks] = useState<ParkRecord[]>([]);
     const [placeSpeciesMap, setPlaceSpeciesMap] = useState<Record<
         string,
-        { spotability: string; count: number; peakMonths: string }
+        {
+            spotability: string;
+            count: number;
+            rare_location?: boolean;
+            rare_season?: boolean;
+            peakMonths: string;
+        }
     > | null>(null);
     const [placeLoading, setPlaceLoading] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
@@ -190,12 +197,20 @@ function AnidexContent() {
                 if (cancelled) return;
                 const map: Record<
                     string,
-                    { spotability: string; count: number; peakMonths: string }
+                    {
+                        spotability: string;
+                        count: number;
+                        rare_location?: boolean;
+                        rare_season?: boolean;
+                        peakMonths: string;
+                    }
                 > = {};
                 for (const item of data.species || []) {
                     map[item.name] = {
                         spotability: item.spotability,
                         count: item.count,
+                        rare_location: Boolean(item.rare_location),
+                        rare_season: Boolean(item.rare_season),
                         peakMonths: item.peakMonths,
                     };
                 }
@@ -553,12 +568,20 @@ function AnidexContent() {
                                                 species.encounter_tier
                                             )}`}
                                         >
-                                            {species.encounter_tier || 'Familiar'}
+                                            {species.encounter_tier || 'Abundant'}
                                         </span>
                                         <div className="flex items-center gap-1">
                                             {placeSpot && (
-                                                <span className="px-1.5 py-0.5 rounded bg-[#234733] text-[#F4DE9B] text-[8px] uppercase">
-                                                    {placeSpot.spotability}
+                                                <span
+                                                    className={`px-1.5 py-0.5 rounded text-[8px] uppercase ${
+                                                        placeSpot.rare_location
+                                                            ? 'bg-[#C84B31] text-[#FBF8F1]'
+                                                            : 'bg-[#234733] text-[#F4DE9B]'
+                                                    }`}
+                                                >
+                                                    {placeSpot.rare_location
+                                                        ? `${placeSpot.count} · Rare`
+                                                        : `${placeSpot.count} logged`}
                                                 </span>
                                             )}
                                             {species.category === 'Introduced' && (
@@ -661,12 +684,20 @@ function AnidexContent() {
                                             species.encounter_tier
                                         )}`}
                                     >
-                                        {species.encounter_tier || 'Familiar'}
+                                        {species.encounter_tier || 'Abundant'}
                                     </span>
                                     <div className="flex items-center gap-1">
                                         {placeSpot && (
-                                            <span className="px-1.5 py-0.5 rounded bg-[#234733] text-[#F4DE9B] text-[8px] font-extrabold uppercase">
-                                                {placeSpot.spotability}
+                                            <span
+                                                className={`px-1.5 py-0.5 rounded text-[8px] font-extrabold uppercase ${
+                                                    placeSpot.rare_location
+                                                        ? 'bg-[#C84B31] text-[#FBF8F1]'
+                                                        : 'bg-[#234733] text-[#F4DE9B]'
+                                                }`}
+                                            >
+                                                {placeSpot.rare_location
+                                                    ? `${placeSpot.count} · Rare`
+                                                    : `${placeSpot.count} logged`}
                                             </span>
                                         )}
                                         <span className="px-1.5 py-0.5 rounded bg-[#EAE3D2] border border-[#162A20]/40 text-[9px] uppercase tracking-wider text-[#162A20]">
@@ -775,6 +806,8 @@ function AnidexContent() {
                     </div>
                 </div>
             )}
+
+            <FieldFooter />
         </main>
     );
 }

@@ -1003,61 +1003,231 @@ def _pick_empirical_hotspots(taxon_id: int | None) -> list[str]:
     return chosen
 
 
-ANOMALY_SPECIES = {
-    "Gemsbok",
-    "Rhesus Macaque",
-    "Veiled Chameleon",
-    "Tokay Gecko",
-    "Nile Monitor",
-    "Axis Deer",
-    "Argentine Black and White Tegu",
-    "Monk Parakeet",
-    "American Flamingo",
+CURATED_TIERS: dict[str, str] = {
+    # Abundant (27)
+    "White-tailed Deer": "Abundant",
+    "Raccoon": "Abundant",
+    "Virginia Opossum": "Abundant",
+    "Eastern Gray Squirrel": "Abundant",
+    "Eastern Fox Squirrel": "Abundant",
+    "American Red Squirrel": "Abundant",
+    "Eastern Chipmunk": "Abundant",
+    "Groundhog": "Abundant",
+    "Eastern Cottontail": "Abundant",
+    "Domestic Cat": "Abundant",
+    "Domestic Dog": "Abundant",
+    "Canada Goose": "Abundant",
+    "Mallard": "Abundant",
+    "Northern Cardinal": "Abundant",
+    "Blue Jay": "Abundant",
+    "Red-tailed Hawk": "Abundant",
+    "Great Blue Heron": "Abundant",
+    "Wild Turkey": "Abundant",
+    "European Starling": "Abundant",
+    "House Sparrow": "Abundant",
+    "Rock Pigeon": "Abundant",
+    "American Bullfrog": "Abundant",
+    "Eastern Newt": "Abundant",
+    "Common Garter Snake": "Abundant",
+    "Painted Turtle": "Abundant",
+    "Common Snapping Turtle": "Abundant",
+    "Brown Anole": "Abundant",
+    # Sporadic (27)
+    "American Black Bear": "Sporadic",
+    "American Bison": "Sporadic",
+    "Elk": "Sporadic",
+    "Pronghorn": "Sporadic",
+    "Coyote": "Sporadic",
+    "Red Fox": "Sporadic",
+    "Striped Skunk": "Sporadic",
+    "North American Beaver": "Sporadic",
+    "Nine-banded Armadillo": "Sporadic",
+    "Yellow-bellied Marmot": "Sporadic",
+    "Black-tailed Prairie Dog": "Sporadic",
+    "Wild Boar": "Sporadic",
+    "Nutria": "Sporadic",
+    "Bald Eagle": "Sporadic",
+    "Osprey": "Sporadic",
+    "Great Horned Owl": "Sporadic",
+    "Peregrine Falcon": "Sporadic",
+    "Brown Pelican": "Sporadic",
+    "Mute Swan": "Sporadic",
+    "Ring-necked Pheasant": "Sporadic",
+    "Harbor Seal": "Sporadic",
+    "California Sea Lion": "Sporadic",
+    "American Alligator": "Sporadic",
+    "Common Box Turtle": "Sporadic",
+    "Green Anole": "Sporadic",
+    "Green Iguana": "Sporadic",
+    "Cane Toad": "Sporadic",
+    # Elusive (18)
+    "Grizzly Bear": "Elusive",
+    "Moose": "Elusive",
+    "Bobcat": "Elusive",
+    "Gray Wolf": "Elusive",
+    "Bighorn Sheep": "Elusive",
+    "Mountain Goat": "Elusive",
+    "Caribou": "Elusive",
+    "Gray Fox": "Elusive",
+    "American Badger": "Elusive",
+    "American Mink": "Elusive",
+    "North American River Otter": "Elusive",
+    "North American Porcupine": "Elusive",
+    "Snowshoe Hare": "Elusive",
+    "Snowy Owl": "Elusive",
+    "Barn Owl": "Elusive",
+    "Spotted Salamander": "Elusive",
+    "Western Diamondback Rattlesnake": "Elusive",
+    "Eastern Copperhead": "Elusive",
+    # Scarce (11)
+    "Mountain Lion": "Scarce",
+    "Walrus": "Scarce",
+    "Arctic Fox": "Scarce",
+    "Thinhorn Sheep": "Scarce",
+    "Muskox": "Scarce",
+    "American Marten": "Scarce",
+    "Sea Otter": "Scarce",
+    "Northern Elephant Seal": "Scarce",
+    "American Crocodile": "Scarce",
+    "Gila Monster": "Scarce",
+    "Desert Tortoise": "Scarce",
+    # Wonder (7)
+    "Polar Bear": "Wonder",
+    "Wolverine": "Wonder",
+    "Jaguar": "Wonder",
+    "Ocelot": "Wonder",
+    "Black-footed Ferret": "Wonder",
+    "Whooping Crane": "Wonder",
+    "Eastern Hellbender": "Wonder",
+    # Anomaly (10)
+    "Gemsbok": "Anomaly",
+    "Rhesus Macaque": "Anomaly",
+    "Burmese Python": "Anomaly",
+    "Nile Monitor": "Anomaly",
+    "Argentine Black and White Tegu": "Anomaly",
+    "Veiled Chameleon": "Anomaly",
+    "Tokay Gecko": "Anomaly",
+    "Axis Deer": "Anomaly",
+    "Monk Parakeet": "Anomaly",
+    "American Flamingo": "Anomaly",
 }
 
-WONDER_SPECIES = {
-    "Whooping Crane",
-    "Jaguar",
-    "Ocelot",
-    "Black-footed Ferret",
+ZONE_AND_SCALE: dict[str, tuple[str, float, str]] = {
+    "American Bison": ("Tallgrass", 6.0, "~6 ft tall"),
+    "American Black Bear": ("Forest Floor", 5.2, "~5.2 ft tall"),
+    "Grizzly Bear": ("Alpine Rock", 7.0, "~7 ft tall"),
+    "Moose": ("Wetland Marsh", 6.5, "~6.5 ft shoulder"),
+    "White-tailed Deer": ("Forest Floor", 3.4, "~3.4 ft tall"),
+    "Mountain Lion": ("Alpine Rock", 2.8, "~7.5 ft long"),
+    "Coyote": ("Tallgrass", 2.0, "~2 ft tall"),
+    "Bobcat": ("Understory", 1.8, "~22 in tall"),
+    "Gray Wolf": ("Forest Floor", 2.7, "~2.7 ft tall"),
+    "Raccoon": ("Backyard", 1.2, "~14 in tall"),
+    "North American Beaver": ("Water's Edge", 1.5, "~3.5 ft long"),
+    "Striped Skunk": ("Backyard", 0.9, "~11 in tall"),
+    "Virginia Opossum": ("Backyard", 0.9, "~2.5 ft long"),
+    "Eastern Gray Squirrel": ("Canopy", 0.85, "~18 in w/ tail"),
+    "Red Fox": ("Tallgrass", 1.5, "~18 in tall"),
+    "Bald Eagle": ("Open Sky", 3.2, "~6.5 ft span"),
+    "Red-tailed Hawk": ("Open Sky", 2.0, "~4 ft span"),
+    "Great Blue Heron": ("Water's Edge", 4.0, "~4 ft tall"),
+    "Wild Turkey": ("Forest Floor", 3.2, "~3.2 ft tall"),
+    "Canada Goose": ("Water's Edge", 2.6, "~5 ft span"),
+    "American Alligator": ("Wetland Marsh", 1.6, "~11 ft long"),
+    "Common Box Turtle": ("Forest Floor", 0.5, "~6 in shell"),
+    "American Crocodile": ("Coastal Surf", 1.8, "~12 ft long"),
+    "Burmese Python": ("Wetland Marsh", 1.1, "~14 ft long"),
+    "Green Iguana": ("Canopy", 1.4, "~5 ft w/ tail"),
+    "Argentine Black and White Tegu": ("Understory", 0.9, "~4 ft long"),
+    "Cane Toad": ("Backyard", 0.55, "~6 in long"),
+    "European Starling": ("Backyard", 0.7, "~8.5 in tall"),
+    "House Sparrow": ("Backyard", 0.55, "~6.5 in tall"),
+    "Rock Pigeon": ("Backyard", 1.0, "~13 in tall"),
+    "Monk Parakeet": ("Canopy", 0.95, "~11 in tall"),
+    "Wild Boar": ("Forest Floor", 2.8, "~3 ft tall"),
+    "Nutria": ("Wetland Marsh", 1.1, "~2.5 ft long"),
+    "Elk": ("Tallgrass", 5.0, "~5 ft shoulder"),
+    "Pronghorn": ("Tallgrass", 3.1, "~3.1 ft tall"),
+    "Northern Cardinal": ("Understory", 0.75, "~9 in tall"),
+    "American Bullfrog": ("Water's Edge", 0.65, "~7 in body"),
+    "Gila Monster": ("Desert Floor", 0.55, "~20 in long"),
+    "Nine-banded Armadillo": ("Burrows", 0.85, "~2.5 ft long"),
+    "Bighorn Sheep": ("Alpine Rock", 3.3, "~3.3 ft tall"),
+    "North American River Otter": ("Water's Edge", 1.2, "~3.8 ft long"),
+    "Polar Bear": ("Pack Ice", 8.5, "~8.5 ft reared"),
+    "Arctic Fox": ("Tundra Flats", 1.1, "~12 in tall"),
+    "Caribou": ("Tundra Flats", 4.2, "~4.2 ft tall"),
+    "Thinhorn Sheep": ("Alpine Rock", 3.2, "~3.2 ft tall"),
+    "Muskox": ("Tundra Flats", 4.8, "~4.8 ft tall"),
+    "Wolverine": ("Alpine Rock", 1.6, "~3.2 ft long"),
+    "Spotted Salamander": ("Forest Floor", 0.55, "~7.5 in long"),
+    "Eastern Newt": ("Wetland Marsh", 0.35, "~4 in long"),
+    "Eastern Hellbender": ("Water's Edge", 0.65, "~20 in long"),
+    "Snowy Owl": ("Tundra Flats", 2.1, "~5 ft span"),
+    "Peregrine Falcon": ("Open Sky", 1.5, "~3.5 ft span"),
+    "Barn Owl": ("Open Sky", 1.3, "~3.5 ft span"),
+    "Ring-necked Pheasant": ("Tallgrass", 1.4, "~2.5 ft w/ tail"),
+    "Mute Swan": ("Water's Edge", 3.4, "~7 ft span"),
+    "Brown Anole": ("Understory", 0.45, "~7 in w/ tail"),
+    "Nile Monitor": ("Water's Edge", 1.2, "~5.5 ft long"),
+    "Axis Deer": ("Tallgrass", 3.0, "~3 ft tall"),
+    "Blue Jay": ("Canopy", 0.95, "~11 in tall"),
+    "Harbor Seal": ("Coastal Surf", 1.6, "~5.5 ft long"),
+    "California Sea Lion": ("Coastal Surf", 2.8, "~7 ft long"),
+    "Walrus": ("Pack Ice", 3.8, "~10 ft long"),
+    "Northern Elephant Seal": ("Coastal Surf", 4.0, "~14 ft long"),
+    "Great Horned Owl": ("Canopy", 1.9, "~4.5 ft span"),
+    "Veiled Chameleon": ("Canopy", 0.9, "~18 in long"),
+    "Tokay Gecko": ("Understory", 0.6, "~12 in long"),
+    "Eastern Chipmunk": ("Burrows", 0.55, "~10 in w/ tail"),
+    "Osprey": ("Water's Edge", 2.0, "~5.5 ft span"),
+    "Brown Pelican": ("Coastal Surf", 3.8, "~6.8 ft span"),
+    "Western Diamondback Rattlesnake": ("Desert Floor", 0.85, "~5 ft long"),
+    "Common Garter Snake": ("Backyard", 0.55, "~2.5 ft long"),
+    "Eastern Copperhead": ("Forest Floor", 0.65, "~3 ft long"),
+    "Domestic Cat": ("Backyard", 0.9, "~10 in tall"),
+    "Domestic Dog": ("Backyard", 2.1, "~2.1 ft tall"),
+    "Common Snapping Turtle": ("Wetland Marsh", 0.8, "~15 in shell"),
+    "Painted Turtle": ("Water's Edge", 0.5, "~6 in shell"),
+    "Eastern Cottontail": ("Backyard", 0.85, "~15 in long"),
+    "American Mink": ("Water's Edge", 0.7, "~2 ft long"),
+    "Black-tailed Prairie Dog": ("Burrows", 1.1, "~15 in tall"),
+    "North American Porcupine": ("Canopy", 1.3, "~2.8 ft long"),
+    "Jaguar": ("Understory", 2.5, "~6 ft long"),
+    "Eastern Fox Squirrel": ("Canopy", 0.95, "~22 in w/ tail"),
+    "American Red Squirrel": ("Canopy", 0.75, "~13 in w/ tail"),
+    "Groundhog": ("Burrows", 1.1, "~24 in long"),
+    "Yellow-bellied Marmot": ("Alpine Rock", 1.1, "~22 in long"),
+    "Desert Tortoise": ("Desert Floor", 0.65, "~13 in shell"),
+    "Rhesus Macaque": ("Canopy", 1.8, "~21 in tall"),
+    "American Badger": ("Burrows", 1.0, "~28 in long"),
+    "American Marten": ("Canopy", 0.85, "~2 ft long"),
+    "Ocelot": ("Understory", 1.6, "~3.3 ft long"),
+    "Gemsbok": ("Desert Floor", 4.0, "~4 ft shoulder"),
+    "Gray Fox": ("Understory", 1.3, "~16 in tall"),
+    "Black-footed Ferret": ("Burrows", 0.65, "~20 in long"),
+    "Sea Otter": ("Coastal Surf", 1.2, "~4 ft long"),
+    "American Flamingo": ("Coastal Surf", 4.5, "~4.5 ft tall"),
+    "Green Anole": ("Canopy", 0.45, "~7 in w/ tail"),
+    "Whooping Crane": ("Wetland Marsh", 5.0, "~5 ft tall"),
+    "Mountain Goat": ("Alpine Rock", 3.5, "~3.5 ft tall"),
+    "Snowshoe Hare": ("Understory", 1.0, "~18 in long"),
+    "Mallard": ("Water's Edge", 1.3, "~22 in long"),
 }
 
 
 def _compute_empirical_stats(sp: dict) -> tuple[str, str]:
-    """Derive continent-wide Encounter Tier (5+1) and empirical Peak Season from GeoAtlas grid."""
+    """Return curated 5+1 Encounter Tier and empirical Peak Season from GeoAtlas grid."""
     name = sp["name"]
     tid = sp.get("taxonomy", {}).get("taxon_id")
-    iucn = sp.get("iucn", "")
-    category = sp.get("category", "Native")
     gidx = GEO_ATLAS.taxon_to_grid_idx.get(int(tid)) if tid else None
     sp_cells = GEO_ATLAS.species_cells.get(gidx, {}) if gidx is not None else {}
 
     total_vec = np.zeros(12, dtype=np.float32)
     for v in sp_cells.values():
         total_vec += v
-    total_obs = float(total_vec.sum())
-    n_cells = len(sp_cells)
     peak_season = _format_peak_months(total_vec) if sp_cells else "Year-Round"
-
-    if name in ANOMALY_SPECIES:
-        tier = "Anomaly"
-    elif (
-        name in WONDER_SPECIES
-        or iucn in ("Endangered", "Critically Endangered")
-        or (category == "Native" and total_obs < 350)
-    ):
-        tier = "Wonder"
-    elif category == "Domestic" or (
-        total_obs >= 45000 and n_cells >= 400 and iucn != "Vulnerable"
-    ):
-        tier = "Familiar"
-    elif total_obs >= 10000 and n_cells >= 180 and iucn != "Vulnerable":
-        tier = "Sporadic"
-    elif total_obs >= 2000 and n_cells >= 70:
-        tier = "Elusive"
-    else:
-        tier = "Scarce"
-
+    tier = CURATED_TIERS[name]
     return tier, peak_season
 
 
@@ -1074,6 +1244,16 @@ def main() -> None:
     if missing_facts or extra_facts:
         raise RuntimeError(f"FIELD_FACTS mismatch: missing={missing_facts}, extra={extra_facts}")
 
+    missing_tiers = cfg_names - set(CURATED_TIERS.keys())
+    extra_tiers = set(CURATED_TIERS.keys()) - cfg_names
+    if missing_tiers or extra_tiers:
+        raise RuntimeError(f"CURATED_TIERS mismatch: missing={missing_tiers}, extra={extra_tiers}")
+
+    missing_zones = cfg_names - set(ZONE_AND_SCALE.keys())
+    extra_zones = set(ZONE_AND_SCALE.keys()) - cfg_names
+    if missing_zones or extra_zones:
+        raise RuntimeError(f"ZONE_AND_SCALE mismatch: missing={missing_zones}, extra={extra_zones}")
+
     replaced_count = 0
     for sp in cfg:
         name = sp["name"]
@@ -1083,9 +1263,13 @@ def main() -> None:
 
         tier, peak_season = _compute_empirical_stats(sp)
         activity_window, facts = FIELD_FACTS[name]
+        zone, scale_ft, scale_label = ZONE_AND_SCALE[name]
         sp["encounter_tier"] = tier
         sp["peak_season"] = peak_season
         sp["activity_window"] = activity_window
+        sp["zone"] = zone
+        sp["scale_ft"] = scale_ft
+        sp["scale_label"] = scale_label
         sp["fun_facts"] = list(facts)
 
         if name in EXPLICIT_HOTSPOTS:

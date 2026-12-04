@@ -674,6 +674,7 @@ export function speciesMatchesPlace(
  */
 export function getEncounterTierBadgeClass(tier?: string): string {
     switch (tier) {
+        case 'Abundant':
         case 'Familiar':
             return 'bg-[#E6EFEA] text-[#1E4631] border-[#162A20]';
         case 'Sporadic':

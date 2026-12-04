@@ -62,7 +62,11 @@ export default function PolaroidLightbox({
 }: PolaroidLightboxProps) {
     const [index, setIndex] = useState(initialIndex);
     const [isFlipped, setIsFlipped] = useState(false);
-    const [localRarity, setLocalRarity] = useState<string | null>(null);
+    const [localContext, setLocalContext] = useState<{
+        count: number;
+        rareLocation: boolean;
+        rareSeason: boolean;
+    } | null>(null);
     const [note, setNote] = useState('');
 
     const entry = entries[index];
@@ -85,10 +89,10 @@ export default function PolaroidLightbox({
         }
     }, [entry?.id]);
 
-    // Look up empirical spot rarity at the exact sighting coordinate & month
+    // Look up empirical sighting count & Rare Location / Rare Season flags at this coordinate & month
     useEffect(() => {
         if (!entry || !entry.lat || !entry.lng) {
-            setLocalRarity(null);
+            setLocalContext(null);
             return;
         }
         let cancelled = false;
@@ -105,10 +109,22 @@ export default function PolaroidLightbox({
                 const match = (data.species || []).find(
                     (x: any) => x.name === speciesName
                 );
-                setLocalRarity(match?.spotability || null);
+                if (match) {
+                    setLocalContext({
+                        count: match.count || 0,
+                        rareLocation: Boolean(match.rare_location),
+                        rareSeason: Boolean(match.rare_season),
+                    });
+                } else {
+                    setLocalContext({
+                        count: 0,
+                        rareLocation: true,
+                        rareSeason: false,
+                    });
+                }
             })
             .catch(() => {
-                if (!cancelled) setLocalRarity(null);
+                if (!cancelled) setLocalContext(null);
             });
         return () => {
             cancelled = true;
@@ -305,18 +321,22 @@ export default function PolaroidLightbox({
                                         {statusLabel}
                                     </span>
                                     <span
-                                        className={`px-2 py-0.5 rounded-full border font-mono-tech text-[9px] font-extrabold uppercase ${
-                                            localRarity
-                                                ? 'border-[#162A20] bg-[#F4DE9B] text-[#162A20]'
-                                                : getEncounterTierBadgeClass(
-                                                      speciesInfo.encounter_tier
-                                                  )
-                                        }`}
+                                        className={`px-2 py-0.5 rounded-full border font-mono-tech text-[9px] font-extrabold uppercase ${getEncounterTierBadgeClass(
+                                            speciesInfo.encounter_tier
+                                        )}`}
                                     >
-                                        {localRarity
-                                            ? `${localRarity} Here`
-                                            : speciesInfo.encounter_tier || 'Wildlife'}
+                                        {speciesInfo.encounter_tier || 'Abundant'}
                                     </span>
+                                    {localContext?.rareLocation && (
+                                        <span className="px-2 py-0.5 rounded-full border border-[#C84B31] bg-[#F5DFD8] text-[#A83820] font-mono-tech text-[9px] font-extrabold uppercase">
+                                            Rare Location
+                                        </span>
+                                    )}
+                                    {localContext?.rareSeason && (
+                                        <span className="px-2 py-0.5 rounded-full border border-[#162A20] bg-[#F4DE9B] text-[#7A4B08] font-mono-tech text-[9px] font-extrabold uppercase">
+                                            Rare Season
+                                        </span>
+                                    )}
                                     {isLifelistFirst && (
                                         <span className="px-2 py-0.5 rounded-full border border-[#162A20] bg-[#FBF8F1] text-[#C84B31] font-mono-tech text-[9px] font-extrabold uppercase">
                                             ★ Lifelist #1
@@ -382,12 +402,16 @@ export default function PolaroidLightbox({
                                 <div className="bg-[#F7F3E8] p-2.5 rounded-xl border border-[#162A20]">
                                     <span className="font-mono-tech text-[9px] font-extrabold uppercase tracking-wider text-[#5A655E] flex items-center gap-1">
                                         <Sparkles size={10} className="text-[#C84B31]" />
-                                        Sighting Rarity
+                                        Local Sightings
                                     </span>
                                     <p className="font-mono-tech text-[11px] font-extrabold text-[#162A20] mt-0.5">
-                                        {localRarity
-                                            ? `${localRarity} Here (${season})`
-                                            : speciesInfo.encounter_tier || 'Wild'}
+                                        {localContext
+                                            ? localContext.count > 0
+                                                ? `${localContext.count} logged nearby`
+                                                : 'Uncharted here'
+                                            : hasCoords
+                                            ? 'Checking area...'
+                                            : speciesInfo.encounter_tier || 'Abundant'}
                                     </p>
                                 </div>
 
@@ -429,6 +453,16 @@ export default function PolaroidLightbox({
                                 >
                                     {statusLabel}
                                 </span>
+                                {localContext?.rareLocation && (
+                                    <span className="px-2.5 py-0.5 rounded-full border border-[#C84B31] bg-[#F5DFD8] text-[#A83820] font-mono-tech text-[10px] font-extrabold uppercase">
+                                        Rare Location
+                                    </span>
+                                )}
+                                {localContext?.rareSeason && (
+                                    <span className="px-2.5 py-0.5 rounded-full border border-[#162A20] bg-[#F4DE9B] text-[#7A4B08] font-mono-tech text-[10px] font-extrabold uppercase">
+                                        Rare Season ({season})
+                                    </span>
+                                )}
                                 {isLifelistFirst && (
                                     <span className="px-2.5 py-0.5 rounded-full border border-[#162A20] bg-[#F4DE9B] text-[#162A20] font-mono-tech text-[10px] font-extrabold uppercase inline-flex items-center gap-1">
                                         <Award size={11} className="text-[#C84B31]" />

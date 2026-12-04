@@ -39,6 +39,9 @@ export interface SpeciesInfo {
     encounter_tier?: string;
     peak_season?: string;
     activity_window?: string;
+    zone?: string;
+    scale_ft?: number;
+    scale_label?: string;
     fun_facts?: string[];
     hotspots?: string[];
     taxonomy?: {

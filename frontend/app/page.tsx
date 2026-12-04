@@ -18,6 +18,7 @@ import dynamic from 'next/dynamic';
 import 'leaflet/dist/leaflet.css';
 import AppHeader from '@/components/AppHeader';
 import AuthModal from '@/components/AuthModal';
+import FieldFooter from '@/components/FieldFooter';
 import SpotInkBackdrop from '@/components/SpotInkBackdrop';
 import { speciesIconUrl, speciesThumbUrl } from '@/lib/species';
 import { useApp } from '@/lib/AppContext';
@@ -1055,6 +1056,8 @@ export default function IdentifyPage() {
         onClose={() => setShowAuthModal(false)}
         onSuccess={() => setShowAuthModal(false)}
       />
+
+      <FieldFooter />
     </main>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef } from 'react';
+import Link from 'next/link';
 import { useApp } from '@/lib/AppContext';
 import AuthModal from './AuthModal';
 
@@ -87,6 +88,14 @@ export default function UserHeader() {
                             </p>
                             <p className="text-xs font-bold text-[#162A20] truncate">{user.email}</p>
                         </div>
+                        <Link
+                            href="/you"
+                            onClick={() => setShowDropdown(false)}
+                            className="w-full px-4 py-3 text-left text-xs font-extrabold uppercase tracking-wider text-[#162A20] hover:bg-[#F4DE9B]/40 transition-colors flex items-center justify-between border-b border-[#162A20]/15"
+                        >
+                            <span>My Field Pass</span>
+                            <span>→</span>
+                        </Link>
                         <button
                             onClick={handleSignOut}
                             className="w-full px-4 py-3 text-left text-xs font-extrabold uppercase tracking-wider text-[#C84B31] hover:bg-[#F4DE9B]/40 transition-colors flex items-center gap-2 cursor-pointer"
