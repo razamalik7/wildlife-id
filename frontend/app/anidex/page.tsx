@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, useMemo, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useApp, SpeciesInfo } from '@/lib/AppContext';
 import AppHeader from '@/components/AppHeader';
@@ -8,7 +8,7 @@ import FieldFooter from '@/components/FieldFooter';
 import SpotInkBackdrop from '@/components/SpotInkBackdrop';
 import SpeciesCollectorCard from '@/components/SpeciesCollectorCard';
 import { BiomeIcon, BiomeIconBadge, ClassIcon } from '@/components/FieldIcons';
-import { Search, Compass, X, MapPin } from 'lucide-react';
+import { Search, Compass, X, MapPin, ArrowUpDown } from 'lucide-react';
 import {
     speciesIconUrl,
     speciesThumbUrl,
@@ -19,12 +19,35 @@ import {
     EcosystemId,
     NORTH_AMERICA_REGIONS,
     ParkRecord,
+    haversineKm,
     getSpeciesEcosystem,
     getSpeciesEcosystems,
     getEncounterTierBadgeClass,
     findStateCodeByNameOrCode,
     speciesMatchesPlace,
 } from '@/lib/ecosystems';
+
+type SortOption =
+    | 'alpha_asc'
+    | 'alpha_desc'
+    | 'rarity_desc'
+    | 'rarity_asc'
+    | 'nearest'
+    | 'inked_first'
+    | 'uninked_first'
+    | 'size_desc'
+    | 'size_asc'
+    | 'photos_desc';
+
+const TIER_RANK: Record<string, number> = {
+    Abundant: 1,
+    Familiar: 1,
+    Sporadic: 2,
+    Elusive: 3,
+    Scarce: 4,
+    Wonder: 5,
+    Anomaly: 6,
+};
 
 const CLASSES = [
     { id: 'All', label: 'All Classes' },
@@ -39,9 +62,13 @@ const CLASSES = [
 function AnidexContent() {
     const searchParams = useSearchParams();
     const router = useRouter();
-    const { allSpecies, anidex, isUnlocked } = useApp();
+    const { allSpecies, anidex, isUnlocked, location, setLocation } = useApp();
 
     const [filter, setFilter] = useState<'Total' | 'Native' | 'Invasive'>('Total');
+    const [sortBy, setSortBy] = useState<SortOption>('alpha_asc');
+    const [localPresenceMap, setLocalPresenceMap] = useState<Record<string, number> | null>(
+        null
+    );
     const [selectedEcosystems, setSelectedEcosystems] = useState<EcosystemId[]>([]);
     const [selectedClasses, setSelectedClasses] = useState<string[]>([]);
     const [placeFilter, setPlaceFilter] = useState<{
@@ -228,6 +255,96 @@ function AnidexContent() {
         };
     }, [placeFilter?.lat, placeFilter?.lng, placeFilter?.label]);
 
+    // Fetch local GeoAtlas presence when user sorts by Nearest to Me
+    useEffect(() => {
+        if (sortBy !== 'nearest') return;
+        if (!location && typeof navigator !== 'undefined' && navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (pos) =>
+                    setLocation({
+                        lat: pos.coords.latitude,
+                        lng: pos.coords.longitude,
+                    }),
+                () => {},
+                { timeout: 8000 }
+            );
+            return;
+        }
+        if (!location) return;
+
+        let cancelled = false;
+        const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
+        fetch(
+            `${API_BASE}/parks/checklist?lat=${location.lat}&lng=${location.lng}&month=0`
+        )
+            .then((r) => r.json())
+            .then((data) => {
+                if (cancelled) return;
+                const counts: Record<string, number> = {};
+                for (const item of data.species || []) {
+                    counts[item.name] = item.count || 0;
+                }
+                setLocalPresenceMap(counts);
+            })
+            .catch(() => {
+                if (!cancelled) setLocalPresenceMap(null);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [sortBy, location?.lat, location?.lng, setLocation]);
+
+    // Precompute nearest hotspot/park distance in km for each species when GPS is available
+    const nearestDistMap = useMemo(() => {
+        const distMap: Record<string, number> = {};
+        if (!location || !allSpecies.length) return distMap;
+
+        for (const sp of allSpecies) {
+            let bestKm = Number.POSITIVE_INFINITY;
+            for (const hs of sp.hotspots || []) {
+                const parts = hs.split(',');
+                const statePart =
+                    parts.length > 1 ? parts[parts.length - 1].trim().toUpperCase() : '';
+                const parkPart = parts[0]
+                    .trim()
+                    .toLowerCase()
+                    .replace('national park', 'np')
+                    .replace('state park', 'sp');
+
+                const matchedPark = parks.find((p) => {
+                    const pLower = p.name.toLowerCase();
+                    if (pLower === parkPart || pLower === parts[0].trim().toLowerCase()) {
+                        return true;
+                    }
+                    const base = parkPart.replace(/\b(np|sp)\b/g, '').trim();
+                    return (
+                        base.length > 3 &&
+                        pLower.includes(base) &&
+                        (!statePart || p.state === statePart)
+                    );
+                });
+
+                if (matchedPark) {
+                    const km = haversineKm(
+                        location.lat,
+                        location.lng,
+                        matchedPark.lat,
+                        matchedPark.lng
+                    );
+                    if (km < bestKm) bestKm = km;
+                } else if (statePart) {
+                    const reg = NORTH_AMERICA_REGIONS.find((r) => r.code === statePart);
+                    if (reg) {
+                        const km = haversineKm(location.lat, location.lng, reg.lat, reg.lng);
+                        if (km < bestKm) bestKm = km;
+                    }
+                }
+            }
+            distMap[sp.name] = bestKm;
+        }
+        return distMap;
+    }, [allSpecies, parks, location]);
+
     // Close modal on Escape key
     useEffect(() => {
         const onKeyDown = (e: KeyboardEvent) => {
@@ -240,7 +357,7 @@ function AnidexContent() {
     const sortedAll = [...allSpecies].sort((a, b) => a.name.localeCompare(b.name));
 
     const getFilteredList = () => {
-        let list = sortedAll;
+        let list = [...sortedAll];
         if (filter === 'Native') list = list.filter((s) => s.category === 'Native');
         if (filter === 'Invasive')
             list = list.filter((s) => s.category === 'Introduced');
@@ -279,6 +396,70 @@ function AnidexContent() {
                 return false;
             });
         }
+
+        // Apply active sort (preserve placeSpeciesMap count order when placeFilter is active & sortBy is default alpha_asc)
+        if (!(placeFilter && placeSpeciesMap && sortBy === 'alpha_asc')) {
+            const photoCountFor = (name: string) =>
+                anidex.filter((e) => e.name === name).length;
+
+            list.sort((a, b) => {
+                switch (sortBy) {
+                    case 'alpha_desc':
+                        return b.name.localeCompare(a.name);
+                    case 'rarity_desc': {
+                        const diff =
+                            (TIER_RANK[b.encounter_tier || 'Abundant'] || 1) -
+                            (TIER_RANK[a.encounter_tier || 'Abundant'] || 1);
+                        return diff !== 0 ? diff : a.name.localeCompare(b.name);
+                    }
+                    case 'rarity_asc': {
+                        const diff =
+                            (TIER_RANK[a.encounter_tier || 'Abundant'] || 1) -
+                            (TIER_RANK[b.encounter_tier || 'Abundant'] || 1);
+                        return diff !== 0 ? diff : a.name.localeCompare(b.name);
+                    }
+                    case 'nearest': {
+                        const localA = localPresenceMap?.[a.name] || 0;
+                        const localB = localPresenceMap?.[b.name] || 0;
+                        if (localA > 0 || localB > 0) {
+                            if (localB !== localA) return localB - localA;
+                        }
+                        const dA = nearestDistMap[a.name] ?? Number.POSITIVE_INFINITY;
+                        const dB = nearestDistMap[b.name] ?? Number.POSITIVE_INFINITY;
+                        if (dA !== dB) return dA - dB;
+                        return a.name.localeCompare(b.name);
+                    }
+                    case 'inked_first': {
+                        const uDiff =
+                            Number(isUnlocked(b.name)) - Number(isUnlocked(a.name));
+                        if (uDiff !== 0) return uDiff;
+                        const pDiff = photoCountFor(b.name) - photoCountFor(a.name);
+                        return pDiff !== 0 ? pDiff : a.name.localeCompare(b.name);
+                    }
+                    case 'uninked_first': {
+                        const uDiff =
+                            Number(isUnlocked(a.name)) - Number(isUnlocked(b.name));
+                        return uDiff !== 0 ? uDiff : a.name.localeCompare(b.name);
+                    }
+                    case 'size_desc': {
+                        const sDiff = (b.scale_ft || 0) - (a.scale_ft || 0);
+                        return sDiff !== 0 ? sDiff : a.name.localeCompare(b.name);
+                    }
+                    case 'size_asc': {
+                        const sDiff = (a.scale_ft || 0) - (b.scale_ft || 0);
+                        return sDiff !== 0 ? sDiff : a.name.localeCompare(b.name);
+                    }
+                    case 'photos_desc': {
+                        const pDiff = photoCountFor(b.name) - photoCountFor(a.name);
+                        return pDiff !== 0 ? pDiff : a.name.localeCompare(b.name);
+                    }
+                    case 'alpha_asc':
+                    default:
+                        return a.name.localeCompare(b.name);
+                }
+            });
+        }
+
         return list;
     };
 
@@ -464,54 +645,87 @@ function AnidexContent() {
                             })}
                         </div>
 
-                        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-                            <span className="font-mono-tech text-[10px] font-extrabold uppercase tracking-wider text-[#5A655E] mr-1 shrink-0">
-                                Class:
-                            </span>
-                            {CLASSES.map((cls) => {
-                                const isAll = cls.id === 'All';
-                                const active = isAll
-                                    ? selectedClasses.length === 0
-                                    : selectedClasses.includes(cls.id);
-                                return (
-                                    <button
-                                        key={cls.id}
-                                        onClick={() => {
-                                            if (isAll) {
-                                                setSelectedClasses([]);
-                                            } else {
-                                                setSelectedClasses((prev) =>
-                                                    prev.includes(cls.id)
-                                                        ? prev.filter((id) => id !== cls.id)
-                                                        : [...prev, cls.id]
-                                                );
-                                            }
-                                        }}
-                                        className={`px-2.5 py-1 rounded-full text-[11px] font-bold border border-[#162A20] shrink-0 transition-all cursor-pointer flex items-center gap-1.5 ${
-                                            active
-                                                ? 'bg-[#F4DE9B] text-[#162A20] font-extrabold tactile-shadow-sm'
-                                                : 'bg-[#FBF8F1] text-[#5A655E] hover:text-[#162A20]'
-                                        }`}
-                                    >
-                                        <ClassIcon taxonClass={cls.id} size={13} />
-                                        <span>{cls.label}</span>
-                                    </button>
-                                );
-                            })}
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar min-w-0">
+                                <span className="font-mono-tech text-[10px] font-extrabold uppercase tracking-wider text-[#5A655E] mr-1 shrink-0">
+                                    Class:
+                                </span>
+                                {CLASSES.map((cls) => {
+                                    const isAll = cls.id === 'All';
+                                    const active = isAll
+                                        ? selectedClasses.length === 0
+                                        : selectedClasses.includes(cls.id);
+                                    return (
+                                        <button
+                                            key={cls.id}
+                                            onClick={() => {
+                                                if (isAll) {
+                                                    setSelectedClasses([]);
+                                                } else {
+                                                    setSelectedClasses((prev) =>
+                                                        prev.includes(cls.id)
+                                                            ? prev.filter((id) => id !== cls.id)
+                                                            : [...prev, cls.id]
+                                                    );
+                                                }
+                                            }}
+                                            className={`px-2.5 py-1 rounded-full text-[11px] font-bold border border-[#162A20] shrink-0 transition-all cursor-pointer flex items-center gap-1.5 ${
+                                                active
+                                                    ? 'bg-[#F4DE9B] text-[#162A20] font-extrabold tactile-shadow-sm'
+                                                    : 'bg-[#FBF8F1] text-[#5A655E] hover:text-[#162A20]'
+                                            }`}
+                                        >
+                                            <ClassIcon taxonClass={cls.id} size={13} />
+                                            <span>{cls.label}</span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
 
-                            {placeFilter && (
-                                <button
-                                    onClick={() => {
-                                        setPlaceFilter(null);
-                                        router.replace('/anidex');
-                                    }}
-                                    className="ml-auto px-3 py-1 rounded-full bg-[#234733] text-[#F4DE9B] border-2 border-[#162A20] text-xs font-extrabold flex items-center gap-1.5 shrink-0 cursor-pointer"
-                                >
-                                    <MapPin size={12} />
-                                    <span>Region: {placeFilter.label}</span>
-                                    <X size={12} />
-                                </button>
-                            )}
+                            <div className="ml-auto flex flex-wrap items-center gap-2 shrink-0">
+                                {placeFilter && (
+                                    <button
+                                        onClick={() => {
+                                            setPlaceFilter(null);
+                                            router.replace('/anidex');
+                                        }}
+                                        className="px-3 py-1 rounded-full bg-[#234733] text-[#F4DE9B] border-2 border-[#162A20] text-xs font-extrabold flex items-center gap-1.5 shrink-0 cursor-pointer"
+                                    >
+                                        <MapPin size={12} />
+                                        <span>Region: {placeFilter.label}</span>
+                                        <X size={12} />
+                                    </button>
+                                )}
+
+                                <label className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F7F3E8] border-2 border-[#162A20] tactile-shadow-sm text-[11px] font-mono-tech font-extrabold text-[#162A20] cursor-pointer">
+                                    <ArrowUpDown size={12} className="text-[#C84B31]" />
+                                    <span className="uppercase tracking-wider text-[#5A655E]">
+                                        Sort:
+                                    </span>
+                                    <select
+                                        value={sortBy}
+                                        onChange={(e) => setSortBy(e.target.value as SortOption)}
+                                        aria-label="Sort AniDex species"
+                                        className="bg-transparent font-extrabold text-[#162A20] focus:outline-none cursor-pointer pr-1"
+                                    >
+                                        <option value="alpha_asc">A → Z</option>
+                                        <option value="alpha_desc">Z → A</option>
+                                        <option value="rarity_desc">Rarity: Rarest First</option>
+                                        <option value="rarity_asc">Rarity: Most Common</option>
+                                        <option value="nearest">Nearest to Me</option>
+                                        <option value="inked_first">Inked First</option>
+                                        <option value="uninked_first">Un-inked First</option>
+                                        <option value="size_desc">Size: Largest First</option>
+                                        <option value="size_asc">Size: Smallest First</option>
+                                        <option value="photos_desc">Most Polaroids</option>
+                                    </select>
+                                </label>
+                                {sortBy === 'nearest' && !location && (
+                                    <span className="font-mono-tech text-[10px] font-bold text-[#C84B31]">
+                                        Enable GPS for nearest park order
+                                    </span>
+                                )}
+                            </div>
                         </div>
                     </div>
                 </div>
