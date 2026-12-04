@@ -49,6 +49,19 @@ const TIER_RANK: Record<string, number> = {
     Anomaly: 6,
 };
 
+const SORT_OPTIONS: Array<{ value: SortOption; label: string }> = [
+    { value: 'alpha_asc', label: 'A–Z' },
+    { value: 'alpha_desc', label: 'Z–A' },
+    { value: 'rarity_desc', label: 'Rarity: Rarest First' },
+    { value: 'rarity_asc', label: 'Rarity: Most Common' },
+    { value: 'nearest', label: 'Nearest to Me' },
+    { value: 'inked_first', label: 'Inked First' },
+    { value: 'uninked_first', label: 'Un-inked First' },
+    { value: 'size_desc', label: 'Size: Largest First' },
+    { value: 'size_asc', label: 'Size: Smallest First' },
+    { value: 'photos_desc', label: 'Most Polaroids' },
+];
+
 const CLASSES = [
     { id: 'All', label: 'All Classes' },
     { id: 'Mammalia', label: 'Mammals' },
@@ -66,6 +79,7 @@ function AnidexContent() {
 
     const [filter, setFilter] = useState<'Total' | 'Native' | 'Invasive'>('Total');
     const [sortBy, setSortBy] = useState<SortOption>('alpha_asc');
+    const [sortMenuOpen, setSortMenuOpen] = useState(false);
     const [localPresenceMap, setLocalPresenceMap] = useState<Record<string, number> | null>(
         null
     );
@@ -697,35 +711,62 @@ function AnidexContent() {
                                     </button>
                                 )}
 
-                                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 leading-none rounded-full bg-[#F7F3E8] border-2 border-[#162A20] tactile-shadow-sm text-[11px] font-mono-tech font-extrabold text-[#162A20] cursor-pointer">
-                                    <ArrowUpDown size={12} className="text-[#C84B31] shrink-0" />
-                                    <span className="uppercase tracking-wider text-[#5A655E] leading-none">
-                                        Sort:
-                                    </span>
-                                    <span className="relative inline-flex items-center">
-                                        <select
-                                            value={sortBy}
-                                            onChange={(e) => setSortBy(e.target.value as SortOption)}
-                                            aria-label="Sort AniDex species"
-                                            className="appearance-none bg-transparent font-extrabold text-[#162A20] leading-none py-0 pr-4 focus:outline-none cursor-pointer"
-                                        >
-                                            <option value="alpha_asc">A → Z</option>
-                                            <option value="alpha_desc">Z → A</option>
-                                            <option value="rarity_desc">Rarity: Rarest First</option>
-                                            <option value="rarity_asc">Rarity: Most Common</option>
-                                            <option value="nearest">Nearest to Me</option>
-                                            <option value="inked_first">Inked First</option>
-                                            <option value="uninked_first">Un-inked First</option>
-                                            <option value="size_desc">Size: Largest First</option>
-                                            <option value="size_asc">Size: Smallest First</option>
-                                            <option value="photos_desc">Most Polaroids</option>
-                                        </select>
+                                <div className="relative">
+                                    <button
+                                        type="button"
+                                        onClick={() => setSortMenuOpen((o) => !o)}
+                                        aria-label="Sort AniDex species"
+                                        aria-expanded={sortMenuOpen}
+                                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-[#F7F3E8] hover:bg-[#F4DE9B]/60 border-2 border-[#162A20] tactile-shadow-sm text-[11px] font-mono-tech font-extrabold text-[#162A20] cursor-pointer transition-colors"
+                                    >
+                                        <ArrowUpDown size={12} className="text-[#C84B31] shrink-0" />
+                                        <span className="uppercase tracking-wider text-[#5A655E]">
+                                            Sort:
+                                        </span>
+                                        <span className="font-extrabold text-[#162A20]">
+                                            {SORT_OPTIONS.find((o) => o.value === sortBy)?.label ||
+                                                'A–Z'}
+                                        </span>
                                         <ChevronDown
                                             size={12}
-                                            className="pointer-events-none absolute right-0 text-[#162A20]"
+                                            className={`text-[#162A20] shrink-0 transition-transform ${
+                                                sortMenuOpen ? 'rotate-180' : ''
+                                            }`}
                                         />
-                                    </span>
-                                </label>
+                                    </button>
+
+                                    {sortMenuOpen && (
+                                        <>
+                                            <div
+                                                className="fixed inset-0 z-40"
+                                                onClick={() => setSortMenuOpen(false)}
+                                            />
+                                            <div className="absolute right-0 mt-1.5 w-52 bg-[#FBF8F1] border-2 border-[#162A20] rounded-2xl tactile-shadow-lg py-1.5 z-50 overflow-hidden">
+                                                {SORT_OPTIONS.map((opt) => {
+                                                    const active = sortBy === opt.value;
+                                                    return (
+                                                        <button
+                                                            key={opt.value}
+                                                            type="button"
+                                                            onClick={() => {
+                                                                setSortBy(opt.value);
+                                                                setSortMenuOpen(false);
+                                                            }}
+                                                            className={`w-full px-3.5 py-2 text-left font-mono-tech text-[11px] font-extrabold flex items-center justify-between cursor-pointer transition-colors ${
+                                                                active
+                                                                    ? 'bg-[#162A20] text-[#F4DE9B]'
+                                                                    : 'text-[#162A20] hover:bg-[#F4DE9B]/50'
+                                                            }`}
+                                                        >
+                                                            <span>{opt.label}</span>
+                                                            {active && <span>✓</span>}
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+                                        </>
+                                    )}
+                                </div>
                                 {sortBy === 'nearest' && !location && (
                                     <span className="font-mono-tech text-[10px] font-bold text-[#C84B31]">
                                         Enable GPS for nearest park order
