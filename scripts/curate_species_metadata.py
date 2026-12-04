@@ -1345,10 +1345,10 @@ def _measure_silhouette_bbox(name: str) -> list[float]:
 
 
 def _compute_tile_scale(scale_ft: float) -> float:
-    """Smooth log-scale sizing factor (0.56..0.86) for AniDex grid portraits."""
-    clamped = max(0.35, min(14.0, scale_ft))
-    t = math.log10(clamped / 0.35) / math.log10(14.0 / 0.35)
-    return round(0.56 + t * 0.30, 3)
+    """Smooth log-scale sizing factor (0.60..0.94) for AniDex grid portraits."""
+    clamped = max(0.35, min(12.0, scale_ft))
+    t = math.log10(clamped / 0.35) / math.log10(12.0 / 0.35)
+    return round(0.60 + t * 0.34, 3)
 
 
 def _compute_empirical_stats(sp: dict) -> tuple[str, str]:

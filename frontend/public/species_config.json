@@ -43,11 +43,11 @@
         "scale_axis": "height",
         "scale_ref": "person",
         "sil_bbox": [
-            0.8242,
-            0.6172,
-            0.168
+            0.9375,
+            0.7031,
+            0.1484
         ],
-        "tile_scale": 0.791
+        "tile_scale": 0.873
     },
     {
         "name": "American Black Bear",
@@ -96,11 +96,11 @@
         "scale_axis": "height",
         "scale_ref": "person",
         "sil_bbox": [
-            0.6016,
-            0.793,
-            0.0859
+            0.707,
+            0.9336,
+            0.0312
         ],
-        "tile_scale": 0.779
+        "tile_scale": 0.86
     },
     {
         "name": "Grizzly Bear",
@@ -149,11 +149,11 @@
         "scale_axis": "height",
         "scale_ref": "person",
         "sil_bbox": [
-            0.8164,
-            0.5859,
-            0.1562
+            0.9375,
+            0.6719,
+            0.1641
         ],
-        "tile_scale": 0.766
+        "tile_scale": 0.843
     },
     {
         "name": "Moose",
@@ -202,11 +202,11 @@
         "scale_axis": "height",
         "scale_ref": "person",
         "sil_bbox": [
-            0.8477,
-            0.8203,
-            0.0742
+            0.9375,
+            0.9062,
+            0.0469
         ],
-        "tile_scale": 0.798
+        "tile_scale": 0.881
     },
     {
         "name": "White-tailed Deer",
@@ -254,11 +254,11 @@
         "scale_axis": "height",
         "scale_ref": "person",
         "sil_bbox": [
-            0.625,
-            0.7305,
-            0.125
+            0.8008,
+            0.9375,
+            0.0312
         ],
-        "tile_scale": 0.747
+        "tile_scale": 0.821
     },
     {
         "name": "Mountain Lion",
@@ -307,11 +307,11 @@
         "scale_axis": "length",
         "scale_ref": "person",
         "sil_bbox": [
-            0.7773,
-            0.4453,
+            0.9375,
+            0.5352,
             0.2344
         ],
-        "tile_scale": 0.806
+        "tile_scale": 0.891
     },
     {
         "name": "Coyote",
@@ -360,11 +360,11 @@
         "scale_axis": "length",
         "scale_ref": "park_bench",
         "sil_bbox": [
-            0.6016,
-            0.6055,
-            0.1992
+            0.9258,
+            0.9375,
+            0.0312
         ],
-        "tile_scale": 0.754
+        "tile_scale": 0.829
     },
     {
         "name": "Bobcat",
@@ -413,11 +413,11 @@
         "scale_axis": "length",
         "scale_ref": "park_bench",
         "sil_bbox": [
-            0.6602,
-            0.5078,
-            0.2617
+            0.9336,
+            0.7227,
+            0.1406
         ],
-        "tile_scale": 0.735
+        "tile_scale": 0.807
     },
     {
         "name": "Gray Wolf",
@@ -466,11 +466,11 @@
         "scale_axis": "length",
         "scale_ref": "person",
         "sil_bbox": [
-            0.8164,
-            0.6289,
-            0.1562
+            0.9336,
+            0.7227,
+            0.1406
         ],
-        "tile_scale": 0.779
+        "tile_scale": 0.86
     },
     {
         "name": "Raccoon",
@@ -518,11 +518,11 @@
         "scale_axis": "length",
         "scale_ref": "cereal_box",
         "sil_bbox": [
-            0.5508,
-            0.3594,
-            0.3086
+            0.9336,
+            0.6133,
+            0.1953
         ],
-        "tile_scale": 0.717
+        "tile_scale": 0.785
     },
     {
         "name": "North American Beaver",
@@ -571,11 +571,11 @@
         "scale_axis": "length",
         "scale_ref": "park_bench",
         "sil_bbox": [
-            0.6914,
-            0.3789,
-            0.3086
+            0.9336,
+            0.5156,
+            0.2422
         ],
-        "tile_scale": 0.747
+        "tile_scale": 0.821
     },
     {
         "name": "Striped Skunk",
@@ -623,11 +623,11 @@
         "scale_axis": "length",
         "scale_ref": "cereal_box",
         "sil_bbox": [
-            0.4805,
-            0.2695,
-            0.3594
+            0.9375,
+            0.5273,
+            0.2383
         ],
-        "tile_scale": 0.706
+        "tile_scale": 0.772
     },
     {
         "name": "Virginia Opossum",
@@ -675,11 +675,11 @@
         "scale_axis": "length",
         "scale_ref": "cereal_box",
         "sil_bbox": [
-            0.5078,
-            0.293,
-            0.3359
+            0.9336,
+            0.5391,
+            0.2305
         ],
-        "tile_scale": 0.717
+        "tile_scale": 0.785
     },
     {
         "name": "Eastern Gray Squirrel",
@@ -726,11 +726,11 @@
         "scale_axis": "length",
         "scale_ref": "banana",
         "sil_bbox": [
-            0.3555,
-            0.2656,
-            0.3633
+            0.9297,
+            0.6914,
+            0.1523
         ],
-        "tile_scale": 0.678
+        "tile_scale": 0.74
     },
     {
         "name": "Red Fox",
@@ -779,11 +779,11 @@
         "scale_axis": "length",
         "scale_ref": "park_bench",
         "sil_bbox": [
-            0.6562,
-            0.4258,
-            0.293
+            0.9336,
+            0.6055,
+            0.1953
         ],
-        "tile_scale": 0.745
+        "tile_scale": 0.819
     },
     {
         "name": "Bald Eagle",
@@ -832,11 +832,11 @@
         "scale_axis": "height",
         "scale_ref": "person",
         "sil_bbox": [
-            0.4922,
-            0.8047,
-            0.0898
+            0.5742,
+            0.9336,
+            0.0312
         ],
-        "tile_scale": 0.735
+        "tile_scale": 0.807
     },
     {
         "name": "Red-tailed Hawk",
@@ -885,11 +885,11 @@
         "scale_axis": "height",
         "scale_ref": "cereal_box",
         "sil_bbox": [
-            0.6133,
-            0.9102,
-            0.0
+            0.6328,
+            0.9375,
+            0.0312
         ],
-        "tile_scale": 0.693
+        "tile_scale": 0.758
     },
     {
         "name": "Great Blue Heron",
@@ -937,11 +937,11 @@
         "scale_axis": "height",
         "scale_ref": "person",
         "sil_bbox": [
-            0.7031,
-            0.8047,
-            0.0703
+            0.8203,
+            0.9375,
+            0.0312
         ],
-        "tile_scale": 0.758
+        "tile_scale": 0.834
     },
     {
         "name": "Wild Turkey",
@@ -989,11 +989,11 @@
         "scale_axis": "height",
         "scale_ref": "person",
         "sil_bbox": [
-            0.582,
-            0.6562,
-            0.1719
+            0.8281,
+            0.9336,
+            0.0312
         ],
-        "tile_scale": 0.74
+        "tile_scale": 0.813
     },
     {
         "name": "Canada Goose",
@@ -1042,11 +1042,11 @@
         "scale_axis": "height",
         "scale_ref": "person",
         "sil_bbox": [
-            0.5234,
-            0.5859,
-            0.1758
+            0.8359,
+            0.9336,
+            0.0312
         ],
-        "tile_scale": 0.729
+        "tile_scale": 0.8
     },
     {
         "name": "American Alligator",
@@ -1094,11 +1094,11 @@
         "scale_axis": "length",
         "scale_ref": "sedan",
         "sil_bbox": [
-            0.8945,
-            0.3438,
-            0.2461
+            0.9375,
+            0.3594,
+            0.3203
         ],
-        "tile_scale": 0.84
+        "tile_scale": 0.932
     },
     {
         "name": "Common Box Turtle",
@@ -1146,11 +1146,11 @@
         "scale_axis": "length",
         "scale_ref": "apple",
         "sil_bbox": [
-            0.5391,
-            0.3438,
-            0.3047
+            0.9375,
+            0.5977,
+            0.2031
         ],
-        "tile_scale": 0.597
+        "tile_scale": 0.643
     },
     {
         "name": "American Crocodile",
@@ -1199,11 +1199,11 @@
         "scale_axis": "length",
         "scale_ref": "sedan",
         "sil_bbox": [
-            0.9414,
-            0.5,
-            0.2109
+            0.9375,
+            0.4961,
+            0.2539
         ],
-        "tile_scale": 0.847
+        "tile_scale": 0.94
     },
     {
         "name": "Burmese Python",
@@ -1251,11 +1251,11 @@
         "scale_axis": "length",
         "scale_ref": "sedan",
         "sil_bbox": [
-            0.8164,
-            0.4805,
-            0.1953
+            0.9375,
+            0.5508,
+            0.2266
         ],
-        "tile_scale": 0.776
+        "tile_scale": 0.856
     },
     {
         "name": "Green Iguana",
@@ -1302,11 +1302,11 @@
         "scale_axis": "length",
         "scale_ref": "park_bench",
         "sil_bbox": [
-            0.6367,
-            0.3477,
-            0.2969
+            0.9336,
+            0.5117,
+            0.2461
         ],
-        "tile_scale": 0.773
+        "tile_scale": 0.852
     },
     {
         "name": "Argentine Black and White Tegu",
@@ -1354,11 +1354,11 @@
         "scale_axis": "length",
         "scale_ref": "park_bench",
         "sil_bbox": [
-            0.8164,
-            0.4297,
-            0.2734
+            0.9375,
+            0.4922,
+            0.2539
         ],
-        "tile_scale": 0.758
+        "tile_scale": 0.834
     },
     {
         "name": "Cane Toad",
@@ -1406,11 +1406,11 @@
         "scale_axis": "length",
         "scale_ref": "apple",
         "sil_bbox": [
-            0.4023,
-            0.3086,
-            0.332
+            0.9336,
+            0.7188,
+            0.1406
         ],
-        "tile_scale": 0.597
+        "tile_scale": 0.643
     },
     {
         "name": "European Starling",
@@ -1458,11 +1458,11 @@
         "scale_axis": "height",
         "scale_ref": "soda_can",
         "sil_bbox": [
-            0.3516,
-            0.4141,
-            0.2773
+            0.7969,
+            0.9297,
+            0.0312
         ],
-        "tile_scale": 0.616
+        "tile_scale": 0.667
     },
     {
         "name": "House Sparrow",
@@ -1510,11 +1510,11 @@
         "scale_axis": "height",
         "scale_ref": "apple",
         "sil_bbox": [
-            0.3359,
-            0.3242,
-            0.332
+            0.9375,
+            0.9062,
+            0.0469
         ],
-        "tile_scale": 0.595
+        "tile_scale": 0.642
     },
     {
         "name": "Rock Pigeon",
@@ -1562,11 +1562,11 @@
         "scale_axis": "height",
         "scale_ref": "cereal_box",
         "sil_bbox": [
-            0.5,
-            0.5156,
-            0.2266
+            0.9102,
+            0.9336,
+            0.0312
         ],
-        "tile_scale": 0.645
+        "tile_scale": 0.701
     },
     {
         "name": "Monk Parakeet",
@@ -1614,11 +1614,11 @@
         "scale_axis": "height",
         "scale_ref": "banana",
         "sil_bbox": [
-            0.4688,
-            0.3828,
-            0.293
+            0.9336,
+            0.7617,
+            0.1172
         ],
-        "tile_scale": 0.637
+        "tile_scale": 0.691
     },
     {
         "name": "Wild Boar",
@@ -1667,11 +1667,11 @@
         "scale_axis": "length",
         "scale_ref": "park_bench",
         "sil_bbox": [
-            0.6094,
-            0.4961,
-            0.2305
+            0.9336,
+            0.7617,
+            0.1211
         ],
-        "tile_scale": 0.769
+        "tile_scale": 0.848
     },
     {
         "name": "Nutria",
@@ -1718,11 +1718,11 @@
         "scale_axis": "length",
         "scale_ref": "park_bench",
         "sil_bbox": [
-            0.5234,
-            0.2812,
-            0.332
+            0.918,
+            0.5,
+            0.25
         ],
-        "tile_scale": 0.729
+        "tile_scale": 0.8
     },
     {
         "name": "Elk",
@@ -1771,11 +1771,11 @@
         "scale_axis": "height",
         "scale_ref": "person",
         "sil_bbox": [
-            0.6445,
-            0.8281,
-            0.0859
+            0.7305,
+            0.9375,
+            0.0312
         ],
-        "tile_scale": 0.776
+        "tile_scale": 0.856
     },
     {
         "name": "Pronghorn",
@@ -1823,11 +1823,11 @@
         "scale_axis": "height",
         "scale_ref": "person",
         "sil_bbox": [
-            0.6172,
-            0.7305,
-            0.1367
+            0.793,
+            0.9336,
+            0.0312
         ],
-        "tile_scale": 0.737
+        "tile_scale": 0.81
     },
     {
         "name": "Northern Cardinal",
@@ -1875,11 +1875,11 @@
         "scale_axis": "height",
         "scale_ref": "soda_can",
         "sil_bbox": [
-            0.4805,
-            0.5234,
-            0.2305
+            0.8594,
+            0.9375,
+            0.0312
         ],
-        "tile_scale": 0.619
+        "tile_scale": 0.669
     },
     {
         "name": "American Bullfrog",
@@ -1926,11 +1926,11 @@
         "scale_axis": "length",
         "scale_ref": "soda_can",
         "sil_bbox": [
-            0.4023,
-            0.3125,
-            0.332
+            0.9375,
+            0.7266,
+            0.1367
         ],
-        "tile_scale": 0.604
+        "tile_scale": 0.652
     },
     {
         "name": "Gila Monster",
@@ -1977,11 +1977,11 @@
         "scale_axis": "length",
         "scale_ref": "banana",
         "sil_bbox": [
-            0.6836,
-            0.25,
-            0.3477
+            0.9336,
+            0.3398,
+            0.3281
         ],
-        "tile_scale": 0.684
+        "tile_scale": 0.746
     },
     {
         "name": "Nine-banded Armadillo",
@@ -2030,11 +2030,11 @@
         "scale_axis": "length",
         "scale_ref": "cereal_box",
         "sil_bbox": [
-            0.6289,
-            0.3047,
-            0.3398
+            0.9375,
+            0.4531,
+            0.2734
         ],
-        "tile_scale": 0.72
+        "tile_scale": 0.789
     },
     {
         "name": "Bighorn Sheep",
@@ -2082,11 +2082,11 @@
         "scale_axis": "height",
         "scale_ref": "person",
         "sil_bbox": [
-            0.6055,
-            0.5977,
-            0.1953
+            0.9336,
+            0.9258,
+            0.0391
         ],
-        "tile_scale": 0.742
+        "tile_scale": 0.816
     },
     {
         "name": "North American River Otter",
@@ -2135,11 +2135,11 @@
         "scale_axis": "length",
         "scale_ref": "park_bench",
         "sil_bbox": [
-            0.6211,
-            0.3672,
-            0.2656
+            0.9219,
+            0.5547,
+            0.2227
         ],
-        "tile_scale": 0.754
+        "tile_scale": 0.829
     },
     {
         "name": "Polar Bear",
@@ -2187,11 +2187,11 @@
         "scale_axis": "height",
         "scale_ref": "person",
         "sil_bbox": [
-            0.9531,
-            0.7656,
-            0.1055
+            0.9375,
+            0.7539,
+            0.125
         ],
-        "tile_scale": 0.776
+        "tile_scale": 0.856
     },
     {
         "name": "Arctic Fox",
@@ -2238,11 +2238,11 @@
         "scale_axis": "length",
         "scale_ref": "park_bench",
         "sil_bbox": [
-            0.6641,
-            0.3984,
-            0.3008
+            0.9375,
+            0.5625,
+            0.2188
         ],
-        "tile_scale": 0.726
+        "tile_scale": 0.797
     },
     {
         "name": "Caribou",
@@ -2290,11 +2290,11 @@
         "scale_axis": "height",
         "scale_ref": "person",
         "sil_bbox": [
-            0.6758,
-            0.7383,
-            0.125
+            0.8555,
+            0.9336,
+            0.0312
         ],
-        "tile_scale": 0.762
+        "tile_scale": 0.839
     },
     {
         "name": "Thinhorn Sheep",
@@ -2342,11 +2342,11 @@
         "scale_axis": "height",
         "scale_ref": "person",
         "sil_bbox": [
-            0.6367,
-            0.5938,
-            0.1992
+            0.9375,
+            0.875,
+            0.0625
         ],
-        "tile_scale": 0.74
+        "tile_scale": 0.813
     },
     {
         "name": "Muskox",
@@ -2393,11 +2393,11 @@
         "scale_axis": "height",
         "scale_ref": "person",
         "sil_bbox": [
-            0.7109,
-            0.5859,
-            0.1406
+            0.9375,
+            0.7734,
+            0.1133
         ],
-        "tile_scale": 0.773
+        "tile_scale": 0.852
     },
     {
         "name": "Wolverine",
@@ -2446,11 +2446,11 @@
         "scale_axis": "length",
         "scale_ref": "park_bench",
         "sil_bbox": [
-            0.5938,
-            0.3047,
-            0.3398
+            0.9336,
+            0.4805,
+            0.2617
         ],
-        "tile_scale": 0.742
+        "tile_scale": 0.816
     },
     {
         "name": "Spotted Salamander",
@@ -2498,11 +2498,11 @@
         "scale_axis": "length",
         "scale_ref": "apple",
         "sil_bbox": [
-            0.4727,
-            0.2539,
-            0.3594
+            0.9375,
+            0.5039,
+            0.25
         ],
-        "tile_scale": 0.607
+        "tile_scale": 0.655
     },
     {
         "name": "Eastern Newt",
@@ -2550,11 +2550,11 @@
         "scale_axis": "length",
         "scale_ref": "apple",
         "sil_bbox": [
-            0.3672,
-            0.1836,
-            0.3945
+            0.9297,
+            0.4688,
+            0.2656
         ],
-        "tile_scale": 0.56
+        "tile_scale": 0.6
     },
     {
         "name": "Eastern Hellbender",
@@ -2602,11 +2602,11 @@
         "scale_axis": "length",
         "scale_ref": "banana",
         "sil_bbox": [
-            0.6836,
-            0.4805,
-            0.2617
+            0.9375,
+            0.6602,
+            0.1719
         ],
-        "tile_scale": 0.686
+        "tile_scale": 0.749
     },
     {
         "name": "Snowy Owl",
@@ -2655,11 +2655,11 @@
         "scale_axis": "height",
         "scale_ref": "person",
         "sil_bbox": [
-            0.5625,
-            0.6445,
-            0.1602
+            0.8164,
+            0.9375,
+            0.0312
         ],
-        "tile_scale": 0.702
+        "tile_scale": 0.768
     },
     {
         "name": "Peregrine Falcon",
@@ -2708,11 +2708,11 @@
         "scale_axis": "height",
         "scale_ref": "cereal_box",
         "sil_bbox": [
-            0.4805,
-            0.6484,
-            0.1211
+            0.6914,
+            0.9375,
+            0.0312
         ],
-        "tile_scale": 0.678
+        "tile_scale": 0.74
     },
     {
         "name": "Barn Owl",
@@ -2760,11 +2760,11 @@
         "scale_axis": "height",
         "scale_ref": "cereal_box",
         "sil_bbox": [
-            0.3438,
-            0.543,
-            0.25
+            0.5938,
+            0.9336,
+            0.0312
         ],
-        "tile_scale": 0.667
+        "tile_scale": 0.726
     },
     {
         "name": "Ring-necked Pheasant",
@@ -2811,11 +2811,11 @@
         "scale_axis": "length",
         "scale_ref": "cereal_box",
         "sil_bbox": [
-            0.7344,
-            0.4609,
-            0.3164
+            0.9336,
+            0.5859,
+            0.207
         ],
-        "tile_scale": 0.723
+        "tile_scale": 0.793
     },
     {
         "name": "Mute Swan",
@@ -2863,11 +2863,11 @@
         "scale_axis": "length",
         "scale_ref": "person",
         "sil_bbox": [
-            0.5391,
-            0.4062,
-            0.293
+            0.9375,
+            0.7031,
+            0.1484
         ],
-        "tile_scale": 0.773
+        "tile_scale": 0.852
     },
     {
         "name": "Brown Anole",
@@ -2915,11 +2915,11 @@
         "scale_axis": "height",
         "scale_ref": "apple",
         "sil_bbox": [
-            0.2852,
-            0.4961,
-            0.2617
+            0.5352,
+            0.9375,
+            0.0312
         ],
-        "tile_scale": 0.597
+        "tile_scale": 0.643
     },
     {
         "name": "Nile Monitor",
@@ -2967,11 +2967,11 @@
         "scale_axis": "height",
         "scale_ref": "park_bench",
         "sil_bbox": [
-            0.4609,
-            0.6289,
-            0.2148
+            0.6836,
+            0.9375,
+            0.0312
         ],
-        "tile_scale": 0.747
+        "tile_scale": 0.821
     },
     {
         "name": "Axis Deer",
@@ -3019,11 +3019,11 @@
         "scale_axis": "height",
         "scale_ref": "person",
         "sil_bbox": [
-            0.582,
-            0.7344,
-            0.1602
+            0.7383,
+            0.9336,
+            0.0312
         ],
-        "tile_scale": 0.735
+        "tile_scale": 0.807
     },
     {
         "name": "Blue Jay",
@@ -3070,11 +3070,11 @@
         "scale_axis": "height",
         "scale_ref": "banana",
         "sil_bbox": [
-            0.3281,
-            0.4492,
-            0.2734
+            0.6836,
+            0.9375,
+            0.0312
         ],
-        "tile_scale": 0.639
+        "tile_scale": 0.693
     },
     {
         "name": "Harbor Seal",
@@ -3121,11 +3121,11 @@
         "scale_axis": "length",
         "scale_ref": "park_bench",
         "sil_bbox": [
-            0.7227,
-            0.4258,
-            0.2812
+            0.9375,
+            0.543,
+            0.2266
         ],
-        "tile_scale": 0.784
+        "tile_scale": 0.865
     },
     {
         "name": "California Sea Lion",
@@ -3172,11 +3172,11 @@
         "scale_axis": "length",
         "scale_ref": "sedan",
         "sil_bbox": [
-            0.6406,
-            0.582,
-            0.1836
+            0.9375,
+            0.8516,
+            0.0742
         ],
-        "tile_scale": 0.804
+        "tile_scale": 0.888
     },
     {
         "name": "Walrus",
@@ -3224,11 +3224,11 @@
         "scale_axis": "length",
         "scale_ref": "sedan",
         "sil_bbox": [
-            0.7578,
-            0.6992,
-            0.1211
+            0.9375,
+            0.8633,
+            0.0703
         ],
-        "tile_scale": 0.833
+        "tile_scale": 0.922
     },
     {
         "name": "Northern Elephant Seal",
@@ -3275,11 +3275,11 @@
         "scale_axis": "height",
         "scale_ref": "sedan",
         "sil_bbox": [
-            0.957,
-            0.832,
-            0.0742
+            0.9375,
+            0.8125,
+            0.0938
         ],
-        "tile_scale": 0.794
+        "tile_scale": 0.876
     },
     {
         "name": "Great Horned Owl",
@@ -3328,11 +3328,11 @@
         "scale_axis": "height",
         "scale_ref": "person",
         "sil_bbox": [
-            0.7344,
-            0.7734,
-            0.0977
+            0.8867,
+            0.9375,
+            0.0312
         ],
-        "tile_scale": 0.698
+        "tile_scale": 0.763
     },
     {
         "name": "Veiled Chameleon",
@@ -3380,11 +3380,11 @@
         "scale_axis": "length",
         "scale_ref": "banana",
         "sil_bbox": [
-            0.6211,
-            0.4961,
-            0.1914
+            0.9375,
+            0.7461,
+            0.125
         ],
-        "tile_scale": 0.673
+        "tile_scale": 0.733
     },
     {
         "name": "Tokay Gecko",
@@ -3432,11 +3432,11 @@
         "scale_axis": "length",
         "scale_ref": "soda_can",
         "sil_bbox": [
-            0.3945,
-            0.1719,
-            0.4297
+            0.9375,
+            0.4102,
+            0.2969
         ],
-        "tile_scale": 0.645
+        "tile_scale": 0.701
     },
     {
         "name": "Eastern Chipmunk",
@@ -3483,11 +3483,11 @@
         "scale_axis": "length",
         "scale_ref": "apple",
         "sil_bbox": [
-            0.2227,
-            0.1719,
-            0.4297
+            0.9375,
+            0.7188,
+            0.1406
         ],
-        "tile_scale": 0.627
+        "tile_scale": 0.68
     },
     {
         "name": "Osprey",
@@ -3535,11 +3535,11 @@
         "scale_axis": "height",
         "scale_ref": "person",
         "sil_bbox": [
-            0.5742,
-            0.75,
-            0.1094
+            0.7148,
+            0.9375,
+            0.0312
         ],
-        "tile_scale": 0.702
+        "tile_scale": 0.768
     },
     {
         "name": "Brown Pelican",
@@ -3586,11 +3586,11 @@
         "scale_axis": "height",
         "scale_ref": "person",
         "sil_bbox": [
-            0.4414,
-            0.6211,
-            0.168
+            0.668,
+            0.9375,
+            0.0312
         ],
-        "tile_scale": 0.747
+        "tile_scale": 0.821
     },
     {
         "name": "Western Diamondback Rattlesnake",
@@ -3638,11 +3638,11 @@
         "scale_axis": "length",
         "scale_ref": "park_bench",
         "sil_bbox": [
-            0.4922,
-            0.3477,
-            0.332
+            0.9336,
+            0.6602,
+            0.168
         ],
-        "tile_scale": 0.698
+        "tile_scale": 0.763
     },
     {
         "name": "Common Garter Snake",
@@ -3691,11 +3691,11 @@
         "scale_axis": "length",
         "scale_ref": "cereal_box",
         "sil_bbox": [
-            0.3516,
-            0.2969,
-            0.3594
+            0.9336,
+            0.793,
+            0.1055
         ],
-        "tile_scale": 0.645
+        "tile_scale": 0.701
     },
     {
         "name": "Eastern Copperhead",
@@ -3742,11 +3742,11 @@
         "scale_axis": "length",
         "scale_ref": "park_bench",
         "sil_bbox": [
-            0.457,
-            0.2734,
-            0.3672
+            0.9375,
+            0.5586,
+            0.2188
         ],
-        "tile_scale": 0.673
+        "tile_scale": 0.733
     },
     {
         "name": "Domestic Cat",
@@ -3794,11 +3794,11 @@
         "scale_axis": "height",
         "scale_ref": "cereal_box",
         "sil_bbox": [
-            0.2852,
-            0.3789,
-            0.3242
+            0.7031,
+            0.9375,
+            0.0312
         ],
-        "tile_scale": 0.637
+        "tile_scale": 0.691
     },
     {
         "name": "Domestic Dog",
@@ -3846,11 +3846,11 @@
         "scale_axis": "height",
         "scale_ref": "park_bench",
         "sil_bbox": [
-            0.4258,
-            0.5312,
-            0.2305
+            0.75,
+            0.9375,
+            0.0312
         ],
-        "tile_scale": 0.702
+        "tile_scale": 0.768
     },
     {
         "name": "Common Snapping Turtle",
@@ -3897,11 +3897,11 @@
         "scale_axis": "length",
         "scale_ref": "cereal_box",
         "sil_bbox": [
-            0.5312,
-            0.3203,
-            0.3125
+            0.9375,
+            0.5664,
+            0.2188
         ],
-        "tile_scale": 0.678
+        "tile_scale": 0.74
     },
     {
         "name": "Painted Turtle",
@@ -3948,11 +3948,11 @@
         "scale_axis": "length",
         "scale_ref": "apple",
         "sil_bbox": [
-            0.3945,
-            0.2148,
-            0.3984
+            0.9336,
+            0.5117,
+            0.2461
         ],
-        "tile_scale": 0.589
+        "tile_scale": 0.634
     },
     {
         "name": "Eastern Cottontail",
@@ -4000,11 +4000,11 @@
         "scale_axis": "length",
         "scale_ref": "cereal_box",
         "sil_bbox": [
-            0.2656,
-            0.2969,
-            0.3906
+            0.8398,
+            0.9375,
+            0.0312
         ],
-        "tile_scale": 0.667
+        "tile_scale": 0.726
     },
     {
         "name": "American Mink",
@@ -4053,11 +4053,11 @@
         "scale_axis": "length",
         "scale_ref": "cereal_box",
         "sil_bbox": [
-            0.4727,
-            0.3047,
-            0.3555
+            0.9375,
+            0.6055,
+            0.1992
         ],
-        "tile_scale": 0.702
+        "tile_scale": 0.768
     },
     {
         "name": "Black-tailed Prairie Dog",
@@ -4104,11 +4104,11 @@
         "scale_axis": "length",
         "scale_ref": "cereal_box",
         "sil_bbox": [
-            0.293,
-            0.1875,
-            0.4336
+            0.9297,
+            0.6016,
+            0.1992
         ],
-        "tile_scale": 0.664
+        "tile_scale": 0.722
     },
     {
         "name": "North American Porcupine",
@@ -4156,11 +4156,11 @@
         "scale_axis": "length",
         "scale_ref": "park_bench",
         "sil_bbox": [
-            0.5117,
-            0.2969,
-            0.3711
+            0.9297,
+            0.5352,
+            0.2305
         ],
-        "tile_scale": 0.726
+        "tile_scale": 0.797
     },
     {
         "name": "Jaguar",
@@ -4208,11 +4208,11 @@
         "scale_axis": "length",
         "scale_ref": "person",
         "sil_bbox": [
-            0.543,
-            0.3906,
-            0.3203
+            0.9375,
+            0.6758,
+            0.1641
         ],
-        "tile_scale": 0.788
+        "tile_scale": 0.87
     },
     {
         "name": "Eastern Fox Squirrel",
@@ -4260,11 +4260,11 @@
         "scale_axis": "length",
         "scale_ref": "banana",
         "sil_bbox": [
-            0.2422,
-            0.2422,
-            0.3945
+            0.9297,
+            0.9297,
+            0.0312
         ],
-        "tile_scale": 0.693
+        "tile_scale": 0.758
     },
     {
         "name": "American Red Squirrel",
@@ -4312,11 +4312,11 @@
         "scale_axis": "length",
         "scale_ref": "banana",
         "sil_bbox": [
-            0.2852,
-            0.2422,
-            0.4062
+            0.9141,
+            0.793,
+            0.1016
         ],
-        "tile_scale": 0.653
+        "tile_scale": 0.71
     },
     {
         "name": "Groundhog",
@@ -4364,11 +4364,11 @@
         "scale_axis": "length",
         "scale_ref": "cereal_box",
         "sil_bbox": [
-            0.3945,
-            0.2773,
-            0.3633
+            0.9375,
+            0.6602,
+            0.1719
         ],
-        "tile_scale": 0.702
+        "tile_scale": 0.768
     },
     {
         "name": "Yellow-bellied Marmot",
@@ -4415,11 +4415,11 @@
         "scale_axis": "length",
         "scale_ref": "cereal_box",
         "sil_bbox": [
-            0.3242,
-            0.3008,
-            0.375
+            0.9297,
+            0.8711,
+            0.0664
         ],
-        "tile_scale": 0.693
+        "tile_scale": 0.758
     },
     {
         "name": "Desert Tortoise",
@@ -4466,11 +4466,11 @@
         "scale_axis": "length",
         "scale_ref": "banana",
         "sil_bbox": [
-            0.5156,
-            0.2969,
-            0.3438
+            0.9336,
+            0.5352,
+            0.2305
         ],
-        "tile_scale": 0.653
+        "tile_scale": 0.71
     },
     {
         "name": "Rhesus Macaque",
@@ -4518,11 +4518,11 @@
         "scale_axis": "height",
         "scale_ref": "person",
         "sil_bbox": [
-            0.3125,
-            0.375,
-            0.3164
+            0.7812,
+            0.9375,
+            0.0312
         ],
-        "tile_scale": 0.693
+        "tile_scale": 0.758
     },
     {
         "name": "American Badger",
@@ -4570,11 +4570,11 @@
         "scale_axis": "length",
         "scale_ref": "park_bench",
         "sil_bbox": [
-            0.418,
-            0.3242,
-            0.3281
+            0.9375,
+            0.7266,
+            0.1367
         ],
-        "tile_scale": 0.717
+        "tile_scale": 0.785
     },
     {
         "name": "American Marten",
@@ -4622,11 +4622,11 @@
         "scale_axis": "length",
         "scale_ref": "cereal_box",
         "sil_bbox": [
-            0.3125,
-            0.3438,
-            0.3398
+            0.8477,
+            0.9375,
+            0.0312
         ],
-        "tile_scale": 0.702
+        "tile_scale": 0.768
     },
     {
         "name": "Ocelot",
@@ -4674,11 +4674,11 @@
         "scale_axis": "length",
         "scale_ref": "park_bench",
         "sil_bbox": [
-            0.3672,
-            0.3906,
-            0.2969
+            0.8828,
+            0.9375,
+            0.0312
         ],
-        "tile_scale": 0.742
+        "tile_scale": 0.816
     },
     {
         "name": "Gemsbok",
@@ -4725,11 +4725,11 @@
         "scale_axis": "height",
         "scale_ref": "person",
         "sil_bbox": [
-            0.6445,
-            0.7383,
-            0.125
+            0.8164,
+            0.9375,
+            0.0312
         ],
-        "tile_scale": 0.758
+        "tile_scale": 0.834
     },
     {
         "name": "Gray Fox",
@@ -4777,11 +4777,11 @@
         "scale_axis": "length",
         "scale_ref": "park_bench",
         "sil_bbox": [
-            0.4688,
-            0.4297,
-            0.3047
+            0.9336,
+            0.8594,
+            0.0703
         ],
-        "tile_scale": 0.737
+        "tile_scale": 0.81
     },
     {
         "name": "Black-footed Ferret",
@@ -4828,11 +4828,11 @@
         "scale_axis": "length",
         "scale_ref": "banana",
         "sil_bbox": [
-            0.4336,
-            0.3789,
-            0.3203
+            0.9336,
+            0.8203,
+            0.0898
         ],
-        "tile_scale": 0.689
+        "tile_scale": 0.752
     },
     {
         "name": "Sea Otter",
@@ -4879,11 +4879,11 @@
         "scale_axis": "length",
         "scale_ref": "park_bench",
         "sil_bbox": [
-            0.6172,
-            0.3789,
-            0.3164
+            0.9375,
+            0.5703,
+            0.2148
         ],
-        "tile_scale": 0.762
+        "tile_scale": 0.839
     },
     {
         "name": "American Flamingo",
@@ -4932,11 +4932,11 @@
         "scale_axis": "height",
         "scale_ref": "person",
         "sil_bbox": [
-            0.4688,
-            0.6289,
-            0.1875
+            0.6953,
+            0.9375,
+            0.0312
         ],
-        "tile_scale": 0.768
+        "tile_scale": 0.846
     },
     {
         "name": "Green Anole",
@@ -4985,11 +4985,11 @@
         "scale_axis": "height",
         "scale_ref": "apple",
         "sil_bbox": [
-            0.5078,
-            0.5352,
-            0.2461
+            0.8906,
+            0.9336,
+            0.0312
         ],
-        "tile_scale": 0.597
+        "tile_scale": 0.643
     },
     {
         "name": "Whooping Crane",
@@ -5037,11 +5037,11 @@
         "scale_axis": "height",
         "scale_ref": "person",
         "sil_bbox": [
-            0.9414,
-            0.7812,
-            0.0859
+            0.9375,
+            0.7773,
+            0.1133
         ],
-        "tile_scale": 0.776
+        "tile_scale": 0.856
     },
     {
         "name": "Mountain Goat",
@@ -5088,11 +5088,11 @@
         "scale_axis": "height",
         "scale_ref": "person",
         "sil_bbox": [
-            0.5117,
-            0.543,
-            0.2305
+            0.8789,
+            0.9375,
+            0.0312
         ],
-        "tile_scale": 0.747
+        "tile_scale": 0.821
     },
     {
         "name": "Snowshoe Hare",
@@ -5140,11 +5140,11 @@
         "scale_axis": "length",
         "scale_ref": "cereal_box",
         "sil_bbox": [
-            0.4141,
-            0.4414,
-            0.2969
+            0.8789,
+            0.9336,
+            0.0312
         ],
-        "tile_scale": 0.678
+        "tile_scale": 0.74
     },
     {
         "name": "Mallard",
@@ -5191,10 +5191,10 @@
         "scale_axis": "length",
         "scale_ref": "cereal_box",
         "sil_bbox": [
-            0.418,
-            0.3984,
-            0.3203
+            0.9375,
+            0.8867,
+            0.0547
         ],
-        "tile_scale": 0.693
+        "tile_scale": 0.758
     }
 ]

@@ -530,7 +530,7 @@ function AnidexContent() {
                         const eco = getSpeciesEcosystem(species);
                         const ecosystems = getSpeciesEcosystems(species);
                         const placeSpot = placeFilter ? placeSpeciesMap?.[species.name] : undefined;
-                        const tilePct = Math.round((species.tile_scale ?? 0.72) * 100);
+                        const tilePct = Math.round((species.tile_scale ?? 0.76) * 100);
                         const primaryHotspot =
                             species.hotspots && species.hotspots.length > 0
                                 ? species.hotspots[0]
@@ -602,7 +602,7 @@ function AnidexContent() {
                                             className="w-full h-full object-cover"
                                         />
 
-                                        <div className="absolute inset-0 p-2.5 flex items-center justify-center pointer-events-none z-10">
+                                        <div className="absolute inset-0 p-1.5 flex items-center justify-center pointer-events-none z-10">
                                             <img
                                                 src={speciesThumbUrl(species.name)}
                                                 alt={species.name}
@@ -610,7 +610,7 @@ function AnidexContent() {
                                                 decoding="async"
                                                 style={{
                                                     maxHeight: `${tilePct}%`,
-                                                    maxWidth: `${Math.min(88, tilePct + 4)}%`,
+                                                    maxWidth: `${Math.min(94, tilePct + 2)}%`,
                                                 }}
                                                 className="h-full w-auto object-contain cutout-animal-art group-hover:scale-105 transition-transform duration-300"
                                                 onError={(e) => {
@@ -709,7 +709,7 @@ function AnidexContent() {
                                     </div>
                                 </div>
 
-                                <div className="relative mx-2.5 h-32 rounded-xl border border-dashed border-[#162A20]/40 bg-[#EAE3D2]/60 flex items-center justify-center p-2.5 overflow-hidden">
+                                <div className="relative mx-2.5 h-32 rounded-xl border border-dashed border-[#162A20]/40 bg-[#EAE3D2]/60 flex items-center justify-center p-1.5 overflow-hidden">
                                     <img
                                         src={speciesSilhouetteUrl(species.name)}
                                         alt={species.name}
@@ -717,7 +717,7 @@ function AnidexContent() {
                                         decoding="async"
                                         style={{
                                             maxHeight: `${tilePct}%`,
-                                            maxWidth: `${Math.min(88, tilePct + 4)}%`,
+                                            maxWidth: `${Math.min(94, tilePct + 2)}%`,
                                         }}
                                         className="h-full w-auto object-contain group-hover:scale-105 transition-transform"
                                         onError={(e) => {

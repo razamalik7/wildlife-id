@@ -23,7 +23,6 @@ import { useApp, SpeciesInfo } from '@/lib/AppContext';
 import SpotInkBackdrop from '@/components/SpotInkBackdrop';
 import WhereToSee from '@/components/WhereToSee';
 import PolaroidLightbox from '@/components/PolaroidLightbox';
-import ScaleSilhouette from '@/components/ScaleSilhouette';
 import { BiomeIcon } from '@/components/FieldIcons';
 import { speciesIconUrl } from '@/lib/species';
 import {
@@ -905,17 +904,7 @@ export default function SpeciesCollectorCard({
 
                 {openDrawerTab === 'taxonomy' && (
                     <div className="p-5 sm:p-6 bg-[#FBF8F1] space-y-6">
-                        {/* 1. True-to-Life Scale Comparison */}
-                        <ScaleSilhouette
-                            speciesName={speciesName}
-                            scaleFt={speciesInfo.scale_ft}
-                            scaleLabel={speciesInfo.scale_label}
-                            scaleAxis={speciesInfo.scale_axis}
-                            scaleRef={speciesInfo.scale_ref}
-                            silBbox={speciesInfo.sil_bbox}
-                        />
-
-                        {/* 2. Field Dossier (Naturalist Stats & Characteristics) */}
+                        {/* 1. Field Dossier (Naturalist Stats & Characteristics) */}
                         <div>
                             <h3 className="font-editorial text-2xl text-[#162A20] mb-3">
                                 Field Profile &amp; Traits
@@ -946,7 +935,7 @@ export default function SpeciesCollectorCard({
                             </div>
                         </div>
 
-                        {/* 3. Linnaean Taxonomy */}
+                        {/* 2. Linnaean Taxonomy */}
                         <div>
                             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                                 <h3 className="font-editorial text-2xl text-[#162A20] flex items-center gap-2">
