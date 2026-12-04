@@ -4,19 +4,7 @@ import L from 'leaflet';
  * Shared Field Press Pika location pin icon used wherever the user's own
  * position or selected sighting coordinate is plotted on Leaflet maps.
  */
-export function createPikaLocationIcon(pulse = true): L.DivIcon {
-    const pulseRing = pulse
-        ? `<div style="
-                position: absolute;
-                width: 52px;
-                height: 52px;
-                background: rgba(200, 75, 49, 0.22);
-                border: 1.5px solid rgba(200, 75, 49, 0.45);
-                border-radius: 50%;
-                animation: rustle-pika-pulse 2.2s infinite;
-           "></div>`
-        : '';
-
+export function createPikaLocationIcon(_pulse = false): L.DivIcon {
     return L.divIcon({
         className: 'rustle-pika-location-pin',
         html: `
@@ -29,7 +17,6 @@ export function createPikaLocationIcon(pulse = true): L.DivIcon {
                 justify-content: center;
                 position: relative;
             ">
-                ${pulseRing}
                 <div style="
                     position: relative;
                     z-index: 2;
@@ -62,13 +49,6 @@ export function createPikaLocationIcon(pulse = true): L.DivIcon {
                     transform: rotate(45deg);
                     margin-top: -6px;
                 "></div>
-                <style>
-                    @keyframes rustle-pika-pulse {
-                        0% { transform: scale(0.85); opacity: 0.9; }
-                        50% { transform: scale(1.22); opacity: 0.35; }
-                        100% { transform: scale(0.85); opacity: 0.9; }
-                    }
-                </style>
             </div>
         `,
         iconSize: [44, 48],
