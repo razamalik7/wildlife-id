@@ -12,6 +12,9 @@ import {
   MapPin,
   RotateCcw,
   BookOpen,
+  Film,
+  Trash2,
+  WifiOff,
 } from 'lucide-react';
 import WelcomeOverlay from '@/components/WelcomeOverlay';
 import dynamic from 'next/dynamic';
@@ -27,6 +30,14 @@ import {
   formatLocationStamp,
   ParkRecord,
 } from '@/lib/ecosystems';
+import {
+  TrailRollItem,
+  listTrailRoll,
+  addToTrailRoll,
+  removeFromTrailRoll,
+  fileToCompressedDataUrl,
+  dataUrlToFile,
+} from '@/lib/trailRoll';
 import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
 
@@ -129,8 +140,18 @@ export default function IdentifyPage() {
   const [rangeStatus, setRangeStatus] = useState<'loading' | 'yes' | 'no' | null>(null);
   const [parks, setParks] = useState<ParkRecord[]>([]);
   const [factIndex, setFactIndex] = useState(0);
+  const [isOnline, setIsOnline] = useState(true);
+  const [trailRoll, setTrailRoll] = useState<TrailRollItem[]>([]);
+  const [activeRollId, setActiveRollId] = useState<string | null>(null);
+  const [rollSaving, setRollSaving] = useState(false);
+  const [rollToast, setRollToast] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const refreshRoll = async () => {
+    const items = await listTrailRoll();
+    setTrailRoll(items);
+  };
 
   useEffect(() => {
     setFactIndex(Math.floor(Math.random() * 7));
@@ -138,6 +159,20 @@ export default function IdentifyPage() {
       .then((r) => r.json())
       .then((data) => setParks(data))
       .catch(() => {});
+
+    refreshRoll();
+
+    if (typeof navigator !== 'undefined') {
+      setIsOnline(navigator.onLine);
+    }
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
   }, []);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -149,6 +184,7 @@ export default function IdentifyPage() {
       setIsLocationConfirmed(false);
       setPredictionResult(null);
       setSelectedCandidate(null);
+      setActiveRollId(null);
     }
   };
 
@@ -168,6 +204,62 @@ export default function IdentifyPage() {
     setIsLocationConfirmed(false);
     setPredictionResult(null);
     setSelectedCandidate(null);
+    setActiveRollId(null);
+  };
+
+  const handleSaveToRoll = async () => {
+    if (!image || rollSaving) return;
+    setRollSaving(true);
+    try {
+      const dataUrl = await fileToCompressedDataUrl(image, 1600);
+      const id =
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : `roll-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      const parkStamp = observationLocation
+        ? formatLocationStamp(observationLocation.lat, observationLocation.lng, parks)
+        : 'GPS Pending';
+      await addToTrailRoll({
+        id,
+        dataUrl,
+        fileName: image.name || 'trail-photo.jpg',
+        mimeType: 'image/jpeg',
+        lat: observationLocation?.lat,
+        lng: observationLocation?.lng,
+        capturedAt: new Date().toISOString(),
+        parkStamp,
+      });
+      await refreshRoll();
+      resetFlow();
+      setRollToast('Saved photo + coordinates to your Offline Trail Film Roll.');
+      setTimeout(() => setRollToast(null), 4500);
+    } finally {
+      setRollSaving(false);
+    }
+  };
+
+  const handleLoadFromRoll = async (item: TrailRollItem) => {
+    const file = await dataUrlToFile(item.dataUrl, item.fileName, item.mimeType);
+    setImage(file);
+    setPreview(item.dataUrl);
+    setPredictionResult(null);
+    setSelectedCandidate(null);
+    setActiveRollId(item.id);
+    if (item.lat !== undefined && item.lng !== undefined) {
+      setObservationLocation({ lat: item.lat, lng: item.lng });
+      setIsLocationConfirmed(true);
+    } else {
+      setObservationLocation(null);
+      setIsLocationConfirmed(false);
+    }
+  };
+
+  const handleDeleteRollItem = async (id: string) => {
+    await removeFromTrailRoll(id);
+    if (activeRollId === id) {
+      setActiveRollId(null);
+    }
+    await refreshRoll();
   };
 
   // Live iNaturalist Range Check for Selected Candidate
@@ -267,6 +359,12 @@ export default function IdentifyPage() {
       };
 
       setAnidex((prev: any) => [newEntry, ...prev]);
+
+      if (activeRollId) {
+        await removeFromTrailRoll(activeRollId);
+        setActiveRollId(null);
+        await refreshRoll();
+      }
 
       const speciesInfo = allSpecies.find((s) => s.name === finalPrediction);
 
@@ -824,7 +922,105 @@ export default function IdentifyPage() {
           /* ============================================================
               2. UPLOAD & LOCATION CONFIRMATION FLOW (WITH OOGWAY TAG!)
              ============================================================ */
-          <div className="max-w-4xl mx-auto">
+          <div className="max-w-4xl mx-auto space-y-5">
+            {!isOnline && (
+              <div className="bg-[#F4DE9B] rounded-2xl border-2 border-[#162A20] tactile-shadow-sm px-4 py-3 flex items-center gap-3">
+                <WifiOff size={18} className="text-[#C84B31] shrink-0" />
+                <div className="text-xs sm:text-sm font-medium text-[#162A20]">
+                  <span className="font-extrabold uppercase font-mono-tech text-[11px] tracking-wider text-[#C84B31] mr-2">
+                    Offline Trail Mode
+                  </span>
+                  Save photos + locked GPS to your <span className="font-extrabold">Trail Film Roll</span> and develop them with OOGWAY once signal returns.
+                </div>
+              </div>
+            )}
+
+            {rollToast && (
+              <div className="bg-[#234733] text-[#F4DE9B] rounded-2xl border-2 border-[#162A20] tactile-shadow-sm px-4 py-3 flex items-center justify-between gap-2 text-xs sm:text-sm font-bold">
+                <span className="flex items-center gap-2">
+                  <Check size={16} />
+                  <span>{rollToast}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setRollToast(null)}
+                  className="text-[#F4DE9B]/80 hover:text-[#F4DE9B] font-mono-tech text-xs cursor-pointer"
+                >
+                  ✕
+                </button>
+              </div>
+            )}
+
+            {trailRoll.length > 0 && (
+              <div className="bg-[#FBF8F1] rounded-2xl border-2 border-[#162A20] tactile-shadow p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="w-7 h-7 rounded-lg bg-[#E8B84B] border border-[#162A20] flex items-center justify-center text-[#162A20]">
+                      <Film size={15} />
+                    </span>
+                    <div>
+                      <p className="font-mono-tech text-[10px] font-extrabold uppercase tracking-widest text-[#C84B31]">
+                        OFFLINE TRAIL FILM ROLL
+                      </p>
+                      <h3 className="font-editorial text-xl text-[#162A20] leading-none">
+                        {trailRoll.length} Undeveloped Photo{trailRoll.length === 1 ? '' : 's'}
+                      </h3>
+                    </div>
+                  </div>
+                  <span className="font-mono-tech text-[10px] font-bold text-[#5A655E]">
+                    {isOnline ? 'Signal Ready — Tap Develop →' : 'Waiting for signal...'}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                  {trailRoll.map((item) => (
+                    <div
+                      key={item.id}
+                      className={`p-2.5 rounded-xl border-2 flex items-center gap-2.5 transition-colors ${
+                        activeRollId === item.id
+                          ? 'bg-[#F4DE9B]/65 border-[#C84B31]'
+                          : 'bg-[#F7F3E8] border-[#162A20]/40'
+                      }`}
+                    >
+                      <img
+                        src={item.dataUrl}
+                        alt={item.fileName}
+                        className="w-12 h-12 rounded-lg border border-[#162A20] object-cover shrink-0 bg-[#EAE3D2]"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="font-mono-tech text-[10px] font-extrabold text-[#162A20] truncate">
+                          {item.parkStamp || 'GPS Pending'}
+                        </p>
+                        <p className="font-mono-tech text-[9px] text-[#5A655E]">
+                          {new Date(item.capturedAt).toLocaleDateString(undefined, {
+                            month: 'short',
+                            day: 'numeric',
+                          })}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleLoadFromRoll(item)}
+                          className="px-2.5 py-1.5 rounded-lg bg-[#234733] hover:bg-[#162A20] text-[#F4DE9B] font-mono-tech text-[10px] font-extrabold uppercase tracking-wider cursor-pointer"
+                        >
+                          Develop →
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteRollItem(item.id)}
+                          aria-label="Remove roll photo"
+                          className="p-1.5 rounded-lg bg-[#EAE3D2] hover:bg-[#C84B31] hover:text-[#FBF8F1] text-[#162A20] transition-colors cursor-pointer"
+                        >
+                          <Trash2 size={12} />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {!preview ? (
               <div className="space-y-6">
                 {/* Hero Header Banner */}
@@ -943,8 +1139,9 @@ export default function IdentifyPage() {
               <div className="w-full flex flex-col space-y-4">
                 <div className="h-[500px]">
                   <ObservationLocationPicker
-                    initialLat={location?.lat}
-                    initialLng={location?.lng}
+                    key={activeRollId || 'live-picker'}
+                    initialLat={observationLocation?.lat ?? location?.lat}
+                    initialLng={observationLocation?.lng ?? location?.lng}
                     photoPreview={preview}
                     isConfirmed={isLocationConfirmed}
                     onConfirm={handleLocationConfirm}
@@ -973,9 +1170,20 @@ export default function IdentifyPage() {
                 <div className="flex flex-col sm:flex-row gap-3">
                   <button
                     onClick={resetFlow}
-                    className="tactile-btn py-4 px-6 bg-[#FBF8F1] hover:bg-[#F4DE9B] text-[#162A20] font-extrabold text-xs uppercase tracking-widest rounded-full cursor-pointer"
+                    className="tactile-btn py-4 px-5 bg-[#FBF8F1] hover:bg-[#F4DE9B] text-[#162A20] font-extrabold text-xs uppercase tracking-widest rounded-full cursor-pointer"
                   >
                     ← Change Photo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSaveToRoll}
+                    disabled={rollSaving || loading}
+                    className="tactile-btn py-4 px-5 bg-[#F4DE9B] hover:bg-[#E8B84B] text-[#162A20] font-extrabold text-xs uppercase tracking-widest rounded-full flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                  >
+                    <Film size={16} />
+                    <span>
+                      {rollSaving ? 'Saving...' : 'Save to Trail Roll (Offline)'}
+                    </span>
                   </button>
                   <button
                     onClick={identifyAnimal}
@@ -993,6 +1201,8 @@ export default function IdentifyPage() {
                         <span>
                           {!isLocationConfirmed
                             ? 'Lock Sighting Location Above First'
+                            : !isOnline
+                            ? 'Offline — Save to Trail Roll Instead'
                             : 'Identify Species with OOGWAY →'}
                         </span>
                       </>
