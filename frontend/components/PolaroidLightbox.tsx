@@ -13,8 +13,10 @@ import {
     CheckCircle,
     ChevronLeft,
     ChevronRight,
+    Download,
 } from 'lucide-react';
 import { SpeciesInfo, AnimalEntry } from '@/lib/AppContext';
+import { downloadPolaroidSouvenir } from '@/lib/exportPolaroid';
 import { BiomeIconBadge } from '@/components/FieldIcons';
 import {
     getSpeciesEcosystems,
@@ -68,6 +70,7 @@ export default function PolaroidLightbox({
         rareSeason: boolean;
     } | null>(null);
     const [note, setNote] = useState('');
+    const [exportState, setExportState] = useState<'idle' | 'saving' | 'saved'>('idle');
 
     const entry = entries[index];
     const speciesName = speciesInfo.name;
@@ -229,6 +232,48 @@ export default function PolaroidLightbox({
                                 </button>
                             </div>
                         )}
+
+                        <button
+                            type="button"
+                            disabled={exportState === 'saving'}
+                            onClick={async () => {
+                                setExportState('saving');
+                                try {
+                                    await downloadPolaroidSouvenir({
+                                        speciesName,
+                                        scientificName: speciesInfo.scientific_name,
+                                        imageUrl: entry.imageUrl,
+                                        stamp,
+                                        dateLabel: dt.toLocaleDateString(undefined, {
+                                            month: 'short',
+                                            day: 'numeric',
+                                            year: 'numeric',
+                                        }),
+                                        season,
+                                        timeOfDay,
+                                        rarityTier: speciesInfo.encounter_tier,
+                                        statusLabel,
+                                        rareLocation: localContext?.rareLocation,
+                                        rareSeason: localContext?.rareSeason,
+                                        note,
+                                    });
+                                    setExportState('saved');
+                                    setTimeout(() => setExportState('idle'), 2000);
+                                } catch {
+                                    setExportState('idle');
+                                }
+                            }}
+                            className="tactile-btn px-3.5 py-1.5 rounded-full bg-[#E8B84B] hover:bg-[#F4DE9B] text-[#162A20] text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                        >
+                            <Download size={13} />
+                            <span>
+                                {exportState === 'saving'
+                                    ? 'Saving...'
+                                    : exportState === 'saved'
+                                    ? 'Saved!'
+                                    : 'Share PNG'}
+                            </span>
+                        </button>
 
                         <button
                             onClick={() => setIsFlipped((f) => !f)}

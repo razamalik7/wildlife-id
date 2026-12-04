@@ -191,3 +191,14 @@ body {
   box-shadow: inset 0 0 0 1px #6B469B;
 }
 
+/* ============================================================
+   GOLD FOIL / GILDED BORDER FOR MASTERED 4/4 PLATES
+   ============================================================ */
+.plate-mastered-gold {
+  border-color: #C8962E !important;
+  box-shadow:
+    0 0 0 2px #F4DE9B,
+    0 0 18px rgba(232, 184, 75, 0.35),
+    4px 4px 0px #162A20 !important;
+}
+

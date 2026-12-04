@@ -26,6 +26,7 @@ import {
     findStateCodeByNameOrCode,
     speciesMatchesPlace,
 } from '@/lib/ecosystems';
+import { computeSpeciesMastery, SpeciesMastery } from '@/lib/mastery';
 
 type SortOption =
     | 'alpha_asc'
@@ -33,6 +34,7 @@ type SortOption =
     | 'rarity_desc'
     | 'rarity_asc'
     | 'nearest'
+    | 'mastered_first'
     | 'inked_first'
     | 'uninked_first'
     | 'size_desc'
@@ -55,6 +57,7 @@ const SORT_OPTIONS: Array<{ value: SortOption; label: string }> = [
     { value: 'rarity_desc', label: 'Rarity: Rarest First' },
     { value: 'rarity_asc', label: 'Rarity: Most Common' },
     { value: 'nearest', label: 'Nearest to Me' },
+    { value: 'mastered_first', label: 'Mastered First' },
     { value: 'inked_first', label: 'Inked First' },
     { value: 'uninked_first', label: 'Un-inked First' },
     { value: 'size_desc', label: 'Size: Largest First' },
@@ -269,10 +272,9 @@ function AnidexContent() {
         };
     }, [placeFilter?.lat, placeFilter?.lng, placeFilter?.label]);
 
-    // Fetch local GeoAtlas presence when user sorts by Nearest to Me
+    // Fetch local GeoAtlas presence whenever GPS location is available (for Local Horizon pill + Nearest sort)
     useEffect(() => {
-        if (sortBy !== 'nearest') return;
-        if (!location && typeof navigator !== 'undefined' && navigator.geolocation) {
+        if (sortBy === 'nearest' && !location && typeof navigator !== 'undefined' && navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
                 (pos) =>
                     setLocation({
@@ -307,6 +309,19 @@ function AnidexContent() {
             cancelled = true;
         };
     }, [sortBy, location?.lat, location?.lng, setLocation]);
+
+    const masteryBySpecies = useMemo(() => {
+        const map: Record<string, SpeciesMastery> = {};
+        const byName: Record<string, typeof anidex> = {};
+        for (const entry of anidex) {
+            if (!byName[entry.name]) byName[entry.name] = [];
+            byName[entry.name].push(entry);
+        }
+        for (const [name, list] of Object.entries(byName)) {
+            map[name] = computeSpeciesMastery(list, parks);
+        }
+        return map;
+    }, [anidex, parks]);
 
     // Precompute nearest hotspot/park distance in km for each species when GPS is available
     const nearestDistMap = useMemo(() => {
@@ -443,6 +458,19 @@ function AnidexContent() {
                         if (dA !== dB) return dA - dB;
                         return a.name.localeCompare(b.name);
                     }
+                    case 'mastered_first': {
+                        const mA = masteryBySpecies[a.name];
+                        const mB = masteryBySpecies[b.name];
+                        const mastDiff =
+                            Number(Boolean(mB?.isMastered)) -
+                            Number(Boolean(mA?.isMastered));
+                        if (mastDiff !== 0) return mastDiff;
+                        const eDiff = (mB?.earnedCount || 0) - (mA?.earnedCount || 0);
+                        if (eDiff !== 0) return eDiff;
+                        const uDiff =
+                            Number(isUnlocked(b.name)) - Number(isUnlocked(a.name));
+                        return uDiff !== 0 ? uDiff : a.name.localeCompare(b.name);
+                    }
                     case 'inked_first': {
                         const uDiff =
                             Number(isUnlocked(b.name)) - Number(isUnlocked(a.name));
@@ -480,6 +508,14 @@ function AnidexContent() {
     const filteredList = getFilteredList();
     const observedCount = filteredList.filter((s) => isUnlocked(s.name)).length;
     const totalUnlockedAll = sortedAll.filter((s) => isUnlocked(s.name)).length;
+    const totalMasteredAll = sortedAll.filter((s) => masteryBySpecies[s.name]?.isMastered).length;
+    const localSpeciesNames = localPresenceMap
+        ? Object.keys(localPresenceMap).filter((n) =>
+              sortedAll.some((s) => s.name === n)
+          )
+        : [];
+    const localUnlockedCount = localSpeciesNames.filter((n) => isUnlocked(n)).length;
+    const isNearYouFiltered = placeFilter?.label === 'Near You';
 
     const parkSuggestions =
         searchQuery.trim().length >= 3 && !placeFilter
@@ -505,12 +541,41 @@ function AnidexContent() {
                 <div className="bg-[#FBF8F1] rounded-2xl border-2 border-[#162A20] tactile-shadow p-4 sm:p-5 mb-6 space-y-4">
                     <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                         <div>
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
                                 <span className="px-2.5 py-0.5 rounded-full bg-[#162A20] text-[#F4DE9B] font-mono-tech text-[10px] font-extrabold uppercase tracking-widest">
-                                    ISSUE 01 · NORTH AMERICAN DECK
+                                    ISSUE 01 · LIFELIST {totalUnlockedAll} INKED
                                 </span>
-                                <span className="font-mono-tech text-xs font-extrabold text-[#C84B31]">
-                                    {observedCount} / {filteredList.length} PLATES INKED
+                                {totalMasteredAll > 0 && (
+                                    <span className="px-2.5 py-0.5 rounded-full bg-[#E8B84B] text-[#162A20] border border-[#162A20] font-mono-tech text-[10px] font-extrabold uppercase tracking-wider">
+                                        ★ {totalMasteredAll} MASTERED
+                                    </span>
+                                )}
+                                {localSpeciesNames.length > 0 && location && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            if (isNearYouFiltered) {
+                                                setPlaceFilter(null);
+                                                router.replace('/anidex');
+                                            } else {
+                                                setPlaceFilter({
+                                                    label: 'Near You',
+                                                    lat: location.lat,
+                                                    lng: location.lng,
+                                                });
+                                            }
+                                        }}
+                                        className={`px-2.5 py-0.5 rounded-full border font-mono-tech text-[10px] font-extrabold uppercase tracking-wider cursor-pointer transition-colors ${
+                                            isNearYouFiltered
+                                                ? 'bg-[#234733] text-[#F4DE9B] border-[#162A20]'
+                                                : 'bg-[#F7F3E8] hover:bg-[#F4DE9B] text-[#234733] border-[#162A20]/50'
+                                        }`}
+                                    >
+                                        Near You: {localUnlockedCount}/{localSpeciesNames.length}
+                                    </button>
+                                )}
+                                <span className="font-mono-tech text-[11px] font-extrabold text-[#C84B31]">
+                                    Showing {observedCount}/{filteredList.length} plates
                                 </span>
                             </div>
                             <h2 className="font-editorial text-3xl sm:text-4xl text-[#162A20] leading-none mt-1.5">
@@ -799,6 +864,8 @@ function AnidexContent() {
                                 : `${eco.name} Habitat`;
 
                         if (unlocked) {
+                            const mastery = masteryBySpecies[species.name];
+                            const isMastered = Boolean(mastery?.isMastered);
                             return (
                                 <div
                                     key={species.name}
@@ -821,7 +888,9 @@ function AnidexContent() {
                                             });
                                         }
                                     }}
-                                    className="group relative bg-[#FBF8F1] rounded-2xl border-2 border-[#162A20] tactile-shadow hover:-translate-y-1 transition-all flex flex-col pt-2 overflow-visible cursor-pointer text-left"
+                                    className={`group relative bg-[#FBF8F1] rounded-2xl border-2 border-[#162A20] tactile-shadow hover:-translate-y-1 transition-all flex flex-col pt-2 overflow-visible cursor-pointer text-left ${
+                                        isMastered ? 'plate-mastered-gold' : ''
+                                    }`}
                                 >
                                     <div className="px-3 pb-1.5 flex items-center justify-between text-[10px] font-mono-tech font-extrabold">
                                         <span
@@ -850,8 +919,14 @@ function AnidexContent() {
                                                     INVASIVE
                                                 </span>
                                             )}
-                                            <span className="px-1.5 py-0.5 rounded bg-[#C84B31] border border-[#162A20]/50 text-[9px] uppercase tracking-wider text-[#FBF8F1]">
-                                                {photoCount} INKED
+                                            <span
+                                                className={`px-1.5 py-0.5 rounded border text-[9px] uppercase tracking-wider ${
+                                                    isMastered
+                                                        ? 'bg-[#E8B84B] border-[#162A20] text-[#162A20]'
+                                                        : 'bg-[#C84B31] border-[#162A20]/50 text-[#FBF8F1]'
+                                                }`}
+                                            >
+                                                {isMastered ? `★ ${photoCount} INKED` : `${photoCount} INKED`}
                                             </span>
                                         </div>
                                     </div>

@@ -16,6 +16,7 @@ import {
     ChevronLeft,
     ChevronRight,
     X,
+    Award,
 } from 'lucide-react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
@@ -24,6 +25,7 @@ import SpotInkBackdrop from '@/components/SpotInkBackdrop';
 import WhereToSee from '@/components/WhereToSee';
 import PolaroidLightbox from '@/components/PolaroidLightbox';
 import { BiomeIcon } from '@/components/FieldIcons';
+import { computeSpeciesMastery } from '@/lib/mastery';
 import { speciesIconUrl } from '@/lib/species';
 import {
     getSpeciesEcosystem,
@@ -155,6 +157,7 @@ export default function SpeciesCollectorCard({
             .filter((e) => e.lat && e.lng)
             .map((e) => formatLocationStamp(e.lat, e.lng, parks))
     );
+    const mastery = computeSpeciesMastery(allSpeciesEntries, parks);
 
     const funFacts =
         speciesInfo.fun_facts && speciesInfo.fun_facts.length > 0
@@ -240,6 +243,8 @@ export default function SpeciesCollectorCard({
                        ------------------------------------------------------------ */}
                     <div
                         className={`card-flip-face col-start-1 row-start-1 bg-[#FBF8F1] rounded-3xl border-2 border-[#162A20] tactile-shadow-lg overflow-hidden flex flex-col md:h-[580px] ${
+                            mastery.isMastered ? 'plate-mastered-gold' : ''
+                        } ${
                             isFlipped ? 'pointer-events-none' : ''
                         }`}
                     >
@@ -258,6 +263,11 @@ export default function SpeciesCollectorCard({
                                         ? '✓ INKED SPECIMEN'
                                         : 'UN-INKED SPECIMEN'}
                                 </span>
+                                {mastery.isMastered && (
+                                    <span className="font-mono-tech text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#E8B84B] text-[#162A20] border border-[#FBF8F1] inline-flex items-center gap-1">
+                                        ★ MASTERED
+                                    </span>
+                                )}
                             </div>
 
                             <div className="flex items-center gap-3">
@@ -496,6 +506,8 @@ export default function SpeciesCollectorCard({
                        ------------------------------------------------------------ */}
                     <div
                         className={`card-flip-face card-flip-face-back col-start-1 row-start-1 bg-[#FBF8F1] rounded-3xl border-2 border-[#162A20] tactile-shadow-lg overflow-hidden flex flex-col md:h-[580px] ${
+                            mastery.isMastered ? 'plate-mastered-gold' : ''
+                        } ${
                             !isFlipped ? 'pointer-events-none' : ''
                         }`}
                     >
@@ -577,6 +589,50 @@ export default function SpeciesCollectorCard({
                                         </div>
                                     );
                                 })}
+                            </div>
+                        </div>
+
+                        {/* Back-of-Card Specimen Mastery Stamps (4/4 -> Gold Plate) */}
+                        <div className="bg-[#FBF8F1] px-5 py-2 border-b-2 border-[#162A20] flex flex-wrap items-center justify-between gap-2 shrink-0">
+                            <div className="flex items-center gap-1.5">
+                                <Award
+                                    size={14}
+                                    className={
+                                        mastery.isMastered
+                                            ? 'text-[#C8962E]'
+                                            : 'text-[#C84B31]'
+                                    }
+                                />
+                                <span className="font-mono-tech text-[10px] font-extrabold uppercase tracking-wider text-[#162A20]">
+                                    Plate Mastery ({mastery.earnedCount}/4)
+                                </span>
+                                {!mastery.isMastered && (
+                                    <span className="font-mono-tech text-[10px] text-[#5A655E] hidden lg:inline">
+                                        · Earn all 4 stamps to gild this plate
+                                    </span>
+                                )}
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-1.5">
+                                {mastery.stamps.map((st) => (
+                                    <span
+                                        key={st.id}
+                                        title={`${st.label}: ${st.progressText}`}
+                                        className={`px-2 py-0.5 rounded-full border font-mono-tech text-[10px] font-extrabold inline-flex items-center gap-1 ${
+                                            st.earned
+                                                ? 'bg-[#234733] text-[#F4DE9B] border-[#162A20]'
+                                                : 'bg-[#F7F3E8] text-[#5A655E] border-dashed border-[#162A20]/45'
+                                        }`}
+                                    >
+                                        <span>{st.earned ? '✓' : '○'}</span>
+                                        <span>{st.label}</span>
+                                        {!st.earned && (
+                                            <span className="opacity-75">
+                                                ({st.progressText})
+                                            </span>
+                                        )}
+                                    </span>
+                                ))}
                             </div>
                         </div>
 
