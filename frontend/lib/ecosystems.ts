@@ -669,3 +669,25 @@ export function speciesMatchesPlace(
     });
 }
 
+/**
+ * Returns Tailwind / CSS utility classes for styling any 5+1 Encounter Tier pill.
+ */
+export function getEncounterTierBadgeClass(tier?: string): string {
+    switch (tier) {
+        case 'Familiar':
+            return 'bg-[#E6EFEA] text-[#1E4631] border-[#162A20]';
+        case 'Sporadic':
+            return 'bg-[#DFECF1] text-[#1F4C5E] border-[#162A20]';
+        case 'Elusive':
+            return 'bg-[#F4DE9B] text-[#7A4B08] border-[#162A20]';
+        case 'Scarce':
+            return 'bg-[#F5DFD8] text-[#A83820] border-[#C84B31]';
+        case 'Wonder':
+            return 'tier-wonder-foil text-[#162A20] border-[#162A20]';
+        case 'Anomaly':
+            return 'tier-anomaly-badge text-[#E9D8FF] border-[#162A20]';
+        default:
+            return 'bg-[#EAE3D2] text-[#162A20] border-[#162A20]';
+    }
+}
+

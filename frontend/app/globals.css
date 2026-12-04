@@ -158,3 +158,36 @@ body {
   animation: cardModalExpand 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+/* ============================================================
+   ENCOUNTER TIER SPECIAL FINISHES (WONDER FOIL & ANOMALY NIGHT)
+   ============================================================ */
+@keyframes wonderShimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.tier-wonder-foil {
+  background: linear-gradient(
+    115deg,
+    #F6D58E 0%,
+    #F2A79B 26%,
+    #C9A9E8 54%,
+    #8FD4C8 80%,
+    #F6D58E 100%
+  );
+  background-size: 240% 240%;
+  animation: wonderShimmer 5.5s ease infinite;
+}
+
+.tier-anomaly-badge {
+  background: linear-gradient(135deg, #140B24 0%, #2B1347 100%);
+  box-shadow: inset 0 0 0 1px #6B469B;
+}
+

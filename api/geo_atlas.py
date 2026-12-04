@@ -121,7 +121,7 @@ def _spotability_tier(score: float, max_score: float) -> str:
     if ratio >= 0.18 or score >= 12:
         return "Common"
     if ratio >= 0.05 or score >= 3:
-        return "Occasional"
+        return "Sporadic"
     return "Rare"
 
 

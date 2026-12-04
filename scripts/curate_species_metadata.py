@@ -1003,38 +1003,60 @@ def _pick_empirical_hotspots(taxon_id: int | None) -> list[str]:
     return chosen
 
 
+ANOMALY_SPECIES = {
+    "Gemsbok",
+    "Rhesus Macaque",
+    "Veiled Chameleon",
+    "Tokay Gecko",
+    "Nile Monitor",
+    "Axis Deer",
+    "Argentine Black and White Tegu",
+    "Monk Parakeet",
+    "American Flamingo",
+}
+
+WONDER_SPECIES = {
+    "Whooping Crane",
+    "Jaguar",
+    "Ocelot",
+    "Black-footed Ferret",
+}
+
+
 def _compute_empirical_stats(sp: dict) -> tuple[str, str]:
-    """Derive continent-wide Encounter Tier and empirical Peak Season from GeoAtlas grid."""
+    """Derive continent-wide Encounter Tier (5+1) and empirical Peak Season from GeoAtlas grid."""
+    name = sp["name"]
     tid = sp.get("taxonomy", {}).get("taxon_id")
     iucn = sp.get("iucn", "")
     category = sp.get("category", "Native")
     gidx = GEO_ATLAS.taxon_to_grid_idx.get(int(tid)) if tid else None
     sp_cells = GEO_ATLAS.species_cells.get(gidx, {}) if gidx is not None else {}
 
-    if not sp_cells:
-        if category == "Domestic":
-            return "Familiar", "Year-Round"
-        return "Rare Sighting", "Year-Round"
-
     total_vec = np.zeros(12, dtype=np.float32)
     for v in sp_cells.values():
         total_vec += v
     total_obs = float(total_vec.sum())
     n_cells = len(sp_cells)
-    peak_season = _format_peak_months(total_vec)
+    peak_season = _format_peak_months(total_vec) if sp_cells else "Year-Round"
 
-    if category == "Domestic" or (
-        total_obs >= 45000
-        and n_cells >= 400
-        and iucn not in ("Vulnerable", "Endangered", "Critically Endangered")
+    if name in ANOMALY_SPECIES:
+        tier = "Anomaly"
+    elif (
+        name in WONDER_SPECIES
+        or iucn in ("Endangered", "Critically Endangered")
+        or (category == "Native" and total_obs < 350)
+    ):
+        tier = "Wonder"
+    elif category == "Domestic" or (
+        total_obs >= 45000 and n_cells >= 400 and iucn != "Vulnerable"
     ):
         tier = "Familiar"
-    elif iucn in ("Endangered", "Critically Endangered") or total_obs < 1200 or n_cells < 45:
-        tier = "Rare Sighting"
-    elif iucn == "Vulnerable" or total_obs < 8000 or n_cells < 180:
+    elif total_obs >= 10000 and n_cells >= 180 and iucn != "Vulnerable":
+        tier = "Sporadic"
+    elif total_obs >= 2000 and n_cells >= 70:
         tier = "Elusive"
     else:
-        tier = "Occasional"
+        tier = "Scarce"
 
     return tier, peak_season
 

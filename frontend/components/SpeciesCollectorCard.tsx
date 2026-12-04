@@ -28,6 +28,7 @@ import { speciesIconUrl } from '@/lib/species';
 import {
     getSpeciesEcosystem,
     getSpeciesEcosystems,
+    getEncounterTierBadgeClass,
     formatLocationStamp,
     ParkRecord,
 } from '@/lib/ecosystems';
@@ -166,19 +167,6 @@ export default function SpeciesCollectorCard({
     const peakSeason = speciesInfo.peak_season || 'Year-Round';
     const activityWindow = speciesInfo.activity_window || 'Diurnal';
 
-    const getEncounterTierAccent = (tier: string) => {
-        switch (tier) {
-            case 'Rare Sighting':
-                return 'text-[#C84B31]';
-            case 'Elusive':
-                return 'text-[#8C6218]';
-            case 'Occasional':
-                return 'text-[#235365]';
-            default:
-                return 'text-[#234733]';
-        }
-    };
-
     const getIUCNStyle = (status?: string) => {
         switch (status) {
             case 'Least Concern':
@@ -258,13 +246,17 @@ export default function SpeciesCollectorCard({
                         {/* Top Collector Plate Registration Bar + Top-Right Personal Mastery Counter */}
                         <div className="bg-[#162A20] text-[#F4DE9B] px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#162A20] shrink-0">
                             <div className="flex items-center gap-2.5">
-                                <span className="font-mono-tech text-xs font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded bg-[#C84B31] text-[#FBF8F1]">
-                                    PLATE #{plateNum}
+                                <span
+                                    className={`font-mono-tech text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${getEncounterTierBadgeClass(
+                                        encounterTier
+                                    )}`}
+                                >
+                                    {encounterTier}
                                 </span>
                                 <span className="font-mono-tech text-xs font-bold uppercase tracking-wider">
                                     {unlocked
-                                        ? '✓ INKED COLLECTOR EDITION'
-                                        : 'UN-INKED WOODCUT SPECIMEN'}
+                                        ? '✓ INKED SPECIMEN'
+                                        : 'UN-INKED SPECIMEN'}
                                 </span>
                             </div>
 
@@ -409,7 +401,7 @@ export default function SpeciesCollectorCard({
                                                 Encounter
                                             </span>
                                             <span
-                                                className={`font-mono-tech text-xs font-extrabold block mt-0.5 ${getEncounterTierAccent(
+                                                className={`inline-block mt-1 px-2 py-0.5 rounded-full border font-mono-tech text-[10px] font-extrabold uppercase tracking-wider ${getEncounterTierBadgeClass(
                                                     encounterTier
                                                 )}`}
                                             >
@@ -514,10 +506,19 @@ export default function SpeciesCollectorCard({
                                     className="w-9 h-9 object-contain bg-[#FBF8F1] rounded-lg border border-[#F4DE9B] p-0.5"
                                 />
                                 <div>
-                                    <span className="font-mono-tech text-[10px] font-extrabold uppercase tracking-widest text-[#C84B31] block">
-                                        REVERSE SIDE · PLATE #{plateNum}
-                                    </span>
-                                    <h2 className="font-editorial text-xl sm:text-2xl text-[#FBF8F1] leading-none">
+                                    <div className="flex items-center gap-2">
+                                        <span
+                                            className={`font-mono-tech text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full border ${getEncounterTierBadgeClass(
+                                                encounterTier
+                                            )}`}
+                                        >
+                                            {encounterTier}
+                                        </span>
+                                        <span className="font-mono-tech text-[10px] font-extrabold uppercase tracking-widest text-[#C84B31]">
+                                            REVERSE SIDE
+                                        </span>
+                                    </div>
+                                    <h2 className="font-editorial text-xl sm:text-2xl text-[#FBF8F1] leading-none mt-0.5">
                                         {speciesName} · Personal Polaroid Wall
                                     </h2>
                                 </div>
@@ -769,8 +770,8 @@ export default function SpeciesCollectorCard({
                                         <span className="font-extrabold text-[#162A20]">
                                             {speciesName}
                                         </span>{' '}
-                                        yet. Spot one to ink Plate #{plateNum} and pin your
-                                        first Polaroid here!
+                                        yet. Spot one to ink this specimen and pin your first
+                                        Polaroid here!
                                     </p>
                                     <div className="flex flex-col sm:flex-row gap-2 justify-center pt-1">
                                         <Link

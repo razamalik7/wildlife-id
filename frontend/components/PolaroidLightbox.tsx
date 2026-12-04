@@ -18,6 +18,7 @@ import { SpeciesInfo, AnimalEntry } from '@/lib/AppContext';
 import { BiomeIconBadge } from '@/components/FieldIcons';
 import {
     getSpeciesEcosystems,
+    getEncounterTierBadgeClass,
     formatLocationStamp,
     ParkRecord,
 } from '@/lib/ecosystems';
@@ -303,7 +304,15 @@ export default function PolaroidLightbox({
                                     >
                                         {statusLabel}
                                     </span>
-                                    <span className="px-2 py-0.5 rounded-full border border-[#162A20] bg-[#F4DE9B] text-[#162A20] font-mono-tech text-[9px] font-extrabold uppercase">
+                                    <span
+                                        className={`px-2 py-0.5 rounded-full border font-mono-tech text-[9px] font-extrabold uppercase ${
+                                            localRarity
+                                                ? 'border-[#162A20] bg-[#F4DE9B] text-[#162A20]'
+                                                : getEncounterTierBadgeClass(
+                                                      speciesInfo.encounter_tier
+                                                  )
+                                        }`}
+                                    >
                                         {localRarity
                                             ? `${localRarity} Here`
                                             : speciesInfo.encounter_tier || 'Wildlife'}

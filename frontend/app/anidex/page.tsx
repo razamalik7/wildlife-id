@@ -20,6 +20,7 @@ import {
     ParkRecord,
     getSpeciesEcosystem,
     getSpeciesEcosystems,
+    getEncounterTierBadgeClass,
     findStateCodeByNameOrCode,
     speciesMatchesPlace,
 } from '@/lib/ecosystems';
@@ -547,7 +548,13 @@ function AnidexContent() {
                                     className="group relative bg-[#FBF8F1] rounded-2xl border-2 border-[#162A20] tactile-shadow hover:-translate-y-1 transition-all flex flex-col pt-2 overflow-visible cursor-pointer text-left"
                                 >
                                     <div className="px-3 pb-1.5 flex items-center justify-between text-[10px] font-mono-tech font-extrabold">
-                                        <span className="text-[#162A20]">#{plateNum}</span>
+                                        <span
+                                            className={`px-2 py-0.5 rounded-full border text-[9px] uppercase tracking-wider ${getEncounterTierBadgeClass(
+                                                species.encounter_tier
+                                            )}`}
+                                        >
+                                            {species.encounter_tier || 'Familiar'}
+                                        </span>
                                         <div className="flex items-center gap-1">
                                             {placeSpot && (
                                                 <span className="px-1.5 py-0.5 rounded bg-[#234733] text-[#F4DE9B] text-[8px] uppercase">
@@ -649,7 +656,13 @@ function AnidexContent() {
                                 className="group relative parchment-dots rounded-2xl border-2 border-dashed border-[#162A20]/70 hover:border-[#162A20] hover:bg-[#F7F3E8] hover:-translate-y-1 transition-all flex flex-col pt-2 overflow-hidden cursor-pointer text-left"
                             >
                                 <div className="px-3 pb-1.5 flex items-center justify-between text-[10px] font-mono-tech font-bold text-[#5A655E]">
-                                    <span>#{plateNum}</span>
+                                    <span
+                                        className={`px-2 py-0.5 rounded-full border text-[9px] font-extrabold uppercase tracking-wider ${getEncounterTierBadgeClass(
+                                            species.encounter_tier
+                                        )}`}
+                                    >
+                                        {species.encounter_tier || 'Familiar'}
+                                    </span>
                                     <div className="flex items-center gap-1">
                                         {placeSpot && (
                                             <span className="px-1.5 py-0.5 rounded bg-[#234733] text-[#F4DE9B] text-[8px] font-extrabold uppercase">

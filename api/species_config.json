@@ -26,7 +26,7 @@
             "Badlands National Park, SD",
             "Theodore Roosevelt National Park, ND"
         ],
-        "encounter_tier": "Occasional",
+        "encounter_tier": "Sporadic",
         "peak_season": "May–Oct",
         "activity_window": "Diurnal",
         "fun_facts": [
@@ -143,7 +143,7 @@
             "wetland",
             "forest"
         ],
-        "encounter_tier": "Occasional",
+        "encounter_tier": "Sporadic",
         "peak_season": "Apr–Oct",
         "activity_window": "Crepuscular",
         "fun_facts": [
@@ -220,7 +220,7 @@
             "forest",
             "arid"
         ],
-        "encounter_tier": "Occasional",
+        "encounter_tier": "Elusive",
         "peak_season": "Year-Round",
         "activity_window": "Crepuscular",
         "fun_facts": [
@@ -298,7 +298,7 @@
             "arid",
             "meadow"
         ],
-        "encounter_tier": "Occasional",
+        "encounter_tier": "Sporadic",
         "peak_season": "Year-Round",
         "activity_window": "Crepuscular",
         "fun_facts": [
@@ -452,7 +452,7 @@
             "meadow",
             "forest"
         ],
-        "encounter_tier": "Occasional",
+        "encounter_tier": "Sporadic",
         "peak_season": "Year-Round",
         "activity_window": "Nocturnal",
         "fun_facts": [
@@ -912,7 +912,7 @@
             "wetland",
             "rainforest"
         ],
-        "encounter_tier": "Rare Sighting",
+        "encounter_tier": "Scarce",
         "peak_season": "May–Dec",
         "activity_window": "Nocturnal",
         "fun_facts": [
@@ -949,7 +949,7 @@
             "rainforest",
             "coastal"
         ],
-        "encounter_tier": "Occasional",
+        "encounter_tier": "Sporadic",
         "peak_season": "Year-Round",
         "activity_window": "Diurnal",
         "fun_facts": [
@@ -987,7 +987,7 @@
             "rainforest",
             "wetland"
         ],
-        "encounter_tier": "Rare Sighting",
+        "encounter_tier": "Anomaly",
         "peak_season": "Mar–Sep",
         "activity_window": "Diurnal",
         "fun_facts": [
@@ -1139,7 +1139,7 @@
             "meadow",
             "coastal"
         ],
-        "encounter_tier": "Rare Sighting",
+        "encounter_tier": "Scarce",
         "peak_season": "Mar–Oct",
         "activity_window": "Diurnal",
         "fun_facts": [
@@ -1177,7 +1177,7 @@
             "rainforest",
             "meadow"
         ],
-        "encounter_tier": "Elusive",
+        "encounter_tier": "Anomaly",
         "peak_season": "Year-Round",
         "activity_window": "Diurnal",
         "fun_facts": [
@@ -1216,7 +1216,7 @@
             "wetland",
             "meadow"
         ],
-        "encounter_tier": "Occasional",
+        "encounter_tier": "Sporadic",
         "peak_season": "Year-Round",
         "activity_window": "Nocturnal",
         "fun_facts": [
@@ -1292,7 +1292,7 @@
             "taiga",
             "meadow"
         ],
-        "encounter_tier": "Occasional",
+        "encounter_tier": "Sporadic",
         "peak_season": "Apr–Oct",
         "activity_window": "Crepuscular",
         "fun_facts": [
@@ -1330,7 +1330,7 @@
             "meadow",
             "arid"
         ],
-        "encounter_tier": "Occasional",
+        "encounter_tier": "Sporadic",
         "peak_season": "Apr–Sep",
         "activity_window": "Diurnal",
         "fun_facts": [
@@ -1442,7 +1442,7 @@
         "ecosystems": [
             "arid"
         ],
-        "encounter_tier": "Rare Sighting",
+        "encounter_tier": "Scarce",
         "peak_season": "Mar–Sep",
         "activity_window": "Diurnal",
         "fun_facts": [
@@ -1481,7 +1481,7 @@
             "meadow",
             "rainforest"
         ],
-        "encounter_tier": "Occasional",
+        "encounter_tier": "Sporadic",
         "peak_season": "Year-Round",
         "activity_window": "Crepuscular",
         "fun_facts": [
@@ -1519,7 +1519,7 @@
             "alpine",
             "arid"
         ],
-        "encounter_tier": "Occasional",
+        "encounter_tier": "Sporadic",
         "peak_season": "Mar–Oct",
         "activity_window": "Diurnal",
         "fun_facts": [
@@ -1558,7 +1558,7 @@
             "coastal",
             "taiga"
         ],
-        "encounter_tier": "Occasional",
+        "encounter_tier": "Sporadic",
         "peak_season": "Year-Round",
         "activity_window": "Crepuscular",
         "fun_facts": [
@@ -1596,7 +1596,7 @@
             "tundra",
             "coastal"
         ],
-        "encounter_tier": "Elusive",
+        "encounter_tier": "Scarce",
         "peak_season": "Jun–Nov",
         "activity_window": "Diurnal",
         "fun_facts": [
@@ -1633,7 +1633,7 @@
         "ecosystems": [
             "tundra"
         ],
-        "encounter_tier": "Rare Sighting",
+        "encounter_tier": "Scarce",
         "peak_season": "May–Nov",
         "activity_window": "Diurnal",
         "fun_facts": [
@@ -1709,7 +1709,7 @@
             "alpine",
             "tundra"
         ],
-        "encounter_tier": "Rare Sighting",
+        "encounter_tier": "Scarce",
         "peak_season": "May–Sep",
         "activity_window": "Diurnal",
         "fun_facts": [
@@ -1746,7 +1746,7 @@
         "ecosystems": [
             "tundra"
         ],
-        "encounter_tier": "Rare Sighting",
+        "encounter_tier": "Scarce",
         "peak_season": "May–Sep",
         "activity_window": "Diurnal",
         "fun_facts": [
@@ -1785,7 +1785,7 @@
             "tundra",
             "alpine"
         ],
-        "encounter_tier": "Rare Sighting",
+        "encounter_tier": "Wonder",
         "peak_season": "Jan–Nov",
         "activity_window": "Diurnal",
         "fun_facts": [
@@ -1823,7 +1823,7 @@
             "forest",
             "wetland"
         ],
-        "encounter_tier": "Occasional",
+        "encounter_tier": "Sporadic",
         "peak_season": "Feb–May",
         "activity_window": "Nocturnal",
         "fun_facts": [
@@ -1899,7 +1899,7 @@
             "wetland",
             "forest"
         ],
-        "encounter_tier": "Rare Sighting",
+        "encounter_tier": "Wonder",
         "peak_season": "Apr–Sep",
         "activity_window": "Nocturnal",
         "fun_facts": [
@@ -1977,7 +1977,7 @@
             "alpine",
             "arid"
         ],
-        "encounter_tier": "Occasional",
+        "encounter_tier": "Sporadic",
         "peak_season": "Year-Round",
         "activity_window": "Diurnal",
         "fun_facts": [
@@ -2015,7 +2015,7 @@
             "meadow",
             "arid"
         ],
-        "encounter_tier": "Occasional",
+        "encounter_tier": "Elusive",
         "peak_season": "Year-Round",
         "activity_window": "Nocturnal",
         "fun_facts": [
@@ -2052,7 +2052,7 @@
         "ecosystems": [
             "meadow"
         ],
-        "encounter_tier": "Occasional",
+        "encounter_tier": "Sporadic",
         "peak_season": "Year-Round",
         "activity_window": "Diurnal",
         "fun_facts": [
@@ -2090,7 +2090,7 @@
             "wetland",
             "coastal"
         ],
-        "encounter_tier": "Occasional",
+        "encounter_tier": "Sporadic",
         "peak_season": "Year-Round",
         "activity_window": "Diurnal",
         "fun_facts": [
@@ -2166,7 +2166,7 @@
             "wetland",
             "rainforest"
         ],
-        "encounter_tier": "Rare Sighting",
+        "encounter_tier": "Anomaly",
         "peak_season": "Mar–Dec",
         "activity_window": "Diurnal",
         "fun_facts": [
@@ -2204,7 +2204,7 @@
             "meadow",
             "forest"
         ],
-        "encounter_tier": "Rare Sighting",
+        "encounter_tier": "Anomaly",
         "peak_season": "Year-Round",
         "activity_window": "Crepuscular",
         "fun_facts": [
@@ -2278,7 +2278,7 @@
         "ecosystems": [
             "coastal"
         ],
-        "encounter_tier": "Occasional",
+        "encounter_tier": "Sporadic",
         "peak_season": "Mar–Oct",
         "activity_window": "Diurnal",
         "fun_facts": [
@@ -2353,7 +2353,7 @@
             "coastal",
             "tundra"
         ],
-        "encounter_tier": "Rare Sighting",
+        "encounter_tier": "Wonder",
         "peak_season": "Jun–Sep",
         "activity_window": "Diurnal",
         "fun_facts": [
@@ -2390,7 +2390,7 @@
         "ecosystems": [
             "coastal"
         ],
-        "encounter_tier": "Elusive",
+        "encounter_tier": "Scarce",
         "peak_season": "Year-Round",
         "activity_window": "Diurnal",
         "fun_facts": [
@@ -2467,7 +2467,7 @@
             "rainforest",
             "forest"
         ],
-        "encounter_tier": "Rare Sighting",
+        "encounter_tier": "Anomaly",
         "peak_season": "Jan–Nov",
         "activity_window": "Diurnal",
         "fun_facts": [
@@ -2505,7 +2505,7 @@
             "rainforest",
             "forest"
         ],
-        "encounter_tier": "Rare Sighting",
+        "encounter_tier": "Anomaly",
         "peak_season": "Year-Round",
         "activity_window": "Nocturnal",
         "fun_facts": [
@@ -2655,7 +2655,7 @@
             "arid",
             "meadow"
         ],
-        "encounter_tier": "Occasional",
+        "encounter_tier": "Sporadic",
         "peak_season": "Mar–Oct",
         "activity_window": "Crepuscular",
         "fun_facts": [
@@ -2731,7 +2731,7 @@
         "ecosystems": [
             "forest"
         ],
-        "encounter_tier": "Occasional",
+        "encounter_tier": "Sporadic",
         "peak_season": "Apr–Oct",
         "activity_window": "Crepuscular",
         "fun_facts": [
@@ -2958,7 +2958,7 @@
             "forest",
             "taiga"
         ],
-        "encounter_tier": "Occasional",
+        "encounter_tier": "Sporadic",
         "peak_season": "Mar–Oct",
         "activity_window": "Nocturnal",
         "fun_facts": [
@@ -3033,7 +3033,7 @@
             "forest",
             "taiga"
         ],
-        "encounter_tier": "Occasional",
+        "encounter_tier": "Sporadic",
         "peak_season": "Mar–Oct",
         "activity_window": "Nocturnal",
         "fun_facts": [
@@ -3071,7 +3071,7 @@
             "rainforest",
             "arid"
         ],
-        "encounter_tier": "Elusive",
+        "encounter_tier": "Wonder",
         "peak_season": "Year-Round",
         "activity_window": "Crepuscular",
         "fun_facts": [
@@ -3222,7 +3222,7 @@
         "ecosystems": [
             "alpine"
         ],
-        "encounter_tier": "Occasional",
+        "encounter_tier": "Sporadic",
         "peak_season": "Apr–Aug",
         "activity_window": "Diurnal",
         "fun_facts": [
@@ -3259,7 +3259,7 @@
         "ecosystems": [
             "arid"
         ],
-        "encounter_tier": "Rare Sighting",
+        "encounter_tier": "Wonder",
         "peak_season": "Mar–Oct",
         "activity_window": "Diurnal",
         "fun_facts": [
@@ -3297,7 +3297,7 @@
             "rainforest",
             "wetland"
         ],
-        "encounter_tier": "Rare Sighting",
+        "encounter_tier": "Anomaly",
         "peak_season": "Jan–Dec",
         "activity_window": "Diurnal",
         "fun_facts": [
@@ -3373,7 +3373,7 @@
             "taiga",
             "alpine"
         ],
-        "encounter_tier": "Elusive",
+        "encounter_tier": "Scarce",
         "peak_season": "Jan–Dec",
         "activity_window": "Crepuscular",
         "fun_facts": [
@@ -3411,7 +3411,7 @@
             "rainforest",
             "arid"
         ],
-        "encounter_tier": "Rare Sighting",
+        "encounter_tier": "Wonder",
         "peak_season": "Year-Round",
         "activity_window": "Nocturnal",
         "fun_facts": [
@@ -3448,7 +3448,7 @@
         "ecosystems": [
             "arid"
         ],
-        "encounter_tier": "Rare Sighting",
+        "encounter_tier": "Anomaly",
         "peak_season": "Year-Round",
         "activity_window": "Diurnal",
         "fun_facts": [
@@ -3486,7 +3486,7 @@
             "forest",
             "arid"
         ],
-        "encounter_tier": "Occasional",
+        "encounter_tier": "Sporadic",
         "peak_season": "Year-Round",
         "activity_window": "Nocturnal",
         "fun_facts": [
@@ -3523,7 +3523,7 @@
         "ecosystems": [
             "meadow"
         ],
-        "encounter_tier": "Rare Sighting",
+        "encounter_tier": "Wonder",
         "peak_season": "Mar–Nov",
         "activity_window": "Nocturnal",
         "fun_facts": [
@@ -3560,7 +3560,7 @@
         "ecosystems": [
             "coastal"
         ],
-        "encounter_tier": "Rare Sighting",
+        "encounter_tier": "Wonder",
         "peak_season": "Year-Round",
         "activity_window": "Diurnal",
         "fun_facts": [
@@ -3599,7 +3599,7 @@
             "wetland",
             "rainforest"
         ],
-        "encounter_tier": "Elusive",
+        "encounter_tier": "Anomaly",
         "peak_season": "Year-Round",
         "activity_window": "Diurnal",
         "fun_facts": [
@@ -3638,7 +3638,7 @@
             "rainforest",
             "wetland"
         ],
-        "encounter_tier": "Occasional",
+        "encounter_tier": "Sporadic",
         "peak_season": "Mar–Oct",
         "activity_window": "Diurnal",
         "fun_facts": [
@@ -3676,7 +3676,7 @@
             "wetland",
             "coastal"
         ],
-        "encounter_tier": "Rare Sighting",
+        "encounter_tier": "Wonder",
         "peak_season": "Jan–Dec",
         "activity_window": "Diurnal",
         "fun_facts": [
@@ -3751,7 +3751,7 @@
             "taiga",
             "forest"
         ],
-        "encounter_tier": "Occasional",
+        "encounter_tier": "Sporadic",
         "peak_season": "Feb–Aug",
         "activity_window": "Crepuscular",
         "fun_facts": [
