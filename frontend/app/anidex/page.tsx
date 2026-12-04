@@ -816,7 +816,7 @@ function AnidexContent() {
                                             className="w-full h-full object-cover"
                                         />
 
-                                        <div className="absolute inset-0 p-1.5 flex items-center justify-center pointer-events-none z-10">
+                                        <div className="absolute inset-0 py-1.5 px-3 flex items-center justify-center pointer-events-none z-10">
                                             <div
                                                 style={{
                                                     width: `${Math.min(94, tilePct + 2)}%`,
@@ -927,7 +927,7 @@ function AnidexContent() {
                                     </div>
                                 </div>
 
-                                <div className="relative mx-2.5 h-32 rounded-xl border border-dashed border-[#162A20]/40 bg-[#EAE3D2]/60 flex items-center justify-center p-1.5 overflow-hidden">
+                                <div className="relative mx-2.5 h-32 rounded-xl border border-dashed border-[#162A20]/40 bg-[#EAE3D2]/60 flex items-center justify-center py-1.5 px-3 overflow-hidden">
                                     <div
                                         style={{
                                             width: `${Math.min(94, tilePct + 2)}%`,
