@@ -272,9 +272,10 @@ function AnidexContent() {
         };
     }, [placeFilter?.lat, placeFilter?.lng, placeFilter?.label]);
 
-    // Fetch local GeoAtlas presence whenever GPS location is available (for Local Horizon pill + Nearest sort)
+    // Fetch local GeoAtlas presence when user sorts by Nearest to Me
     useEffect(() => {
-        if (sortBy === 'nearest' && !location && typeof navigator !== 'undefined' && navigator.geolocation) {
+        if (sortBy !== 'nearest') return;
+        if (!location && typeof navigator !== 'undefined' && navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
                 (pos) =>
                     setLocation({
@@ -507,15 +508,10 @@ function AnidexContent() {
 
     const filteredList = getFilteredList();
     const observedCount = filteredList.filter((s) => isUnlocked(s.name)).length;
+    const filteredMasteredCount = filteredList.filter(
+        (s) => masteryBySpecies[s.name]?.isMastered
+    ).length;
     const totalUnlockedAll = sortedAll.filter((s) => isUnlocked(s.name)).length;
-    const totalMasteredAll = sortedAll.filter((s) => masteryBySpecies[s.name]?.isMastered).length;
-    const localSpeciesNames = localPresenceMap
-        ? Object.keys(localPresenceMap).filter((n) =>
-              sortedAll.some((s) => s.name === n)
-          )
-        : [];
-    const localUnlockedCount = localSpeciesNames.filter((n) => isUnlocked(n)).length;
-    const isNearYouFiltered = placeFilter?.label === 'Near You';
 
     const parkSuggestions =
         searchQuery.trim().length >= 3 && !placeFilter
@@ -541,42 +537,15 @@ function AnidexContent() {
                 <div className="bg-[#FBF8F1] rounded-2xl border-2 border-[#162A20] tactile-shadow p-4 sm:p-5 mb-6 space-y-4">
                     <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                         <div>
-                            <div className="flex flex-wrap items-center gap-2">
-                                <span className="px-2.5 py-0.5 rounded-full bg-[#162A20] text-[#F4DE9B] font-mono-tech text-[10px] font-extrabold uppercase tracking-widest">
-                                    ISSUE 01 · LIFELIST {totalUnlockedAll} INKED
+                            <div className="flex flex-wrap items-center gap-2 font-mono-tech text-xs font-extrabold">
+                                <span className="text-[#C84B31]">
+                                    {observedCount} / {filteredList.length} PLATES INKED
                                 </span>
-                                {totalMasteredAll > 0 && (
-                                    <span className="px-2.5 py-0.5 rounded-full bg-[#E8B84B] text-[#162A20] border border-[#162A20] font-mono-tech text-[10px] font-extrabold uppercase tracking-wider">
-                                        ★ {totalMasteredAll} MASTERED
+                                {filteredMasteredCount > 0 && (
+                                    <span className="text-[#9E6214]">
+                                        · ★ {filteredMasteredCount} MASTERED
                                     </span>
                                 )}
-                                {localSpeciesNames.length > 0 && location && (
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            if (isNearYouFiltered) {
-                                                setPlaceFilter(null);
-                                                router.replace('/anidex');
-                                            } else {
-                                                setPlaceFilter({
-                                                    label: 'Near You',
-                                                    lat: location.lat,
-                                                    lng: location.lng,
-                                                });
-                                            }
-                                        }}
-                                        className={`px-2.5 py-0.5 rounded-full border font-mono-tech text-[10px] font-extrabold uppercase tracking-wider cursor-pointer transition-colors ${
-                                            isNearYouFiltered
-                                                ? 'bg-[#234733] text-[#F4DE9B] border-[#162A20]'
-                                                : 'bg-[#F7F3E8] hover:bg-[#F4DE9B] text-[#234733] border-[#162A20]/50'
-                                        }`}
-                                    >
-                                        Near You: {localUnlockedCount}/{localSpeciesNames.length}
-                                    </button>
-                                )}
-                                <span className="font-mono-tech text-[11px] font-extrabold text-[#C84B31]">
-                                    Showing {observedCount}/{filteredList.length} plates
-                                </span>
                             </div>
                             <h2 className="font-editorial text-3xl sm:text-4xl text-[#162A20] leading-none mt-1.5">
                                 AniDex Collector Press
@@ -668,12 +637,19 @@ function AnidexContent() {
                             <div className="grid grid-flow-col auto-cols-fr gap-[2px] h-3 bg-[#EAE3D2] p-0.5 rounded-md border border-[#162A20]">
                                 {sortedAll.map((s) => {
                                     const unl = isUnlocked(s.name);
+                                    const mast = Boolean(masteryBySpecies[s.name]?.isMastered);
                                     return (
                                         <div
                                             key={s.name}
-                                            title={`${s.name} (${unl ? 'Inked' : 'Un-inked'})`}
+                                            title={`${s.name} (${
+                                                mast ? '★ Mastered' : unl ? 'Inked' : 'Un-inked'
+                                            })`}
                                             className={`h-full rounded-[1px] ${
-                                                unl ? 'bg-[#C84B31]' : 'bg-[#162A20]/15'
+                                                mast
+                                                    ? 'bg-[#E8B84B]'
+                                                    : unl
+                                                    ? 'bg-[#C84B31]'
+                                                    : 'bg-[#162A20]/15'
                                             }`}
                                         />
                                     );
