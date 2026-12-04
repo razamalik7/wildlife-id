@@ -6,9 +6,11 @@ Syncs identical formatted JSON into both `api/species_config.json` and `frontend
 from __future__ import annotations
 
 import json
+import math
 import sys
 from pathlib import Path
 import numpy as np
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "api"))
@@ -1215,6 +1217,139 @@ ZONE_AND_SCALE: dict[str, tuple[str, float, str]] = {
     "Mallard": ("Water's Edge", 1.3, "~22 in long"),
 }
 
+SIL_DIR = ROOT / "frontend" / "public" / "icons" / "sil"
+
+# (diet, weight_label, social, scale_axis, visual_scale_ft, scale_label, scale_ref)
+SPECIES_DETAILS: dict[str, tuple[str, str, str, str, float, str, str]] = {
+    "American Bison": ("Herbivore", "1,000–2,000 lb", "Herd", "height", 6.0, "~6 ft tall", "person"),
+    "American Black Bear": ("Omnivore", "150–400 lb", "Solitary", "height", 5.2, "~5.2 ft standing", "person"),
+    "Grizzly Bear": ("Omnivore", "400–850 lb", "Solitary", "height", 4.4, "~4.4 ft shoulder", "person"),
+    "Moose": ("Herbivore", "800–1,500 lb", "Solitary", "height", 6.5, "~6.5 ft shoulder", "person"),
+    "White-tailed Deer": ("Herbivore", "100–300 lb", "Herd", "height", 3.5, "~3.5 ft shoulder", "person"),
+    "Mountain Lion": ("Carnivore", "110–180 lb", "Solitary", "length", 7.2, "~7.2 ft w/ tail", "person"),
+    "Coyote": ("Omnivore", "20–45 lb", "Pack", "length", 3.8, "~3.8 ft long", "park_bench"),
+    "Bobcat": ("Carnivore", "15–35 lb", "Solitary", "length", 3.0, "~3 ft long", "park_bench"),
+    "Gray Wolf": ("Carnivore", "70–130 lb", "Pack", "length", 5.2, "~5.2 ft long", "person"),
+    "Raccoon": ("Omnivore", "10–26 lb", "Family Group", "length", 2.4, "~28 in w/ tail", "cereal_box"),
+    "North American Beaver": ("Herbivore", "35–65 lb", "Family Group", "length", 3.5, "~3.5 ft w/ tail", "park_bench"),
+    "Striped Skunk": ("Omnivore", "4–12 lb", "Solitary", "length", 2.1, "~25 in w/ tail", "cereal_box"),
+    "Virginia Opossum": ("Omnivore", "4–14 lb", "Solitary", "length", 2.4, "~29 in w/ tail", "cereal_box"),
+    "Eastern Gray Squirrel": ("Seed & Fruit", "1–1.5 lb", "Solitary", "length", 1.5, "~18 in w/ tail", "banana"),
+    "Red Fox": ("Omnivore", "9–15 lb", "Mated Pair", "length", 3.4, "~3.4 ft w/ tail", "park_bench"),
+    "Bald Eagle": ("Piscivore", "8–14 lb", "Mated Pair", "height", 3.0, "~3 ft tall (6.5 ft span)", "person"),
+    "Red-tailed Hawk": ("Carnivore", "2–3.5 lb", "Mated Pair", "height", 1.8, "~22 in tall (4 ft span)", "cereal_box"),
+    "Great Blue Heron": ("Piscivore", "4–6 lb", "Solitary", "height", 4.0, "~4 ft tall", "person"),
+    "Wild Turkey": ("Omnivore", "11–24 lb", "Flock", "height", 3.2, "~3.2 ft tall", "person"),
+    "Canada Goose": ("Herbivore", "7–14 lb", "Flock", "height", 2.8, "~2.8 ft tall", "person"),
+    "American Alligator": ("Carnivore", "400–1,000 lb", "Solitary", "length", 11.0, "~11 ft long", "sedan"),
+    "Common Box Turtle": ("Omnivore", "0.8–1.5 lb", "Solitary", "length", 0.55, "~6.5 in shell", "apple"),
+    "American Crocodile": ("Carnivore", "500–1,200 lb", "Solitary", "length", 12.0, "~12 ft long", "sedan"),
+    "Burmese Python": ("Carnivore", "80–200 lb", "Solitary", "length", 5.0, "~14 ft long (coiled)", "sedan"),
+    "Green Iguana": ("Herbivore", "8–17 lb", "Colony", "length", 4.8, "~5 ft w/ tail", "park_bench"),
+    "Argentine Black and White Tegu": ("Omnivore", "6–15 lb", "Solitary", "length", 4.0, "~4 ft w/ tail", "park_bench"),
+    "Cane Toad": ("Insectivore", "1–3 lb", "Solitary", "length", 0.55, "~6.5 in body", "apple"),
+    "European Starling": ("Omnivore", "2.5–3.5 oz", "Flock", "height", 0.7, "~8.5 in tall", "soda_can"),
+    "House Sparrow": ("Seed & Fruit", "0.9–1.2 oz", "Flock", "height", 0.54, "~6.5 in tall", "apple"),
+    "Rock Pigeon": ("Seed & Fruit", "9–13 oz", "Flock", "height", 1.0, "~12 in tall", "cereal_box"),
+    "Monk Parakeet": ("Seed & Fruit", "3.5–4.5 oz", "Colony", "height", 0.9, "~11 in tall", "banana"),
+    "Wild Boar": ("Omnivore", "110–250 lb", "Herd", "length", 4.6, "~4.6 ft long", "park_bench"),
+    "Nutria": ("Herbivore", "12–20 lb", "Colony", "length", 2.8, "~2.8 ft w/ tail", "park_bench"),
+    "Elk": ("Herbivore", "500–750 lb", "Herd", "height", 5.0, "~5 ft shoulder", "person"),
+    "Pronghorn": ("Herbivore", "90–140 lb", "Herd", "height", 3.1, "~3.1 ft shoulder", "person"),
+    "Northern Cardinal": ("Seed & Fruit", "1.5–1.8 oz", "Mated Pair", "height", 0.72, "~8.5 in tall", "soda_can"),
+    "American Bullfrog": ("Carnivore", "0.5–1.5 lb", "Solitary", "length", 0.6, "~7 in body", "soda_can"),
+    "Gila Monster": ("Carnivore", "1–2.5 lb", "Solitary", "length", 1.6, "~19 in long", "banana"),
+    "Nine-banded Armadillo": ("Insectivore", "8–17 lb", "Solitary", "length", 2.5, "~2.5 ft w/ tail", "cereal_box"),
+    "Bighorn Sheep": ("Herbivore", "140–280 lb", "Herd", "height", 3.3, "~3.3 ft shoulder", "person"),
+    "North American River Otter": ("Piscivore", "11–30 lb", "Family Group", "length", 3.8, "~3.8 ft w/ tail", "park_bench"),
+    "Polar Bear": ("Carnivore", "600–1,300 lb", "Solitary", "height", 5.0, "~5 ft shoulder (~9 ft reared)", "person"),
+    "Arctic Fox": ("Omnivore", "7–17 lb", "Mated Pair", "length", 2.7, "~32 in w/ tail", "park_bench"),
+    "Caribou": ("Herbivore", "240–500 lb", "Herd", "height", 4.2, "~4.2 ft shoulder", "person"),
+    "Thinhorn Sheep": ("Herbivore", "110–200 lb", "Herd", "height", 3.2, "~3.2 ft shoulder", "person"),
+    "Muskox": ("Herbivore", "500–850 lb", "Herd", "height", 4.8, "~4.8 ft shoulder", "person"),
+    "Wolverine": ("Carnivore", "24–45 lb", "Solitary", "length", 3.3, "~3.3 ft long", "park_bench"),
+    "Spotted Salamander": ("Insectivore", "0.7–1.2 oz", "Solitary", "length", 0.62, "~7.5 in long", "apple"),
+    "Eastern Newt": ("Insectivore", "0.1–0.2 oz", "Solitary", "length", 0.35, "~4 in long", "apple"),
+    "Eastern Hellbender": ("Carnivore", "1.5–4 lb", "Solitary", "length", 1.65, "~20 in long", "banana"),
+    "Snowy Owl": ("Carnivore", "3.5–5.5 lb", "Solitary", "height", 2.0, "~2 ft tall (5 ft span)", "person"),
+    "Peregrine Falcon": ("Carnivore", "1.3–2.5 lb", "Mated Pair", "height", 1.5, "~18 in tall", "cereal_box"),
+    "Barn Owl": ("Carnivore", "0.9–1.5 lb", "Mated Pair", "height", 1.3, "~15 in tall", "cereal_box"),
+    "Ring-necked Pheasant": ("Omnivore", "2–3 lb", "Flock", "length", 2.6, "~2.6 ft w/ tail", "cereal_box"),
+    "Mute Swan": ("Herbivore", "20–28 lb", "Mated Pair", "length", 4.8, "~4.8 ft long (7 ft span)", "person"),
+    "Brown Anole": ("Insectivore", "0.15–0.3 oz", "Territorial", "height", 0.55, "~7 in w/ tail", "apple"),
+    "Nile Monitor": ("Carnivore", "10–25 lb", "Solitary", "height", 3.5, "~5.5 ft long", "park_bench"),
+    "Axis Deer": ("Herbivore", "110–190 lb", "Herd", "height", 3.0, "~3 ft shoulder", "person"),
+    "Blue Jay": ("Omnivore", "2.5–3.8 oz", "Flock", "height", 0.92, "~11 in tall", "banana"),
+    "Harbor Seal": ("Piscivore", "130–280 lb", "Colony", "length", 5.5, "~5.5 ft long", "park_bench"),
+    "California Sea Lion": ("Piscivore", "220–750 lb", "Colony", "length", 7.0, "~7 ft long", "sedan"),
+    "Walrus": ("Carnivore", "1,800–3,700 lb", "Herd", "length", 10.0, "~10 ft long", "sedan"),
+    "Northern Elephant Seal": ("Piscivore", "1,500–4,500 lb", "Colony", "height", 6.2, "~14 ft long (~6 ft reared)", "sedan"),
+    "Great Horned Owl": ("Carnivore", "2.5–4.5 lb", "Mated Pair", "height", 1.9, "~23 in tall (4.5 ft span)", "person"),
+    "Veiled Chameleon": ("Insectivore", "4–8 oz", "Solitary", "length", 1.4, "~17 in w/ tail", "banana"),
+    "Tokay Gecko": ("Insectivore", "5–11 oz", "Solitary", "length", 1.0, "~12 in long", "soda_can"),
+    "Eastern Chipmunk": ("Seed & Fruit", "2.5–4.5 oz", "Solitary", "length", 0.8, "~9.5 in w/ tail", "apple"),
+    "Osprey": ("Piscivore", "3–4.5 lb", "Mated Pair", "height", 2.0, "~2 ft tall (5.5 ft span)", "person"),
+    "Brown Pelican": ("Piscivore", "6–11 lb", "Flock", "height", 3.5, "~3.5 ft tall (6.8 ft span)", "person"),
+    "Western Diamondback Rattlesnake": ("Carnivore", "3–8 lb", "Solitary", "length", 1.9, "~5 ft long (coiled)", "park_bench"),
+    "Common Garter Snake": ("Carnivore", "3–6 oz", "Solitary", "length", 1.0, "~2.5 ft long (coiled)", "cereal_box"),
+    "Eastern Copperhead": ("Carnivore", "10–18 oz", "Solitary", "length", 1.4, "~3 ft long (coiled)", "park_bench"),
+    "Domestic Cat": ("Carnivore", "8–12 lb", "Solitary", "height", 0.9, "~10 in shoulder", "cereal_box"),
+    "Domestic Dog": ("Omnivore", "20–85 lb", "Pack", "height", 2.0, "~2 ft shoulder", "park_bench"),
+    "Common Snapping Turtle": ("Omnivore", "15–35 lb", "Solitary", "length", 1.5, "~15 in shell", "cereal_box"),
+    "Painted Turtle": ("Omnivore", "0.5–1.2 lb", "Basking Group", "length", 0.5, "~6 in shell", "apple"),
+    "Eastern Cottontail": ("Herbivore", "2–3.5 lb", "Solitary", "length", 1.3, "~15 in long", "cereal_box"),
+    "American Mink": ("Carnivore", "1.5–3 lb", "Solitary", "length", 2.0, "~2 ft w/ tail", "cereal_box"),
+    "Black-tailed Prairie Dog": ("Herbivore", "1.5–3 lb", "Colony", "length", 1.25, "~15 in long", "cereal_box"),
+    "North American Porcupine": ("Herbivore", "12–28 lb", "Solitary", "length", 2.7, "~2.7 ft long", "park_bench"),
+    "Jaguar": ("Carnivore", "125–250 lb", "Solitary", "length", 5.8, "~5.8 ft long", "person"),
+    "Eastern Fox Squirrel": ("Seed & Fruit", "1.5–2.5 lb", "Solitary", "length", 1.8, "~21 in w/ tail", "banana"),
+    "American Red Squirrel": ("Seed & Fruit", "7–9 oz", "Solitary", "length", 1.1, "~13 in w/ tail", "banana"),
+    "Groundhog": ("Herbivore", "6–13 lb", "Solitary", "length", 2.0, "~24 in long", "cereal_box"),
+    "Yellow-bellied Marmot": ("Herbivore", "5–11 lb", "Colony", "length", 1.8, "~22 in long", "cereal_box"),
+    "Desert Tortoise": ("Herbivore", "8–15 lb", "Solitary", "length", 1.1, "~13 in shell", "banana"),
+    "Rhesus Macaque": ("Omnivore", "12–20 lb", "Troop", "height", 1.8, "~21 in tall", "person"),
+    "American Badger": ("Carnivore", "14–25 lb", "Solitary", "length", 2.4, "~28 in long", "park_bench"),
+    "American Marten": ("Carnivore", "1.5–3 lb", "Solitary", "length", 2.0, "~2 ft w/ tail", "cereal_box"),
+    "Ocelot": ("Carnivore", "18–35 lb", "Solitary", "length", 3.3, "~3.3 ft long", "park_bench"),
+    "Gemsbok": ("Herbivore", "400–530 lb", "Herd", "height", 4.0, "~4 ft shoulder", "person"),
+    "Gray Fox": ("Omnivore", "7–13 lb", "Mated Pair", "length", 3.1, "~3.1 ft w/ tail", "park_bench"),
+    "Black-footed Ferret": ("Carnivore", "1.5–2.5 lb", "Solitary", "length", 1.7, "~20 in long", "banana"),
+    "Sea Otter": ("Carnivore", "45–90 lb", "Raft", "length", 4.2, "~4.2 ft long", "park_bench"),
+    "American Flamingo": ("Omnivore", "4.5–8 lb", "Flock", "height", 4.5, "~4.5 ft tall", "person"),
+    "Green Anole": ("Insectivore", "0.1–0.2 oz", "Territorial", "height", 0.55, "~7 in w/ tail", "apple"),
+    "Whooping Crane": ("Omnivore", "12–17 lb", "Mated Pair", "height", 5.0, "~5 ft tall", "person"),
+    "Mountain Goat": ("Herbivore", "130–280 lb", "Herd", "height", 3.5, "~3.5 ft shoulder", "person"),
+    "Snowshoe Hare": ("Herbivore", "2.5–4 lb", "Solitary", "length", 1.5, "~18 in long", "cereal_box"),
+    "Mallard": ("Omnivore", "2–3 lb", "Flock", "length", 1.8, "~22 in long", "cereal_box"),
+}
+
+
+def _measure_silhouette_bbox(name: str) -> list[float]:
+    """Return [w_frac, h_frac, bottom_pad_frac] from opaque pixels of the species silhouette."""
+    slug = name.lower().replace(" ", "_")
+    path = SIL_DIR / f"{slug}.webp"
+    if not path.exists():
+        return [0.7, 0.7, 0.15]
+    im = Image.open(path).convert("RGBA")
+    w, h = im.size
+    mask = im.split()[3].point(lambda a: 255 if a > 12 else 0)
+    bbox = mask.getbbox()
+    if not bbox:
+        return [0.7, 0.7, 0.15]
+    x0, y0, x1, y1 = bbox
+    return [
+        round((x1 - x0) / w, 4),
+        round((y1 - y0) / h, 4),
+        round((h - y1) / h, 4),
+    ]
+
+
+def _compute_tile_scale(scale_ft: float) -> float:
+    """Smooth log-scale sizing factor (0.56..0.86) for AniDex grid portraits."""
+    clamped = max(0.35, min(14.0, scale_ft))
+    t = math.log10(clamped / 0.35) / math.log10(14.0 / 0.35)
+    return round(0.56 + t * 0.30, 3)
+
 
 def _compute_empirical_stats(sp: dict) -> tuple[str, str]:
     """Return curated 5+1 Encounter Tier and empirical Peak Season from GeoAtlas grid."""
@@ -1254,6 +1389,11 @@ def main() -> None:
     if missing_zones or extra_zones:
         raise RuntimeError(f"ZONE_AND_SCALE mismatch: missing={missing_zones}, extra={extra_zones}")
 
+    missing_details = cfg_names - set(SPECIES_DETAILS.keys())
+    extra_details = set(SPECIES_DETAILS.keys()) - cfg_names
+    if missing_details or extra_details:
+        raise RuntimeError(f"SPECIES_DETAILS mismatch: missing={missing_details}, extra={extra_details}")
+
     replaced_count = 0
     for sp in cfg:
         name = sp["name"]
@@ -1263,13 +1403,21 @@ def main() -> None:
 
         tier, peak_season = _compute_empirical_stats(sp)
         activity_window, facts = FIELD_FACTS[name]
-        zone, scale_ft, scale_label = ZONE_AND_SCALE[name]
+        zone, _, _ = ZONE_AND_SCALE[name]
+        diet, weight_label, social, scale_axis, scale_ft, scale_label, scale_ref = SPECIES_DETAILS[name]
         sp["encounter_tier"] = tier
         sp["peak_season"] = peak_season
         sp["activity_window"] = activity_window
         sp["zone"] = zone
+        sp["diet"] = diet
+        sp["weight_label"] = weight_label
+        sp["social"] = social
+        sp["scale_axis"] = scale_axis
         sp["scale_ft"] = scale_ft
         sp["scale_label"] = scale_label
+        sp["scale_ref"] = scale_ref
+        sp["sil_bbox"] = _measure_silhouette_bbox(name)
+        sp["tile_scale"] = _compute_tile_scale(scale_ft)
         sp["fun_facts"] = list(facts)
 
         if name in EXPLICIT_HOTSPOTS:

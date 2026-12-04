@@ -240,7 +240,7 @@ export default function SpeciesCollectorCard({
                         FRONT FACE: SPECIMEN PLATE & FIELD DOSSIER
                        ------------------------------------------------------------ */}
                     <div
-                        className={`card-flip-face col-start-1 row-start-1 bg-[#FBF8F1] rounded-3xl border-2 border-[#162A20] tactile-shadow-lg overflow-hidden flex flex-col md:h-[600px] ${
+                        className={`card-flip-face col-start-1 row-start-1 bg-[#FBF8F1] rounded-3xl border-2 border-[#162A20] tactile-shadow-lg overflow-hidden flex flex-col md:h-[580px] ${
                             isFlipped ? 'pointer-events-none' : ''
                         }`}
                     >
@@ -385,23 +385,16 @@ export default function SpeciesCollectorCard({
                                         ))}
                                     </div>
 
-                                    {/* Species Title + Scientific Name beside 6 ft Scale Reference */}
-                                    <div className="flex items-start justify-between gap-3">
-                                        <div className="min-w-0">
-                                            <h1 className="font-editorial text-3xl sm:text-4xl text-[#162A20] leading-none">
-                                                {speciesName}
-                                            </h1>
-                                            {speciesInfo.scientific_name && (
-                                                <p className="font-mono-tech text-xs sm:text-sm italic text-[#C84B31] font-bold mt-1">
-                                                    {speciesInfo.scientific_name}
-                                                </p>
-                                            )}
-                                        </div>
-                                        <ScaleSilhouette
-                                            speciesName={speciesName}
-                                            scaleFt={speciesInfo.scale_ft}
-                                            scaleLabel={speciesInfo.scale_label}
-                                        />
+                                    {/* Species Title + Scientific Name */}
+                                    <div>
+                                        <h1 className="font-editorial text-3xl sm:text-4xl text-[#162A20] leading-none">
+                                            {speciesName}
+                                        </h1>
+                                        {speciesInfo.scientific_name && (
+                                            <p className="font-mono-tech text-xs sm:text-sm italic text-[#C84B31] font-bold mt-1">
+                                                {speciesInfo.scientific_name}
+                                            </p>
+                                        )}
                                     </div>
 
                                     {/* Field Pulse Strip (3 Mini Stats Directly Below Name Lines) */}
@@ -503,7 +496,7 @@ export default function SpeciesCollectorCard({
                         BACK FACE: PAGINATED POLAROID WALL (SAME FIXED HEIGHT)
                        ------------------------------------------------------------ */}
                     <div
-                        className={`card-flip-face card-flip-face-back col-start-1 row-start-1 bg-[#FBF8F1] rounded-3xl border-2 border-[#162A20] tactile-shadow-lg overflow-hidden flex flex-col md:h-[600px] ${
+                        className={`card-flip-face card-flip-face-back col-start-1 row-start-1 bg-[#FBF8F1] rounded-3xl border-2 border-[#162A20] tactile-shadow-lg overflow-hidden flex flex-col md:h-[580px] ${
                             !isFlipped ? 'pointer-events-none' : ''
                         }`}
                     >
@@ -852,7 +845,7 @@ export default function SpeciesCollectorCard({
                             }`}
                         >
                             <Dna size={14} />
-                            <span>Taxonomy</span>
+                            <span>Species Info</span>
                         </button>
                         <button
                             onClick={() => toggleDrawerTab('social')}
@@ -911,54 +904,98 @@ export default function SpeciesCollectorCard({
                 )}
 
                 {openDrawerTab === 'taxonomy' && (
-                    <div className="p-5 sm:p-6 bg-[#FBF8F1]">
-                        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                            <h3 className="font-editorial text-2xl text-[#162A20] flex items-center gap-2">
-                                <Dna size={20} className="text-[#C84B31]" />
-                                <span>Linnaean Scientific Classification</span>
-                            </h3>
-                            {speciesInfo.taxonomy?.taxon_id && (
-                                <a
-                                    href={`https://www.inaturalist.org/taxa/${speciesInfo.taxonomy.taxon_id}`}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="tactile-btn px-3.5 py-1.5 rounded-full bg-[#F4DE9B] text-[#162A20] text-xs font-extrabold uppercase tracking-wider inline-flex items-center gap-1.5"
-                                >
-                                    <span>View on iNaturalist</span>
-                                    <ExternalLink size={13} />
-                                </a>
-                            )}
-                        </div>
+                    <div className="p-5 sm:p-6 bg-[#FBF8F1] space-y-6">
+                        {/* 1. True-to-Life Scale Comparison */}
+                        <ScaleSilhouette
+                            speciesName={speciesName}
+                            scaleFt={speciesInfo.scale_ft}
+                            scaleLabel={speciesInfo.scale_label}
+                            scaleAxis={speciesInfo.scale_axis}
+                            scaleRef={speciesInfo.scale_ref}
+                            silBbox={speciesInfo.sil_bbox}
+                        />
 
-                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
-                            {(
-                                [
-                                    ['Kingdom', speciesInfo.taxonomy?.kingdom],
-                                    ['Phylum', speciesInfo.taxonomy?.phylum],
-                                    ['Class', speciesInfo.taxonomy?.class],
-                                    ['Order', speciesInfo.taxonomy?.order],
-                                    ['Family', speciesInfo.taxonomy?.family],
-                                    ['Genus', speciesInfo.taxonomy?.genus],
-                                ] as const
-                            ).map(([rank, val]) =>
-                                val ? (
+                        {/* 2. Field Dossier (Naturalist Stats & Characteristics) */}
+                        <div>
+                            <h3 className="font-editorial text-2xl text-[#162A20] mb-3">
+                                Field Profile &amp; Traits
+                            </h3>
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                {[
+                                    ['Rarity', encounterTier],
+                                    ['Habitat Zone', zoneLabel],
+                                    ['Activity', activityWindow],
+                                    ['Diet', speciesInfo.diet || 'Omnivore'],
+                                    ['Size', speciesInfo.scale_label || 'Varies'],
+                                    ['Weight', speciesInfo.weight_label || 'Varies'],
+                                    ['Social', speciesInfo.social || 'Solitary'],
+                                    ['Origin / IUCN', `${speciesInfo.category}${speciesInfo.iucn ? ` · ${speciesInfo.iucn}` : ''}`],
+                                ].map(([label, val]) => (
                                     <div
-                                        key={rank}
-                                        className="bg-[#F7F3E8] p-3.5 rounded-xl border-2 border-[#162A20] tactile-shadow-sm"
+                                        key={label}
+                                        className="bg-[#F7F3E8] p-3 rounded-xl border-2 border-[#162A20] tactile-shadow-sm"
                                     >
-                                        <p className="font-mono-tech text-[10px] text-[#5A655E] uppercase font-extrabold tracking-widest">
-                                            {rank}
+                                        <p className="font-mono-tech text-[9px] text-[#5A655E] uppercase font-extrabold tracking-widest">
+                                            {label}
                                         </p>
-                                        <p
-                                            className={`text-base font-extrabold text-[#162A20] mt-1 ${
-                                                rank === 'Genus' ? 'italic' : ''
-                                            }`}
-                                        >
+                                        <p className="text-sm font-extrabold text-[#162A20] mt-0.5 truncate" title={String(val)}>
                                             {val}
                                         </p>
                                     </div>
-                                ) : null
-                            )}
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* 3. Linnaean Taxonomy */}
+                        <div>
+                            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                <h3 className="font-editorial text-2xl text-[#162A20] flex items-center gap-2">
+                                    <Dna size={20} className="text-[#C84B31]" />
+                                    <span>Linnaean Scientific Classification</span>
+                                </h3>
+                                {speciesInfo.taxonomy?.taxon_id && (
+                                    <a
+                                        href={`https://www.inaturalist.org/taxa/${speciesInfo.taxonomy.taxon_id}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="tactile-btn px-3.5 py-1.5 rounded-full bg-[#F4DE9B] text-[#162A20] text-xs font-extrabold uppercase tracking-wider inline-flex items-center gap-1.5"
+                                    >
+                                        <span>View on iNaturalist</span>
+                                        <ExternalLink size={13} />
+                                    </a>
+                                )}
+                            </div>
+
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+                                {(
+                                    [
+                                        ['Kingdom', speciesInfo.taxonomy?.kingdom],
+                                        ['Phylum', speciesInfo.taxonomy?.phylum],
+                                        ['Class', speciesInfo.taxonomy?.class],
+                                        ['Order', speciesInfo.taxonomy?.order],
+                                        ['Family', speciesInfo.taxonomy?.family],
+                                        ['Genus', speciesInfo.taxonomy?.genus],
+                                    ] as const
+                                ).map(([rank, val]) =>
+                                    val ? (
+                                        <div
+                                            key={rank}
+                                            className="bg-[#F7F3E8] p-3.5 rounded-xl border-2 border-[#162A20] tactile-shadow-sm"
+                                        >
+                                            <p className="font-mono-tech text-[10px] text-[#5A655E] uppercase font-extrabold tracking-widest">
+                                                {rank}
+                                            </p>
+                                            <p
+                                                className={`text-base font-extrabold text-[#162A20] mt-1 ${
+                                                    rank === 'Genus' ? 'italic' : ''
+                                                }`}
+                                            >
+                                                {val}
+                                            </p>
+                                        </div>
+                                    ) : null
+                                )}
+                            </div>
                         </div>
                     </div>
                 )}

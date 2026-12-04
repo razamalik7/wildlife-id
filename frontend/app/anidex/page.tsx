@@ -530,6 +530,7 @@ function AnidexContent() {
                         const eco = getSpeciesEcosystem(species);
                         const ecosystems = getSpeciesEcosystems(species);
                         const placeSpot = placeFilter ? placeSpeciesMap?.[species.name] : undefined;
+                        const tilePct = Math.round((species.tile_scale ?? 0.72) * 100);
                         const primaryHotspot =
                             species.hotspots && species.hotspots.length > 0
                                 ? species.hotspots[0]
@@ -595,21 +596,23 @@ function AnidexContent() {
                                         </div>
                                     </div>
 
-                                    <div className="relative mx-2.5 h-32 rounded-xl border-2 border-[#162A20] overflow-visible">
-                                        <div className="w-full h-full rounded-[10px] overflow-hidden">
-                                            <SpotInkBackdrop
-                                                ecosystemId={eco.id}
-                                                className="w-full h-full object-cover"
-                                            />
-                                        </div>
+                                    <div className="relative mx-2.5 h-32 rounded-xl border-2 border-[#162A20] overflow-hidden">
+                                        <SpotInkBackdrop
+                                            ecosystemId={eco.id}
+                                            className="w-full h-full object-cover"
+                                        />
 
-                                        <div className="absolute inset-x-0 -top-4 bottom-1 flex items-center justify-center pointer-events-none z-10">
+                                        <div className="absolute inset-0 p-2.5 flex items-center justify-center pointer-events-none z-10">
                                             <img
                                                 src={speciesThumbUrl(species.name)}
                                                 alt={species.name}
                                                 loading="lazy"
                                                 decoding="async"
-                                                className="h-34 w-auto max-w-[88%] object-contain cutout-animal-art group-hover:scale-108 transition-transform duration-300"
+                                                style={{
+                                                    maxHeight: `${tilePct}%`,
+                                                    maxWidth: `${Math.min(88, tilePct + 4)}%`,
+                                                }}
+                                                className="h-full w-auto object-contain cutout-animal-art group-hover:scale-105 transition-transform duration-300"
                                                 onError={(e) => {
                                                     const img = e.target as HTMLImageElement;
                                                     if (!img.src.includes('/icons/web/')) {
@@ -706,13 +709,17 @@ function AnidexContent() {
                                     </div>
                                 </div>
 
-                                <div className="relative mx-2.5 h-32 rounded-xl border border-dashed border-[#162A20]/40 bg-[#EAE3D2]/60 flex items-center justify-center p-2 overflow-hidden">
+                                <div className="relative mx-2.5 h-32 rounded-xl border border-dashed border-[#162A20]/40 bg-[#EAE3D2]/60 flex items-center justify-center p-2.5 overflow-hidden">
                                     <img
                                         src={speciesSilhouetteUrl(species.name)}
                                         alt={species.name}
                                         loading="lazy"
                                         decoding="async"
-                                        className="h-26 w-auto max-w-[82%] object-contain group-hover:scale-105 transition-transform"
+                                        style={{
+                                            maxHeight: `${tilePct}%`,
+                                            maxWidth: `${Math.min(88, tilePct + 4)}%`,
+                                        }}
+                                        className="h-full w-auto object-contain group-hover:scale-105 transition-transform"
                                         onError={(e) => {
                                             const img = e.target as HTMLImageElement;
                                             if (!img.src.includes('/icons/web/')) {

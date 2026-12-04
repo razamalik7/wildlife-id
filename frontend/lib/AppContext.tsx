@@ -40,8 +40,15 @@ export interface SpeciesInfo {
     peak_season?: string;
     activity_window?: string;
     zone?: string;
+    diet?: string;
+    weight_label?: string;
+    social?: string;
+    scale_axis?: 'height' | 'length';
     scale_ft?: number;
     scale_label?: string;
+    scale_ref?: string;
+    sil_bbox?: [number, number, number];
+    tile_scale?: number;
     fun_facts?: string[];
     hotspots?: string[];
     taxonomy?: {
