@@ -61,7 +61,7 @@ const STATUSES = ['All', 'Native', 'Introduced', 'Domestic'];
 
 function MapPageContent() {
     const searchParams = useSearchParams();
-    const { user, allSpecies, isUnlocked } = useApp();
+    const { user, isDemoUser, anidex, allSpecies, isUnlocked } = useApp();
 
     const [observations, setObservations] = useState<any[]>([]);
     const [parks, setParks] = useState<ParkRecord[]>([]);
@@ -229,7 +229,28 @@ function MapPageContent() {
                 console.error('Error loading local observations:', e);
             }
 
-            if (user) {
+            if (isDemoUser) {
+                const demoObs = anidex
+                    .filter((e) => typeof e.lat === 'number' && typeof e.lng === 'number')
+                    .map((e) => {
+                        const iso =
+                            e.timestamp instanceof Date
+                                ? e.timestamp.toISOString()
+                                : new Date(e.timestamp).toISOString();
+                        return {
+                            id: e.id,
+                            common_name: e.name,
+                            species: e.name,
+                            lat: e.lat,
+                            lng: e.lng,
+                            image_url: e.imageUrl,
+                            confidence: e.confidence,
+                            created_at: iso,
+                            observed_at: iso,
+                        };
+                    });
+                allObs = [...allObs, ...demoObs];
+            } else if (user) {
                 try {
                     const { data, error } = await supabase
                         .from('observations')
@@ -275,7 +296,7 @@ function MapPageContent() {
         if (allSpecies.length > 0 || !loading) {
             fetchObservations();
         }
-    }, [user, allSpecies]);
+    }, [user, isDemoUser, anidex, allSpecies]);
 
     const filteredObservations = useMemo(() => {
         return observations.filter((obs) => {

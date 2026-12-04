@@ -1,33 +1,18 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
-import { supabase } from '@/lib/supabase';
-import { User } from '@supabase/supabase-js';
+import { useState, useRef } from 'react';
+import { useApp } from '@/lib/AppContext';
 import AuthModal from './AuthModal';
 
 export default function UserHeader() {
-    const [user, setUser] = useState<User | null>(null);
+    const { user, isDemoUser, signOut } = useApp();
     const [showAuthModal, setShowAuthModal] = useState(false);
     const [showDropdown, setShowDropdown] = useState(false);
     const buttonRef = useRef<HTMLButtonElement>(null);
     const [dropdownPosition, setDropdownPosition] = useState({ top: 0, right: 0 });
 
-    useEffect(() => {
-        supabase.auth.getSession().then(({ data: { session } }) => {
-            setUser(session?.user ?? null);
-        });
-
-        const {
-            data: { subscription },
-        } = supabase.auth.onAuthStateChange((_event, session) => {
-            setUser(session?.user ?? null);
-        });
-
-        return () => subscription.unsubscribe();
-    }, []);
-
     const handleSignOut = async () => {
-        await supabase.auth.signOut();
+        await signOut();
         setShowDropdown(false);
     };
 
@@ -71,8 +56,13 @@ export default function UserHeader() {
                     {user.email?.[0].toUpperCase() || '?'}
                 </div>
                 <span className="text-[#162A20] text-xs font-bold max-w-[110px] truncate hidden sm:inline">
-                    {user.email?.split('@')[0]}
+                    {isDemoUser ? 'Demo Ranger' : user.email?.split('@')[0]}
                 </span>
+                {isDemoUser && (
+                    <span className="px-1.5 py-0.5 bg-[#E8B84B] border border-[#162A20] rounded-full text-[9px] font-mono-tech font-extrabold uppercase tracking-wider text-[#162A20]">
+                        DEMO
+                    </span>
+                )}
                 <span className="text-[#162A20] text-[10px]">▼</span>
             </button>
 
@@ -93,7 +83,7 @@ export default function UserHeader() {
                     >
                         <div className="px-4 py-3 border-b-2 border-[#162A20] bg-[#F7F3E8]">
                             <p className="text-[10px] font-mono-tech uppercase tracking-wider text-[#5A655E] font-bold">
-                                Ranger Pass
+                                {isDemoUser ? 'Demo Ranger Pass' : 'Ranger Pass'}
                             </p>
                             <p className="text-xs font-bold text-[#162A20] truncate">{user.email}</p>
                         </div>

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
+import { useApp } from '@/lib/AppContext';
 
 interface AuthModalProps {
     isOpen: boolean;
@@ -10,6 +11,7 @@ interface AuthModalProps {
 }
 
 export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
+    const { canUseDemoPreview, signInAsDemoRanger } = useApp();
     const [isLogin, setIsLogin] = useState(true);
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -173,6 +175,20 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
                     </svg>
                     Continue with Google
                 </button>
+
+                {canUseDemoPreview && (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            signInAsDemoRanger();
+                            onSuccess();
+                            onClose();
+                        }}
+                        className="w-full mt-2.5 py-2.5 bg-[#E8B84B] hover:bg-[#F4DE9B] text-[#162A20] font-extrabold text-xs uppercase tracking-wider rounded-full tactile-btn flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                        Preview as Demo Ranger (Local Only)
+                    </button>
+                )}
 
                 <p className="text-center text-xs text-[#5A655E] mt-5">
                     {isLogin ? "Don't have a Field Pass yet? " : 'Already have a Field Pass? '}

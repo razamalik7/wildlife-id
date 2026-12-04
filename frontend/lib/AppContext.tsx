@@ -4,6 +4,12 @@ import { createContext, useContext, useState, useEffect, ReactNode } from 'react
 import axios from 'axios';
 import { supabase } from '@/lib/supabase';
 import { User } from '@supabase/supabase-js';
+import {
+    DEMO_RANGER_USER,
+    DEMO_STORAGE_KEY,
+    buildDemoObservations,
+    isLocalPreviewHost,
+} from '@/lib/demoRanger';
 
 // --- TYPES ---
 export interface AnimalEntry {
@@ -49,6 +55,10 @@ export interface SpeciesInfo {
 
 interface AppContextType {
     user: User | null;
+    isDemoUser: boolean;
+    canUseDemoPreview: boolean;
+    signInAsDemoRanger: () => void;
+    signOut: () => Promise<void>;
     allSpecies: SpeciesInfo[];
     anidex: AnimalEntry[];
     setAnidex: (entries: AnimalEntry[] | ((prev: AnimalEntry[]) => AnimalEntry[])) => void;
@@ -62,6 +72,8 @@ const AppContext = createContext<AppContextType | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<User | null>(null);
+    const [isDemoUser, setIsDemoUser] = useState(false);
+    const [canUseDemoPreview, setCanUseDemoPreview] = useState(false);
     const [allSpecies, setAllSpecies] = useState<SpeciesInfo[]>([]);
     const [anidex, setAnidex] = useState<AnimalEntry[]>([]);
     const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
@@ -80,24 +92,73 @@ export function AppProvider({ children }: { children: ReactNode }) {
         fetchSpecies();
     }, []);
 
-    // Track auth state
+    // Track auth state (+ localhost-only Demo Ranger preview mode)
     useEffect(() => {
-        supabase.auth.getSession().then(({ data: { session } }) => {
-            setUser(session?.user ?? null);
-            if (session?.user) {
-                loadUserObservations(session.user.id);
+        const localPreview = isLocalPreviewHost();
+        setCanUseDemoPreview(localPreview);
+
+        const activateDemoIfRequested = () => {
+            if (!localPreview) return false;
+            const params = new URLSearchParams(window.location.search);
+            const wantsDemo =
+                params.get('demo') === '1' ||
+                localStorage.getItem(DEMO_STORAGE_KEY) === '1';
+            if (wantsDemo) {
+                localStorage.setItem(DEMO_STORAGE_KEY, '1');
+                setIsDemoUser(true);
+                setUser(DEMO_RANGER_USER);
+                setAnidex(buildDemoObservations());
+                return true;
             }
-        });
-        const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-            setUser(session?.user ?? null);
+            return false;
+        };
+
+        supabase.auth.getSession().then(({ data: { session } }) => {
             if (session?.user) {
+                if (localPreview) localStorage.removeItem(DEMO_STORAGE_KEY);
+                setIsDemoUser(false);
+                setUser(session.user);
                 loadUserObservations(session.user.id);
             } else {
+                activateDemoIfRequested();
+            }
+        });
+
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+            if (session?.user) {
+                if (isLocalPreviewHost()) localStorage.removeItem(DEMO_STORAGE_KEY);
+                setIsDemoUser(false);
+                setUser(session.user);
+                loadUserObservations(session.user.id);
+            } else if (
+                !isLocalPreviewHost() ||
+                localStorage.getItem(DEMO_STORAGE_KEY) !== '1'
+            ) {
+                setIsDemoUser(false);
+                setUser(null);
                 setAnidex([]);
             }
         });
         return () => subscription.unsubscribe();
     }, []);
+
+    const signInAsDemoRanger = () => {
+        if (!isLocalPreviewHost()) return;
+        localStorage.setItem(DEMO_STORAGE_KEY, '1');
+        setIsDemoUser(true);
+        setUser(DEMO_RANGER_USER);
+        setAnidex(buildDemoObservations());
+    };
+
+    const signOut = async () => {
+        if (typeof window !== 'undefined') {
+            localStorage.removeItem(DEMO_STORAGE_KEY);
+        }
+        setIsDemoUser(false);
+        await supabase.auth.signOut();
+        setUser(null);
+        setAnidex([]);
+    };
 
     // Load user observations from Supabase
     const loadUserObservations = async (userId: string) => {
@@ -154,6 +215,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return (
         <AppContext.Provider value={{
             user,
+            isDemoUser,
+            canUseDemoPreview,
+            signInAsDemoRanger,
+            signOut,
             allSpecies,
             anidex,
             setAnidex,
