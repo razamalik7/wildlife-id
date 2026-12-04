@@ -804,8 +804,8 @@ function AnidexContent() {
                                                     INVASIVE
                                                 </span>
                                             )}
-                                            <span className="px-1.5 py-0.5 rounded-full bg-[#F4DE9B] border border-[#162A20] text-[#162A20]">
-                                                📷 {photoCount}
+                                            <span className="px-1.5 py-0.5 rounded bg-[#C84B31] border border-[#162A20]/50 text-[9px] uppercase tracking-wider text-[#FBF8F1]">
+                                                {photoCount} INKED
                                             </span>
                                         </div>
                                     </div>
