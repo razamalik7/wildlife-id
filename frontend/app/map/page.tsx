@@ -459,7 +459,7 @@ function MapPageContent() {
         let cancelled = false;
         async function loadGuestbook() {
             try {
-                const { data: rows } = await supabase
+                const { data: rawRows } = await supabase
                     .from('observations')
                     .select('id, user_id, species, image_url, observed_at, created_at, latitude, longitude, note')
                     .gte('latitude', selectedPlace!.lat - 0.5)
@@ -467,8 +467,17 @@ function MapPageContent() {
                     .gte('longitude', selectedPlace!.lng - 0.6)
                     .lte('longitude', selectedPlace!.lng + 0.6)
                     .order('created_at', { ascending: false })
-                    .limit(18);
-                if (!rows || cancelled) return;
+                    .limit(32);
+                if (!rawRows || cancelled) return;
+
+                const rows = rawRows
+                    .filter(
+                        (r: any) =>
+                            typeof r.image_url === 'string' &&
+                            r.image_url.length > 0 &&
+                            !r.image_url.startsWith('blob:')
+                    )
+                    .slice(0, 18);
 
                 const uids = Array.from(new Set(rows.map((r: any) => r.user_id).filter(Boolean)));
                 const { data: profs } =
@@ -821,6 +830,11 @@ function MapPageContent() {
                                                 <img
                                                     src={g.image_url || speciesThumbUrl(g.species)}
                                                     alt={g.species}
+                                                    onError={(e) => {
+                                                        const img = e.currentTarget;
+                                                        const fallback = speciesThumbUrl(g.species);
+                                                        if (img.src !== fallback) img.src = fallback;
+                                                    }}
                                                     className="w-11 h-11 rounded-lg object-cover border border-[#162A20] bg-[#EAE3D2] shrink-0"
                                                 />
                                                 <div className="min-w-0 flex-1">

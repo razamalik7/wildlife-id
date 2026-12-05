@@ -345,11 +345,14 @@ export default function IdentifyPage() {
         console.log('Could not fetch taxon ID');
       }
 
+      const persistedImageUrl =
+        (await fileToCompressedDataUrl(image, 1000).catch(() => '')) || '';
+
       const newEntry = {
         id: Date.now().toString(),
         name: finalPrediction,
         timestamp: new Date(),
-        imageUrl: preview || '',
+        imageUrl: persistedImageUrl || preview || '',
         verified: true,
         taxonId: bestTaxonId,
         lat: observationLocation.lat,
@@ -373,7 +376,7 @@ export default function IdentifyPage() {
         try {
           const basePayload = {
             user_id: user.id,
-            image_url: preview || '',
+            image_url: persistedImageUrl,
             species: finalPrediction,
             confidence: topScore / 100,
             family:
@@ -404,7 +407,7 @@ export default function IdentifyPage() {
         const localObs = {
           id: Date.now(),
           user_id: 'anon',
-          image_url: preview || '',
+          image_url: persistedImageUrl || preview || '',
           common_name: finalPrediction,
           scientific_name: speciesInfo?.scientific_name || candidates[0].name,
           category: speciesInfo?.category || 'Native',

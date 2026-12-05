@@ -98,21 +98,30 @@ export default function SpeciesSocialTab({
                     }
                 }
 
-                // Fetch observations matching this species
-                const { data: obsRows, error: obsErr } = await supabase
+                // Fetch observations matching this species (skip expired blob: dev rows)
+                const { data: rawObsRows, error: obsErr } = await supabase
                     .from('observations')
                     .select('id, user_id, image_url, species, confidence, latitude, longitude, observed_at, created_at, note, visibility')
                     .eq('species', speciesName)
                     .order('created_at', { ascending: false })
-                    .limit(18);
+                    .limit(32);
 
-                if (obsErr || !obsRows) {
+                if (obsErr || !rawObsRows) {
                     if (!cancelled) {
                         setSightings([]);
                         setLoading(false);
                     }
                     return;
                 }
+
+                const obsRows = rawObsRows
+                    .filter(
+                        (r: any) =>
+                            typeof r.image_url === 'string' &&
+                            r.image_url.length > 0 &&
+                            !r.image_url.startsWith('blob:')
+                    )
+                    .slice(0, 18);
 
                 const obsIds = obsRows.map((r: any) => r.id);
                 const userIds = Array.from(
@@ -500,6 +509,11 @@ export default function SpeciesSocialTab({
                                     <img
                                         src={item.imageUrl || speciesIconUrl(speciesName)}
                                         alt={`${item.displayName}'s ${speciesName}`}
+                                        onError={(e) => {
+                                            const img = e.currentTarget;
+                                            const fallback = speciesIconUrl(speciesName);
+                                            if (img.src !== fallback) img.src = fallback;
+                                        }}
                                         className="w-full h-full object-cover"
                                     />
                                     <span className="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded bg-[#162A20]/80 text-[#F4DE9B] font-mono-tech text-[9px] font-bold">

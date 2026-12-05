@@ -251,14 +251,24 @@ export default function TrailheadHomePage() {
                     }
                 }
 
-                const { data: obsRows } = await supabase
+                const { data: rawObsRows } = await supabase
                     .from('observations')
                     .select(
                         'id, user_id, species, image_url, latitude, longitude, observed_at, created_at'
                     )
                     .order('created_at', { ascending: false })
-                    .limit(8);
-                if (!obsRows || cancelled) return;
+                    .limit(24);
+                if (!rawObsRows || cancelled) return;
+
+                // Exclude legacy dev-test rows saved with ephemeral blob: URLs
+                const obsRows = rawObsRows
+                    .filter(
+                        (r: any) =>
+                            typeof r.image_url === 'string' &&
+                            r.image_url.length > 0 &&
+                            !r.image_url.startsWith('blob:')
+                    )
+                    .slice(0, 8);
 
                 const obsIds = obsRows.map((r: any) => r.id);
                 const uids = Array.from(
@@ -1225,6 +1235,15 @@ export default function TrailheadHomePage() {
                                                         speciesIconUrl(item.species)
                                                     }
                                                     alt={item.species}
+                                                    onError={(e) => {
+                                                        const img = e.currentTarget;
+                                                        const fallback = speciesIconUrl(
+                                                            item.species
+                                                        );
+                                                        if (img.src !== fallback) {
+                                                            img.src = fallback;
+                                                        }
+                                                    }}
                                                     className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                                                 />
                                             </div>
