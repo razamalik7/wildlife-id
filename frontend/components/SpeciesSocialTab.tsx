@@ -44,63 +44,7 @@ export interface SocialSightingItem {
     isDemo?: boolean;
 }
 
-const DEMO_RANGER_PROFILES = [
-    {
-        userId: 'demo-friend-maya',
-        username: 'trail_maya',
-        displayName: 'Maya R.',
-        avatarPika: 'pika-face-excited.png',
-        isFriend: true,
-        lat: 35.6118,
-        lng: -83.4895,
-        daysAgo: 4,
-        note: 'Spotted right at dawn along the creek mist!',
-    },
-    {
-        userId: 'demo-friend-leo',
-        username: 'alpine_leo',
-        displayName: 'Leo K.',
-        avatarPika: 'pika-face-curious.png',
-        isFriend: true,
-        lat: 44.428,
-        lng: -110.5885,
-        daysAgo: 11,
-        note: 'Stayed well back on the ridge boardwalk.',
-    },
-    {
-        userId: 'demo-ranger-sam',
-        username: 'pika_sam',
-        displayName: 'Sam W.',
-        avatarPika: 'pika-face-friendly.png',
-        isFriend: false,
-        lat: 48.7596,
-        lng: -113.787,
-        daysAgo: 19,
-        note: 'Clean light after the afternoon shower.',
-    },
-];
-
-const DEMO_SOCIAL_KEY = 'rustle_demo_social_v1';
 export const DEMO_CHALLENGES_KEY = 'rustle_demo_id_challenges';
-
-interface DemoSocialStore {
-    confirms: Record<string, boolean>;
-    reactions: Record<string, Record<StampReactionType, boolean>>;
-}
-
-function readDemoSocial(): DemoSocialStore {
-    try {
-        const raw = localStorage.getItem(DEMO_SOCIAL_KEY);
-        if (raw) return JSON.parse(raw);
-    } catch {}
-    return { confirms: {}, reactions: {} };
-}
-
-function writeDemoSocial(store: DemoSocialStore) {
-    try {
-        localStorage.setItem(DEMO_SOCIAL_KEY, JSON.stringify(store));
-    } catch {}
-}
 
 interface SpeciesSocialTabProps {
     speciesInfo: SpeciesInfo;
@@ -137,49 +81,6 @@ export default function SpeciesSocialTab({
 
         async function loadCommunitySightings() {
             setLoading(true);
-
-            if (isDemoUser) {
-                const store = readDemoSocial();
-                const now = Date.now();
-                const demoItems: SocialSightingItem[] = DEMO_RANGER_PROFILES.map((p, idx) => {
-                    const obsId = `demo-social-${speciesName.toLowerCase().replace(/[^a-z0-9]+/g, '_')}-${idx + 1}`;
-                    const baseConfirm = 2 + idx;
-                    const myConfirm = Boolean(store.confirms[obsId]);
-                    const myReacts = store.reactions[obsId] || {
-                        great_shot: false,
-                        rare_find: false,
-                        bucket_list: false,
-                    };
-                    return {
-                        id: obsId,
-                        userId: p.userId,
-                        username: p.username,
-                        displayName: p.displayName,
-                        avatarPika: p.avatarPika,
-                        species: speciesName,
-                        imageUrl: speciesIconUrl(speciesName),
-                        observedAt: new Date(now - p.daysAgo * 86400_000).toISOString(),
-                        lat: p.lat,
-                        lng: p.lng,
-                        confidence: 0.94 - idx * 0.02,
-                        note: p.note,
-                        isFriend: p.isFriend,
-                        confirmCount: baseConfirm + (myConfirm ? 1 : 0),
-                        confirmedByMe: myConfirm,
-                        reactions: {
-                            great_shot: { count: (idx === 0 ? 2 : 1) + (myReacts.great_shot ? 1 : 0), byMe: Boolean(myReacts.great_shot) },
-                            rare_find: { count: (idx === 1 ? 2 : 0) + (myReacts.rare_find ? 1 : 0), byMe: Boolean(myReacts.rare_find) },
-                            bucket_list: { count: (idx === 2 ? 1 : 0) + (myReacts.bucket_list ? 1 : 0), byMe: Boolean(myReacts.bucket_list) },
-                        },
-                        isDemo: true,
-                    };
-                });
-                if (!cancelled) {
-                    setSightings(demoItems);
-                    setLoading(false);
-                }
-                return;
-            }
 
             try {
                 // Fetch friends list for current signed-in user (best-effort)
@@ -316,10 +217,10 @@ export default function SpeciesSocialTab({
         return () => {
             cancelled = true;
         };
-    }, [speciesName, user?.id, isDemoUser]);
+    }, [speciesName, user?.id]);
 
     const handleToggleConfirm = async (item: SocialSightingItem) => {
-        if (!user) {
+        if (!user || isDemoUser) {
             setChallengeBanner('Sign in with your Field Pass to confirm or stamp sightings.');
             return;
         }
@@ -337,13 +238,6 @@ export default function SpeciesSocialTab({
                     : s
             )
         );
-
-        if (item.isDemo || isDemoUser) {
-            const store = readDemoSocial();
-            store.confirms[item.id] = nextConfirmed;
-            writeDemoSocial(store);
-            return;
-        }
 
         if (nextConfirmed) {
             await supabase.from('observation_confirms').insert({
@@ -363,7 +257,7 @@ export default function SpeciesSocialTab({
         item: SocialSightingItem,
         stamp: StampReactionType
     ) => {
-        if (!user) {
+        if (!user || isDemoUser) {
             setChallengeBanner('Sign in with your Field Pass to leave reaction stamps.');
             return;
         }
@@ -388,20 +282,6 @@ export default function SpeciesSocialTab({
                     : s
             )
         );
-
-        if (item.isDemo || isDemoUser) {
-            const store = readDemoSocial();
-            if (!store.reactions[item.id]) {
-                store.reactions[item.id] = {
-                    great_shot: false,
-                    rare_find: false,
-                    bucket_list: false,
-                };
-            }
-            store.reactions[item.id][stamp] = nextByMe;
-            writeDemoSocial(store);
-            return;
-        }
 
         if (nextByMe) {
             await supabase.from('observation_reactions').insert({

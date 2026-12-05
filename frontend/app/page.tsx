@@ -41,9 +41,6 @@ const SAMPLE_SPOT = {
     label: 'Great Smoky Mountains NP, TN',
 };
 
-const DEMO_SOCIAL_KEY = 'rustle_demo_social_v1';
-const DEMO_FRIEND_USERNAMES = new Set(['trail_maya', 'alpine_leo']);
-
 type TrailheadReaction = 'great_shot' | 'rare_find';
 
 interface CampfireCardItem {
@@ -62,26 +59,6 @@ interface CampfireCardItem {
     greatShotByMe: boolean;
     rareFindCount: number;
     rareFindByMe: boolean;
-    isDemo?: boolean;
-}
-
-interface DemoSocialStore {
-    confirms: Record<string, boolean>;
-    reactions: Record<string, Record<string, boolean>>;
-}
-
-function readDemoSocial(): DemoSocialStore {
-    try {
-        const raw = localStorage.getItem(DEMO_SOCIAL_KEY);
-        if (raw) return JSON.parse(raw);
-    } catch {}
-    return { confirms: {}, reactions: {} };
-}
-
-function writeDemoSocial(store: DemoSocialStore) {
-    try {
-        localStorage.setItem(DEMO_SOCIAL_KEY, JSON.stringify(store));
-    } catch {}
 }
 
 function hashDateSeed(dateKey: string): number {
@@ -189,7 +166,6 @@ function getSeasonalDispatch(season: string) {
 export default function TrailheadHomePage() {
     const {
         user,
-        isDemoUser,
         allSpecies,
         anidex,
         isUnlocked,
@@ -256,90 +232,6 @@ export default function TrailheadHomePage() {
     // Load interactive Campfire Social Pulse (Friends vs All Rangers)
     useEffect(() => {
         let cancelled = false;
-
-        if (isDemoUser) {
-            const store = readDemoSocial();
-            const seeds = [
-                {
-                    id: 'pulse-1',
-                    userId: 'demo-friend-maya',
-                    species: 'American Black Bear',
-                    username: 'trail_maya',
-                    avatarPika: 'pika-face-excited.png',
-                    stamp: 'Great Smoky Mountains NP, TN',
-                    daysAgo: 2,
-                    baseConfirm: 4,
-                    baseGreatShot: 3,
-                    baseRare: 1,
-                },
-                {
-                    id: 'pulse-2',
-                    userId: 'demo-friend-leo',
-                    species: 'Wolverine',
-                    username: 'alpine_leo',
-                    avatarPika: 'pika-face-curious.png',
-                    stamp: 'Glacier NP, MT',
-                    daysAgo: 5,
-                    baseConfirm: 6,
-                    baseGreatShot: 2,
-                    baseRare: 4,
-                },
-                {
-                    id: 'pulse-3',
-                    userId: 'demo-ranger-sam',
-                    species: 'American Flamingo',
-                    username: 'pika_sam',
-                    avatarPika: 'pika-face-friendly.png',
-                    stamp: 'Everglades NP, FL',
-                    daysAgo: 8,
-                    baseConfirm: 5,
-                    baseGreatShot: 4,
-                    baseRare: 3,
-                },
-                {
-                    id: 'pulse-4',
-                    userId: 'demo-friend-maya',
-                    species: 'Moose',
-                    username: 'trail_maya',
-                    avatarPika: 'pika-face-excited.png',
-                    stamp: 'Grand Teton NP, WY',
-                    daysAgo: 12,
-                    baseConfirm: 3,
-                    baseGreatShot: 2,
-                    baseRare: 1,
-                },
-            ];
-
-            setCampfireFeed(
-                seeds.map((s) => {
-                    const myConfirm = Boolean(store.confirms[s.id]);
-                    const myReacts = store.reactions[s.id] || {};
-                    const gs = Boolean(myReacts.great_shot);
-                    const rf = Boolean(myReacts.rare_find);
-                    return {
-                        id: s.id,
-                        userId: s.userId,
-                        species: s.species,
-                        username: s.username,
-                        avatarPika: s.avatarPika,
-                        imageUrl: speciesIconUrl(s.species),
-                        stamp: s.stamp,
-                        observedAt: new Date(
-                            Date.now() - s.daysAgo * 86400_000
-                        ).toISOString(),
-                        isFriend: DEMO_FRIEND_USERNAMES.has(s.username),
-                        confirmCount: s.baseConfirm + (myConfirm ? 1 : 0),
-                        confirmedByMe: myConfirm,
-                        greatShotCount: s.baseGreatShot + (gs ? 1 : 0),
-                        greatShotByMe: gs,
-                        rareFindCount: s.baseRare + (rf ? 1 : 0),
-                        rareFindByMe: rf,
-                        isDemo: true,
-                    };
-                })
-            );
-            return;
-        }
 
         async function loadCampfire() {
             try {
@@ -456,7 +348,6 @@ export default function TrailheadHomePage() {
                                 greatShotByMe: myGs.has(o.id),
                                 rareFindCount: rfCounts.get(o.id) || 0,
                                 rareFindByMe: myRf.has(o.id),
-                                isDemo: false,
                             };
                         })
                     );
@@ -468,9 +359,10 @@ export default function TrailheadHomePage() {
         return () => {
             cancelled = true;
         };
-    }, [isDemoUser, user, parks]);
+    }, [user, parks]);
 
     const handleToggleConfirm = async (item: CampfireCardItem) => {
+        if (!user) return;
         const nextVal = !item.confirmedByMe;
         setCampfireFeed((prev) =>
             prev.map((row) =>
@@ -487,13 +379,6 @@ export default function TrailheadHomePage() {
             )
         );
 
-        if (item.isDemo) {
-            const store = readDemoSocial();
-            store.confirms[item.id] = nextVal;
-            writeDemoSocial(store);
-            return;
-        }
-        if (!user) return;
         try {
             if (nextVal) {
                 await supabase.from('observation_confirms').insert({
@@ -514,6 +399,7 @@ export default function TrailheadHomePage() {
         item: CampfireCardItem,
         stamp: TrailheadReaction
     ) => {
+        if (!user) return;
         const currentVal =
             stamp === 'great_shot' ? item.greatShotByMe : item.rareFindByMe;
         const nextVal = !currentVal;
@@ -542,15 +428,6 @@ export default function TrailheadHomePage() {
             })
         );
 
-        if (item.isDemo) {
-            const store = readDemoSocial();
-            const existing = store.reactions[item.id] || {};
-            existing[stamp] = nextVal;
-            store.reactions[item.id] = existing;
-            writeDemoSocial(store);
-            return;
-        }
-        if (!user) return;
         try {
             if (nextVal) {
                 await supabase.from('observation_reactions').insert({
@@ -1418,7 +1295,7 @@ export default function TrailheadHomePage() {
                             <p className="text-xs text-[#5A655E]">
                                 {campfireFilter === 'friends'
                                     ? 'Add trail friends on your Ranger Pass (/you) to filter sightings here.'
-                                    : 'Spot an animal on /spot or preview locally with ?demo=1 to see community cards here.'}
+                                    : 'Spot an animal on /spot to share the first public Polaroid around the campfire.'}
                             </p>
                         </div>
                     )}
