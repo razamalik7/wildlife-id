@@ -739,7 +739,7 @@ export default function TrailheadHomePage() {
     };
 
     return (
-        <main className="min-h-screen bg-[#EAE3D2] text-[#162A20] pb-24 md:pb-8 flex flex-col">
+        <main className="min-h-screen bg-[#EAE3D2] text-[#162A20] pb-28 md:pb-8 flex flex-col">
             <WelcomeOverlay />
             <AppHeader />
 

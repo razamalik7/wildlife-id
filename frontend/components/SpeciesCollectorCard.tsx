@@ -221,7 +221,12 @@ export default function SpeciesCollectorCard({
                                 isFlipped ? 'rotate-180' : ''
                             }`}
                         />
-                        <span>
+                        <span className="sm:hidden">
+                            {isFlipped
+                                ? 'Flip to Front'
+                                : `Flip to Wall (${allSpeciesEntries.length})`}
+                        </span>
+                        <span className="hidden sm:inline">
                             {isFlipped
                                 ? 'Flip to Front: Species Field Guide'
                                 : `Flip to Polaroid Wall (${allSpeciesEntries.length})`}

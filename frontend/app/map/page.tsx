@@ -575,14 +575,14 @@ function MapPageContent() {
         : '/anidex';
 
     return (
-        <div className="w-full h-screen bg-[#EAE3D2] flex flex-col overflow-hidden">
+        <div className="w-full h-[100dvh] bg-[#EAE3D2] flex flex-col overflow-hidden">
             <AppHeader />
 
-            <div className="relative flex-1 w-full overflow-hidden">
+            <div className="relative flex-1 w-full overflow-hidden mb-[68px] md:mb-0">
                 {/* ============================================================
                     TOP CONTROL BAR: PARK/STATE/COUNTY/CITY SEARCH + OVERLAYS
                    ============================================================ */}
-                <div className="absolute top-3.5 left-14 right-3.5 z-[1000] flex flex-wrap items-start justify-between gap-2.5 pointer-events-none">
+                <div className="absolute top-2.5 sm:top-3.5 left-12 right-2.5 sm:left-14 sm:right-3.5 z-[1000] flex flex-wrap items-start justify-between gap-2 pointer-events-none">
                     {/* Left: Unified Location Search Box */}
                     <div className="relative w-full sm:w-96 pointer-events-auto">
                         <div className="flex items-center bg-[#FBF8F1] border-2 border-[#162A20] rounded-full tactile-shadow px-3.5 py-2">
@@ -591,7 +591,7 @@ function MapPageContent() {
                                 type="text"
                                 value={placeQuery}
                                 onChange={(e) => setPlaceQuery(e.target.value)}
-                                placeholder="Search 8,700+ Parks, Refuges, States, Counties, Cities..."
+                                placeholder="Search parks, states, cities..."
                                 className="w-full bg-transparent text-xs font-extrabold text-[#162A20] placeholder:text-[#5A655E] focus:outline-none"
                             />
                             {searchingGeo && (
@@ -650,20 +650,21 @@ function MapPageContent() {
                     <div className="flex flex-wrap items-center gap-2 pointer-events-auto ml-auto">
                         <button
                             onClick={() => setShowEcosystems(!showEcosystems)}
-                            className={`tactile-btn px-3.5 py-2 rounded-full text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer ${
+                            className={`tactile-btn px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer ${
                                 showEcosystems
                                     ? 'bg-[#234733] text-[#F4DE9B]'
                                     : 'bg-[#FBF8F1] text-[#162A20] hover:bg-[#F4DE9B]'
                             }`}
                         >
                             <Layers size={14} />
-                            <span>Ecosystems: {showEcosystems ? 'ON' : 'OFF'}</span>
+                            <span className="sm:hidden">{showEcosystems ? 'Biomes: ON' : 'Biomes'}</span>
+                            <span className="hidden sm:inline">Ecosystems: {showEcosystems ? 'ON' : 'OFF'}</span>
                         </button>
 
                         <div className="relative">
                             <button
                                 onClick={() => setIsFilterOpen(!isFilterOpen)}
-                                className="tactile-btn bg-[#FBF8F1] hover:bg-[#F4DE9B] px-3.5 py-2 rounded-full text-[#162A20] text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
+                                className="tactile-btn bg-[#FBF8F1] hover:bg-[#F4DE9B] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-[#162A20] text-[11px] sm:text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
                             >
                                 <Filter size={14} />
                                 <span>Filters</span>
@@ -742,7 +743,7 @@ function MapPageContent() {
                     SELECTED REGION / PARK SPOTLIGHT DRAWER (M2)
                    ============================================================ */}
                 {selectedPlace && (
-                    <div className="absolute bottom-20 md:bottom-6 right-4 left-4 sm:left-auto sm:w-96 z-[1000] bg-[#FBF8F1] rounded-2xl border-2 border-[#162A20] tactile-shadow-lg overflow-hidden">
+                    <div className="absolute bottom-2.5 md:bottom-6 left-2.5 right-2.5 sm:left-auto sm:right-4 sm:w-96 z-[1000] bg-[#FBF8F1] rounded-2xl border-2 border-[#162A20] tactile-shadow-lg overflow-hidden">
                         <div className="bg-[#162A20] text-[#F4DE9B] px-4 py-3 flex items-center justify-between border-b-2 border-[#162A20]">
                             <div>
                                 <span className="font-mono-tech text-[9px] font-extrabold uppercase tracking-widest text-[#C84B31] block">
@@ -754,13 +755,13 @@ function MapPageContent() {
                             </div>
                             <button
                                 onClick={() => setSelectedPlace(null)}
-                                className="w-7 h-7 rounded-full bg-[#FBF8F1] text-[#162A20] font-bold flex items-center justify-center cursor-pointer"
+                                className="w-8 h-8 rounded-full bg-[#FBF8F1] text-[#162A20] font-bold flex items-center justify-center cursor-pointer shrink-0"
                             >
                                 ✕
                             </button>
                         </div>
 
-                        <div className="p-4 space-y-3.5 max-h-[52vh] overflow-y-auto">
+                        <div className="p-3.5 sm:p-4 space-y-3 sm:space-y-3.5 max-h-[44dvh] md:max-h-[52vh] overflow-y-auto overscroll-contain">
                             <div className="grid grid-cols-2 gap-2.5">
                                 <div className="bg-[#F7F3E8] p-2.5 rounded-xl border border-[#162A20]">
                                     <span className="font-mono-tech text-[9px] font-bold uppercase text-[#5A655E] block">
@@ -1000,10 +1001,20 @@ function MapPageContent() {
                     ECOSYSTEM OVERLAY LEGEND (WHEN TOGGLED ON)
                    ============================================================ */}
                 {showEcosystems && !selectedPlace && (
-                    <div className="absolute bottom-20 md:bottom-6 right-4 z-[1000] bg-[#FBF8F1]/95 backdrop-blur-xs p-3.5 rounded-2xl border-2 border-[#162A20] tactile-shadow max-w-sm">
-                        <p className="font-mono-tech text-[10px] font-extrabold uppercase tracking-widest text-[#162A20] mb-2">
-                            North American Biomes (Click to Filter Deck)
-                        </p>
+                    <div className="absolute bottom-3 md:bottom-6 left-3 right-3 sm:left-auto sm:right-4 z-[1000] bg-[#FBF8F1]/95 backdrop-blur-xs p-3.5 rounded-2xl border-2 border-[#162A20] tactile-shadow sm:max-w-sm">
+                        <div className="flex items-center justify-between gap-2 mb-2">
+                            <p className="font-mono-tech text-[10px] font-extrabold uppercase tracking-widest text-[#162A20]">
+                                North American Biomes (Click to Filter Deck)
+                            </p>
+                            <button
+                                type="button"
+                                onClick={() => setShowEcosystems(false)}
+                                className="sm:hidden w-6 h-6 rounded-full bg-[#EAE3D2] text-[#162A20] text-xs font-bold flex items-center justify-center cursor-pointer shrink-0"
+                                aria-label="Close biomes legend"
+                            >
+                                ✕
+                            </button>
+                        </div>
                         <div className="grid grid-cols-3 gap-1.5">
                             {ECOSYSTEM_LIST.map((eco) => (
                                 <Link
@@ -1022,31 +1033,35 @@ function MapPageContent() {
                 {/* ============================================================
                     BOTTOM-LEFT ATLAS STATS STAMP
                    ============================================================ */}
-                <div className="absolute bottom-20 md:bottom-6 left-4 z-[1000] pointer-events-auto">
-                    <div className="bg-[#FBF8F1] px-4 py-2.5 rounded-2xl border-2 border-[#162A20] tactile-shadow flex items-center gap-4">
+                <div
+                    className={`absolute bottom-3 md:bottom-6 left-3 md:left-4 z-[1000] pointer-events-auto ${
+                        selectedPlace || showEcosystems ? 'hidden md:block' : ''
+                    }`}
+                >
+                    <div className="bg-[#FBF8F1] px-3 py-1.5 sm:px-4 sm:py-2.5 rounded-2xl border-2 border-[#162A20] tactile-shadow flex items-center gap-3 sm:gap-4">
                         <div className="text-center">
-                            <p className="font-mono-tech text-[9px] text-[#5A655E] uppercase font-extrabold tracking-widest">
+                            <p className="font-mono-tech text-[8px] sm:text-[9px] text-[#5A655E] uppercase font-extrabold tracking-widest">
                                 Polaroids
                             </p>
-                            <p className="font-mono-tech text-lg font-extrabold text-[#162A20]">
+                            <p className="font-mono-tech text-sm sm:text-lg font-extrabold text-[#162A20]">
                                 {filteredObservations.length}
                             </p>
                         </div>
-                        <div className="w-0.5 h-7 bg-[#162A20]/20"></div>
+                        <div className="w-0.5 h-6 sm:h-7 bg-[#162A20]/20"></div>
                         <div className="text-center">
-                            <p className="font-mono-tech text-[9px] text-[#5A655E] uppercase font-extrabold tracking-widest">
+                            <p className="font-mono-tech text-[8px] sm:text-[9px] text-[#5A655E] uppercase font-extrabold tracking-widest">
                                 Species
                             </p>
-                            <p className="font-mono-tech text-lg font-extrabold text-[#C84B31]">
+                            <p className="font-mono-tech text-sm sm:text-lg font-extrabold text-[#C84B31]">
                                 {uniqueSpeciesCount}
                             </p>
                         </div>
-                        <div className="w-0.5 h-7 bg-[#162A20]/20"></div>
+                        <div className="w-0.5 h-6 sm:h-7 bg-[#162A20]/20"></div>
                         <div className="text-center">
-                            <p className="font-mono-tech text-[9px] text-[#5A655E] uppercase font-extrabold tracking-widest">
+                            <p className="font-mono-tech text-[8px] sm:text-[9px] text-[#5A655E] uppercase font-extrabold tracking-widest">
                                 Parks Stamped
                             </p>
-                            <p className="font-mono-tech text-lg font-extrabold text-[#234733]">
+                            <p className="font-mono-tech text-sm sm:text-lg font-extrabold text-[#234733]">
                                 {stampedParkIds.size}
                             </p>
                         </div>

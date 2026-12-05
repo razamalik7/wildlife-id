@@ -1137,7 +1137,7 @@ export default function IdentifyPage() {
             ) : (
               /* Step 2: Location Picker Map + Identify CTA */
               <div className="w-full flex flex-col space-y-4">
-                <div className="h-[500px]">
+                <div className="h-[380px] sm:h-[500px]">
                   <ObservationLocationPicker
                     key={activeRollId || 'live-picker'}
                     initialLat={observationLocation?.lat ?? location?.lat}

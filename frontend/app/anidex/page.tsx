@@ -608,8 +608,8 @@ function AnidexContent() {
                         </div>
 
                         {/* Search Input (Species, Park, State, County, City) + Total/Native/Invasive */}
-                        <div className="flex flex-wrap items-center gap-2.5">
-                            <div className="relative flex-1 sm:w-72 min-w-[220px]">
+                        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 w-full md:w-auto">
+                            <div className="relative w-full sm:flex-1 sm:w-72 sm:min-w-[220px]">
                                 <Search
                                     size={15}
                                     className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5A655E]"
@@ -631,12 +631,12 @@ function AnidexContent() {
                                 )}
                             </div>
 
-                            <div className="flex bg-[#EAE3D2] rounded-full p-1 border-2 border-[#162A20]">
+                            <div className="flex w-full sm:w-auto bg-[#EAE3D2] rounded-full p-1 border-2 border-[#162A20]">
                                 {(['Total', 'Native', 'Invasive'] as const).map((f) => (
                                     <button
                                         key={f}
                                         onClick={() => setFilter(f)}
-                                        className={`px-3 py-1 rounded-full text-[11px] font-mono-tech font-extrabold uppercase tracking-wider transition-all cursor-pointer ${
+                                        className={`flex-1 sm:flex-none px-3 py-1 rounded-full text-[11px] font-mono-tech font-extrabold uppercase tracking-wider transition-all cursor-pointer ${
                                             filter === f
                                                 ? f === 'Invasive'
                                                     ? 'bg-[#C84B31] text-[#FBF8F1]'
@@ -825,7 +825,7 @@ function AnidexContent() {
                                                 className="fixed inset-0 z-40"
                                                 onClick={() => setSortMenuOpen(false)}
                                             />
-                                            <div className="absolute right-0 mt-1.5 w-52 bg-[#FBF8F1] border-2 border-[#162A20] rounded-2xl tactile-shadow-lg py-1.5 z-50 overflow-hidden">
+                                            <div className="absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-52 bg-[#FBF8F1] border-2 border-[#162A20] rounded-2xl tactile-shadow-lg py-1.5 z-50 overflow-hidden">
                                                 {SORT_OPTIONS.map((opt) => {
                                                     const active = sortBy === opt.value;
                                                     return (
@@ -1145,7 +1145,7 @@ function AnidexContent() {
                ============================================================ */}
             {expandedSpecies && (
                 <div
-                    className="fixed inset-0 z-[1500] bg-[#162A20]/75 backdrop-blur-xs overflow-y-auto p-3 sm:p-6 flex items-start justify-center"
+                    className="fixed inset-0 z-[1500] bg-[#162A20]/75 backdrop-blur-xs overflow-y-auto p-3 pb-24 sm:p-6 sm:pb-6 flex items-start justify-center"
                     onClick={() => setExpandedSpecies(null)}
                 >
                     <div

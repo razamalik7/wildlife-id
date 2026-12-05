@@ -217,7 +217,7 @@ export default function ObservationLocationPicker({
                     <button
                         type="button"
                         onClick={handleConfirm}
-                        className="pointer-events-auto px-6 py-3 bg-[#234733] hover:bg-[#162A20] text-[#F4DE9B] rounded-full font-extrabold text-xs uppercase tracking-widest tactile-btn flex items-center gap-2 cursor-pointer"
+                        className="pointer-events-auto px-4 py-2.5 sm:px-6 sm:py-3 bg-[#234733] hover:bg-[#162A20] text-[#F4DE9B] rounded-full font-extrabold text-[11px] sm:text-xs uppercase tracking-widest tactile-btn flex items-center gap-2 cursor-pointer"
                     >
                         <Check className="w-4 h-4" />
                         <span>Lock Sighting Location ({position.lat.toFixed(2)}°, {position.lng.toFixed(2)}°)</span>

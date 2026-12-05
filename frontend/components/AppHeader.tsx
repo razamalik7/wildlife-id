@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Compass, Camera, BookOpen, Map, User } from 'lucide-react';
 import UserHeader from './UserHeader';
-import { useApp } from '@/lib/AppContext';
 
 interface AppHeaderProps {
     observedCount?: number;
@@ -12,9 +11,8 @@ interface AppHeaderProps {
     filter?: string;
 }
 
-export default function AppHeader({ observedCount, totalCount, filter }: AppHeaderProps) {
+export default function AppHeader(_props: AppHeaderProps) {
     const pathname = usePathname();
-    const { allSpecies, isUnlocked } = useApp();
 
     const isTrailhead = pathname === '/';
     const isSpot = pathname?.startsWith('/spot');
@@ -22,15 +20,12 @@ export default function AppHeader({ observedCount, totalCount, filter }: AppHead
     const isMap = pathname === '/map';
     const isYou = pathname?.startsWith('/you');
 
-    const unlockedTotal = observedCount ?? allSpecies.filter((s) => isUnlocked(s.name)).length;
-    const speciesTotal = totalCount ?? (allSpecies.length || 100);
-
     return (
-        <header className="bg-[#F7F3E8] text-[#162A20] px-4 sm:px-8 lg:px-10 py-3 sticky top-0 z-50 border-b-2 border-[#162A20]">
-            <div className="flex justify-between md:grid md:grid-cols-[1fr_auto_1fr] items-center w-full gap-4">
+        <header className="bg-[#F7F3E8] text-[#162A20] px-3 sm:px-8 lg:px-10 py-2.5 sm:py-3 sticky top-0 z-50 border-b-2 border-[#162A20]">
+            <div className="flex justify-between md:grid md:grid-cols-[1fr_auto_1fr] items-center w-full gap-3 sm:gap-4">
                 {/* Brand Mark — Left Column */}
-                <Link href="/" className="flex items-center gap-2.5 group md:justify-self-start">
-                    <div className="w-[50px] h-[50px] -my-1 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group md:justify-self-start">
+                    <div className="w-10 h-10 sm:w-[50px] sm:h-[50px] -my-1 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                         <img
                             src="/mascot/pika-hero.png"
                             alt="rustle.life Pika Mascot"
@@ -39,10 +34,10 @@ export default function AppHeader({ observedCount, totalCount, filter }: AppHead
                     </div>
                     <div className="flex flex-col leading-none">
                         <div className="flex items-baseline gap-1">
-                            <span className="font-brand text-[28px] sm:text-[31px] font-black tracking-[-0.02em] text-[#162A20] leading-none">
+                            <span className="font-brand text-[24px] sm:text-[31px] font-black tracking-[-0.02em] text-[#162A20] leading-none">
                                 rustle
                             </span>
-                            <span className="font-mono-tech text-xs sm:text-[13px] font-extrabold tracking-wide text-[#C84B31]">
+                            <span className="font-mono-tech text-[11px] sm:text-[13px] font-extrabold tracking-wide text-[#C84B31]">
                                 .life
                             </span>
                         </div>
@@ -75,15 +70,6 @@ export default function AppHeader({ observedCount, totalCount, filter }: AppHead
                     >
                         <BookOpen size={14} />
                         <span>AniDex</span>
-                        <span
-                            className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono-tech ${
-                                isAnidex
-                                    ? 'bg-[#C84B31] text-[#FBF8F1]'
-                                    : 'bg-[#EAE3D2] text-[#162A20]'
-                            }`}
-                        >
-                            {unlockedTotal}/{speciesTotal}
-                        </span>
                     </Link>
                     <Link
                         href="/spot"
@@ -120,19 +106,8 @@ export default function AppHeader({ observedCount, totalCount, filter }: AppHead
                     </Link>
                 </nav>
 
-                {/* Right Column: Collection Counter (Mobile) + Auth */}
-                <div className="flex items-center gap-2.5 md:justify-self-end">
-                    {isAnidex && (
-                        <div className="md:hidden text-[11px] bg-[#F4DE9B] border-2 border-[#162A20] tactile-shadow-sm px-2.5 py-1 rounded-full font-mono-tech font-bold text-[#162A20] flex items-center gap-1.5">
-                            <span className="w-2 h-2 bg-[#C84B31] rounded-full"></span>
-                            <span>{unlockedTotal}</span>
-                            <span className="opacity-50">/</span>
-                            <span>{speciesTotal}</span>
-                            {filter && filter !== 'Total' && (
-                                <span className="hidden xs:inline">({filter.toUpperCase()})</span>
-                            )}
-                        </div>
-                    )}
+                {/* Right Column: Auth */}
+                <div className="flex items-center gap-2 md:justify-self-end">
                     <UserHeader />
                 </div>
             </div>
